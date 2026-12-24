@@ -1,0 +1,108 @@
+name: 🧪 NOIR Quality Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noir-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate static app, API and D1 migrations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check assets/js/config.js
+          node --check assets/js/menu.js
+          node --check assets/js/floorplan-data.js
+          node --check assets/js/floorplan.js
+          node --check assets/js/app.js
+          node --check assets/js/reservation-page.js
+          node --check assets/js/track-page.js
+          node --check assets/js/workspace.js
+          node --check worker/src/index.js
+
+      - name: Validate product catalogue and local images
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const context = { window: {} };
+          vm.runInNewContext(fs.readFileSync('assets/js/menu.js', 'utf8'), context);
+          const products = context.window.NOIR_MENU || [];
+          if (products.length < 50) throw new Error(`Expected at least 50 menu products, received ${products.length}`);
+          const ids = new Set();
+          for (const p of products) {
+            if (!p.id || ids.has(p.id)) throw new Error(`Missing or duplicate product id: ${p.id}`);
+            ids.add(p.id);
+            const path = `assets/images/menu/${p.image}`;
+            if (!fs.existsSync(path)) throw new Error(`Missing product image: ${path}`);
+          }
+          console.log(`Validated ${products.length} products and their local images.`);
+          NODE
+
+      - name: Validate HTML asset references
+        shell: bash
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          root = Path('.')
+          pages = ['index.html','reserve.html','track.html','menu.html','admin.html','cashier.html','bar.html','kitchen.html','waiter.html','host.html']
+          class Assets(HTMLParser):
+              def __init__(self): super().__init__(); self.paths=[]
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  for key in ('src','href'):
+                      value=attrs.get(key,'')
+                      if value and not value.startswith(('http://','https://','data:','#','mailto:','tel:','javascript:')):
+                          self.paths.append(value.split('#')[0].split('?')[0])
+          for page in pages:
+              p=root/page
+              if not p.exists(): raise SystemExit(f'Missing page: {page}')
+              parser=Assets(); parser.feed(p.read_text(encoding='utf-8'))
+              for path in parser.paths:
+                  if path and not (root/path).exists(): raise SystemExit(f'{page}: broken local asset/link: {path}')
+          print(f'Validated {len(pages)} public and operational entry pages.')
+          PY
+
+      - name: Apply D1 migrations to temporary SQLite and assert schema
+        shell: bash
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db=sqlite3.connect(':memory:')
+          db.execute('PRAGMA foreign_keys=ON')
+          migrations=Path('worker/migrations')
+          for file in sorted(migrations.glob('*.sql')):
+              db.executescript(file.read_text(encoding='utf-8'))
+              print('Applied',file.name)
+          assert db.execute('SELECT COUNT(*) FROM menu_items WHERE available=1').fetchone()[0] >= 50
+          assert db.execute('SELECT COUNT(*) FROM cafe_tables WHERE active=1').fetchone()[0] >= 20
+          required={'reservations','cafe_tables','orders','order_items','tickets','payments','order_events'}
+          actual={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          assert required <= actual, required-actual
+          print('D1 schema smoke test passed.')
+          PY
