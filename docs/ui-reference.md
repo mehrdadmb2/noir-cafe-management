@@ -4,7 +4,7 @@ The visual system uses a cinematic warm café photograph, dark espresso surfaces
 
 Interaction references supplied with the project were translated into framework-free HTML/CSS/JavaScript effects to preserve zero-build GitHub Pages deployment:
 
-- **ParticleRays / HoloMosaic:** layered beam, tile-like highlights, subtle grain and cursor-aware glows.
+- **HoloMosaic:** the supplied React Bits ceramic-metal tile shader is the single background layer across customer and staff pages; staff pages use the low-cost 6 FPS profile.
 - **GooeyNav / Dock:** pill navigation, compact operations access and mobile navigation.
 - **GlassSurface / PixelCard / ChromaGrid:** translucent panels, hover rims, magnetic/spotlight-like card feedback and layered shadows.
 - **ActivityRibbon / ContextMeter:** compact operational charts and capacity/metric readouts.

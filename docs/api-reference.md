@@ -1,4 +1,4 @@
-# NOIR Café API Reference — v1.4.0
+# NOIR Café API Reference — v1.5.1
 
 Base URL: `https://noir-cafe-api.game-developer-mb.workers.dev`
 
@@ -8,7 +8,7 @@ Successful responses use `{ "success": true, "data": ... }`. Errors use `{ "succ
 
 - `DEMO_MODE=true`: public university/demo access; admin routes do not require a password.
 - `DEMO_MODE=false`: operational routes require `X-Admin-Key` matching the Cloudflare Worker Secret `ADMIN_KEY`.
-- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are optional Worker Secrets.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_IDS` are optional Worker Secrets; the legacy `TELEGRAM_CHAT_ID` remains supported as a fallback when `TELEGRAM_CHAT_IDS` is not configured. `TELEGRAM_CHAT_IDS` accepts a comma/semicolon/whitespace/newline-separated list of up to 25 unique personal, group, supergroup or public channel IDs.
 
 **Do not use the public demo mode with real customer data or real payments.**
 

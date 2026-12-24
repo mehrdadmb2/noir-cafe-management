@@ -1,0 +1,56 @@
+/* NOIR Café · React Bits HoloMosaic is the single background on every page. */
+html { background: #120f17 !important; }
+body.public-page,
+body.workspace-page {
+  position: relative !important;
+  isolation: isolate !important;
+  background: transparent !important;
+  background-color: #120f17 !important;
+  background-image: none !important;
+}
+body.public-page::before,
+body.public-page::after,
+body.workspace-page::before,
+body.workspace-page::after,
+body.experience-page::before,
+body.experience-page::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  background: none !important;
+}
+.holo-mosaic-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  pointer-events: none !important;
+  opacity: .98;
+  contain: strict;
+}
+body.public-page .page-noise,
+body.public-page .ambient,
+body.workspace-page .page-noise,
+body.workspace-page .ambient,
+body.public-page .hero-orbit,
+body.public-page .hero-spark {
+  display: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+body.public-page.holo-mosaic-fallback,
+body.workspace-page.holo-mosaic-fallback {
+  background-color: #120f17 !important;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 51px, rgba(200,205,216,.10) 51px 52px),
+    repeating-linear-gradient(90deg, transparent 0 51px, rgba(200,205,216,.10) 51px 52px) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .holo-mosaic-canvas { opacity: .86; }
+}
+@media print {
+  .holo-mosaic-canvas { display: none !important; }
+}

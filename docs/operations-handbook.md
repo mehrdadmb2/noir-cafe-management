@@ -1,4 +1,4 @@
-# NOIR Café — Operations Handbook v1.4.0
+# NOIR Café — Operations Handbook v1.5.1
 
 ## Staff workspaces
 
@@ -47,7 +47,7 @@ All roles use the same order/Ticket IDs. Actions update the shared Worker/D1 rec
 
 ## Telegram notifications
 
-Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Worker Secrets. Order and reservation messages include customer contact, order/booking code, chosen fulfillment/table, each product and its options, item/customer notes, address where provided, payment method, fee breakdown and ETA. `<code>` values are copyable; customer notes use blockquotes; totals use a preformatted block. Inline buttons open the admin, cashier, bar and kitchen pages.
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_IDS` in Worker Secrets. Separate destinations with commas, semicolons, spaces or newlines (up to 25 unique recipients); the legacy single `TELEGRAM_CHAT_ID` is used only when the new list is not configured. Order and reservation messages include customer contact, order/booking code, chosen fulfillment/table, each product and its options, item/customer notes, address where provided, payment method, fee breakdown and ETA. `<code>` values are copyable; customer notes use blockquotes; totals use a preformatted block. Inline buttons open the admin, cashier, bar and kitchen pages.
 
 ## Local demo behavior
 

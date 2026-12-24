@@ -3,7 +3,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
-const API_VERSION = '1.4.0';
+const API_VERSION = '1.5.1';
 const rateBuckets = new Map();
 function consumeRateLimit(request, scope, limit, windowMs = 60_000) {
   const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
@@ -138,26 +138,74 @@ function formatReservationTelegram(reservation, table) {
     `📌 وضعیت: <b>${tgEscape(reservation.status || 'confirmed')}</b>`
   ].filter(Boolean).join('\n').slice(0, 3900);
 }
-async function notifyTelegram(env, html, buttons = true) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
-  try {
-    const reply_markup = buttons ? { inline_keyboard: [
-      [{ text: '📊 داشبورد مدیریت', url: 'https://mehrdadmb2.github.io/noir-cafe-management/admin.html' }, { text: '🧾 ایستگاه صندوق', url: 'https://mehrdadmb2.github.io/noir-cafe-management/cashier.html' }],
-      [{ text: '☕ محیط باریستا', url: 'https://mehrdadmb2.github.io/noir-cafe-management/bar.html' }, { text: '♨ آشپزخانه', url: 'https://mehrdadmb2.github.io/noir-cafe-management/kitchen.html' }]
-    ] } : undefined;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2400);
-    const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: html.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true, ...(reply_markup ? { reply_markup } : {}) })
-    });
-    clearTimeout(timeout);
-    if (!response.ok) console.warn('Telegram notification failed:', response.status);
-    else { const result = await response.json().catch(() => ({})); if (result.ok === false) console.warn('Telegram API rejected message:', result.description); }
-  } catch (error) { console.warn('Telegram notification skipped:', error?.message || error); }
+function getTelegramChatIds(env = {}) {
+  // TELEGRAM_CHAT_IDS accepts comma, semicolon, space or newline separated IDs.
+  // The legacy single ID is used only when the new list is not configured.
+  const raw = String(env.TELEGRAM_CHAT_IDS || env.TELEGRAM_CHAT_ID || '');
+  const unique = new Set();
+  for (const token of raw.split(/[\s,;]+/)) {
+    const chatId = token.trim();
+    if (!chatId) continue;
+    // Numeric personal/group/supergroup IDs and public @channel usernames are supported.
+    if (/^-?\d+$/.test(chatId) || /^@[A-Za-z0-9_]{5,32}$/.test(chatId)) unique.add(chatId);
+    if (unique.size >= 25) break;
+  }
+  return [...unique];
 }
 
-export const __test = { tgEscape, tgCode, digitsOnly, formatOrderTelegram, formatReservationTelegram };
+async function notifyTelegram(env, html, buttons = true) {
+  const chatIds = getTelegramChatIds(env);
+  if (!env.TELEGRAM_BOT_TOKEN || !chatIds.length) {
+    return { sent: 0, failed: 0, recipients: chatIds.length, skipped: true };
+  }
+  const reply_markup = buttons ? { inline_keyboard: [
+    [{ text: '📊 داشبورد مدیریت', url: 'https://mehrdadmb2.github.io/noir-cafe-management/admin.html' }, { text: '🧾 ایستگاه صندوق', url: 'https://mehrdadmb2.github.io/noir-cafe-management/cashier.html' }],
+    [{ text: '☕ محیط باریستا', url: 'https://mehrdadmb2.github.io/noir-cafe-management/bar.html' }, { text: '♨ آشپزخانه', url: 'https://mehrdadmb2.github.io/noir-cafe-management/kitchen.html' }]
+  ] } : undefined;
+
+  // Each chat is isolated: one blocked/unreachable recipient cannot stop the rest.
+  const results = await Promise.allSettled(chatIds.map(async (chatId, index) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: String(html || '').slice(0, 4000),
+          parse_mode: 'HTML',
+          disable_web_page_preview: true,
+          ...(reply_markup ? { reply_markup } : {})
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok === false) {
+        throw new Error(result.description || `HTTP ${response.status}`);
+      }
+      return { index, ok: true };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }));
+
+  let sent = 0;
+  let failed = 0;
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') sent += 1;
+    else {
+      failed += 1;
+      console.warn(`Telegram delivery failed for recipient #${index + 1}:`, result.reason?.message || 'unknown error');
+    }
+  });
+  return { sent, failed, recipients: chatIds.length, skipped: false };
+}
+
+export const __test = {
+  tgEscape, tgCode, digitsOnly, formatOrderTelegram, formatReservationTelegram,
+  getTelegramChatIds, notifyTelegram
+};
 
 function mapReservationRow(row) {
   return {

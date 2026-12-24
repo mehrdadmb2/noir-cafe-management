@@ -1,4 +1,4 @@
-# NOIR Café — Test Cases (v1.4.0)
+# NOIR Café — Test Cases (v1.5.1)
 
 | ID | Area | Scenario | Expected result |
 |---|---|---|---|
@@ -52,3 +52,11 @@ npm run check
 ```
 
 The database test applies every SQL migration to an isolated SQLite database. Live Worker/D1 verification requires the Cloudflare deployment and its existing database binding.
+
+| TC-031 | Telegram | Configure multiple `TELEGRAM_CHAT_IDS` | Same order/reservation notification is delivered independently to each valid recipient |
+| TC-032 | Telegram | One recipient rejects delivery | Remaining recipients still receive the notification; failure is logged without rolling back the order |
+| TC-033 | Telegram | Duplicate IDs and legacy `TELEGRAM_CHAT_ID` | Recipients are de-duplicated and the legacy setting remains compatible |
+| TC-034 | Background | Customer page with WebGL2 | HoloMosaic renders as the only animated background layer |
+| TC-035 | Background | Mobile/coarse pointer | Customer HoloMosaic is capped to 10 FPS with reduced DPR; pointer/click waves are disabled |
+| TC-036 | Background | Hidden tab / reduced motion | Animation pauses when hidden and becomes static when reduced motion is requested |
+| TC-037 | Background | Staff workspace | HoloMosaic is active at 6 FPS and DPR up to 0.26, without pointer/click handlers |

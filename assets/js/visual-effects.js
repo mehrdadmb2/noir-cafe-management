@@ -1,6 +1,6 @@
 /* NOIR Café lightweight interaction layer.
- * CSS owns the static ceramic tile background; no WebGL/Canvas loop or pointer-following effects.
- * Only the interactive time selector and small SVG activity chart remain.
+ * HoloMosaic background is loaded separately on all customer and staff pages; this helper only handles lightweight controls.
+ * Only lightweight interaction controls remain; the HoloMosaic shader is isolated in its own background script.
  */
 (() => {
   'use strict';

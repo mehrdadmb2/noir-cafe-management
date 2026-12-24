@@ -9,8 +9,8 @@ const pass = message => console.log(`✔ ${message}`);
 const required = [
   'index.html','menu.html','reserve.html','track.html','admin.html','cashier.html','bar.html','kitchen.html','waiter.html','host.html',
   'README.md','CHANGELOG.md','LICENSE','.nojekyll',
-  'assets/css/styles.css','assets/css/floorplan.css','assets/css/workspace.css','assets/css/visual-effects.css','assets/css/premium-overrides.css',
-  'assets/js/config.js','assets/js/menu.js','assets/js/app.js','assets/js/floorplan-data.js','assets/js/floorplan.js','assets/js/reservation-page.js','assets/js/workspace.js','assets/js/visual-effects.js',
+  'assets/css/styles.css','assets/css/floorplan.css','assets/css/workspace.css','assets/css/visual-effects.css','assets/css/premium-overrides.css','assets/css/holo-mosaic.css',
+  'assets/js/config.js','assets/js/menu.js','assets/js/app.js','assets/js/floorplan-data.js','assets/js/floorplan.js','assets/js/reservation-page.js','assets/js/workspace.js','assets/js/visual-effects.js','assets/js/holo-mosaic.js',
   'assets/images/logo.svg','assets/images/cafe-interior.webp','assets/images/cafe-atmosphere.webp','assets/images/social-preview.jpg',
   'worker/src/index.js','worker/wrangler.toml',
   'worker/migrations/0001_init.sql','worker/migrations/0002_experience_upgrade.sql','worker/migrations/0003_delivery_contact.sql','worker/migrations/0004_order_idempotency.sql','worker/migrations/0005_reservation_idempotency.sql','worker/migrations/0006_order_service_window.sql',
@@ -78,8 +78,25 @@ if(wrangler.includes('REPLACE_WITH_D1_DATABASE_ID'))console.warn('⚠ Keep the r
 
 const perfCss=fs.readFileSync(path.join(root,'assets/css/premium-overrides.css'),'utf8');
 if(/body::after\s*\{[^}]*display\s*:\s*none/i.test(perfCss)) pass('Animated multi-layer body background disabled'); else fail('Animated body::after background is not disabled');
-if(/body::before[\s\S]*?repeating-linear-gradient\(0deg[\s\S]*?repeating-linear-gradient\(90deg/.test(perfCss)) pass('Static ceramic-tile background configured'); else fail('Static ceramic tile background is missing');
 if(/\.closing-banner\s*\{[^}]*background-image\s*:\s*none/i.test(perfCss)) pass('Photo background removed from closing banner'); else fail('A secondary photo background remains on the homepage');
+
+const holoCss=fs.readFileSync(path.join(root,'assets/css/holo-mosaic.css'),'utf8');
+const holoScript=fs.readFileSync(path.join(root,'assets/js/holo-mosaic.js'),'utf8');
+if(homeHtml.includes('class="public-page"') && homeHtml.includes('assets/js/holo-mosaic.js')) pass('HoloMosaic is attached to the customer homepage'); else fail('HoloMosaic customer background is not attached');
+for(const page of ['reserve.html','track.html']){
+  const html=fs.readFileSync(path.join(root,page),'utf8');
+  if(html.includes('public-page') && html.includes('assets/js/holo-mosaic.js')) pass(`HoloMosaic customer background: ${page}`); else fail(`HoloMosaic not attached to ${page}`);
+}
+for(const page of ['admin.html','cashier.html','bar.html','kitchen.html','waiter.html','host.html']){
+  const html=fs.readFileSync(path.join(root,page),'utf8');
+  if(html.includes('workspace-page') && html.includes('assets/css/holo-mosaic.css') && html.includes('assets/js/holo-mosaic.js')) pass(`HoloMosaic staff background: ${page}`); else fail(`HoloMosaic staff background missing: ${page}`);
+}
+if(holoCss.includes('body.workspace-page::before') && holoCss.includes('body.experience-page::before') && holoCss.includes('content: none')) pass('HoloMosaic is the only page/staff background layer'); else fail('A competing photo/animated background remains');
+for(const token of ['const MAX_RENDER_DIM = 1100','const targetFps = isStaffPage ? 6 : (isCoarsePointer ? 10 : 16)','const baseDpr = isStaffPage ? (isCoarsePointer ? 0.20 : 0.26)','frameTimer','document.hidden','prefersReducedMotion','webgl2']){
+  if(holoScript.includes(token)) pass(`HoloMosaic performance guard: ${token}`); else fail(`HoloMosaic performance guard missing: ${token}`);
+}
+if(holoScript.includes('isStaffPage ? 0.14') && holoScript.includes('mouseInteraction: !isStaffPage')) pass('Staff HoloMosaic uses the low-motion profile without pointer effects'); else fail('Staff HoloMosaic profile is not constrained');
+if(workerSource.includes('TELEGRAM_CHAT_IDS') && workerSource.includes('getTelegramChatIds') && workerSource.includes('Promise.allSettled')) pass('Worker supports independent multi-chat Telegram delivery'); else fail('Worker multi-chat Telegram support missing');
 const visuals=fs.readFileSync(path.join(root,'assets/js/visual-effects.js'),'utf8');
 if(!/getContext\(['"]webgl|requestAnimationFrame|new\s+ResizeObserver/.test(visuals)) pass('No WebGL/canvas animation loop in lightweight visual layer'); else fail('Heavy graphics loop found in visual-effects.js');
 
@@ -89,12 +106,12 @@ for(const token of ['og:title','og:description','og:image','twitter:card','twitt
 }
 
 const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
-for(const token of ['github.com/mehrdadmb2/noir-cafe-management','noir-cafe-api.game-developer-mb.workers.dev','quality-checks.yml','api-monitor.yml','0003_delivery_contact.sql','0004_order_idempotency.sql','0005_reservation_idempotency.sql','0006_order_service_window.sql','DEMO_MODE','social-preview.jpg']){
+for(const token of ['github.com/mehrdadmb2/noir-cafe-management','noir-cafe-api.game-developer-mb.workers.dev','quality-checks.yml','api-monitor.yml','0003_delivery_contact.sql','0004_order_idempotency.sql','0005_reservation_idempotency.sql','0006_order_service_window.sql','DEMO_MODE','social-preview.jpg','TELEGRAM_CHAT_IDS','HoloMosaic','holo-mosaic.js','TELEGRAM_CHAT_IDS']){
   if(readme.includes(token))pass(`README integration: ${token}`);else fail(`README missing integration: ${token}`);
 }
 const packageJson=JSON.parse(fs.readFileSync(path.join(root,'worker/package.json'),'utf8'));
 if(packageJson.type==='module')pass('Worker package uses ES modules');else fail('worker/package.json must declare type=module');
 const rootPackage=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
-if(rootPackage.version==='1.4.0' && packageJson.version==='1.4.0')pass('Project and Worker versions aligned at v1.4.0');else fail('Project and Worker versions must both be v1.4.0');
+if(rootPackage.version==='1.5.1' && packageJson.version==='1.5.1')pass('Project and Worker versions aligned at v1.5.1');else fail('Project and Worker versions must both be v1.5.1');
 if(process.exitCode)process.exit(process.exitCode);
-console.log('\nNOIR Café v1.4.0 project checks passed.');
+console.log('\nNOIR Café v1.5.1 project checks passed.');

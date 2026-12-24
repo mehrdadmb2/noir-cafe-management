@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.5.1] — 2026-12-24
+
+### Updated — React Bits HoloMosaic background
+- Applied the supplied HoloMosaic WebGL2 shader to every customer page and all six staff workspaces; no React runtime or build step is required.
+- HoloMosaic is the only page background: removed competing photo backgrounds, static CSS grids, blinds animation, ambient layers and noise layers.
+- Customer pages render at up to 16 FPS desktop / 10 FPS coarse pointer with adaptive DPR; staff workspaces use 6 FPS, DPR up to 0.26, and no pointer/click interaction.
+- Removed a duplicate WebGL draw call and replaced refresh-rate RAF polling with frame-rate-aware scheduling; hidden tabs pause and reduced-motion preferences are respected.
+- Bumped root project, Worker package and API version to `1.5.1`.
+- Preserved a simple ceramic-tile fallback for browsers without WebGL2 or when the GPU context is unavailable.
+
+### Telegram — multi-recipient delivery
+- Worker sends each order, reservation and payment notification independently to up to 25 unique personal chats, groups, supergroups or public `@channel` usernames.
+- `TELEGRAM_CHAT_IDS` accepts comma, semicolon, whitespace and newline separators and takes precedence over the legacy single `TELEGRAM_CHAT_ID` secret.
+- One blocked or unreachable destination does not prevent delivery to the remaining destinations.
+
+### Deployment
+- No D1 migration is required for v1.5.1; preserve the existing D1 database ID, set `TELEGRAM_CHAT_IDS`, and deploy the Worker using Wrangler.
+
+## [1.5.0] — 2026-12-24
+
+### Added — React Bits HoloMosaic background
+- Integrated the supplied HoloMosaic WebGL2 shader into the existing Vanilla JavaScript / GitHub Pages architecture; no React runtime or build process is required.
+- Customer pages use the HoloMosaic ceramic-tile background. Staff workspaces retain their lightweight static background profile in this release.
+- Capped rendering, paused hidden tabs, and respected `prefers-reduced-motion`.
+- Added a static no-image fallback for browsers without WebGL2.
+
+### Added — Telegram multi-recipient delivery
+- Added `TELEGRAM_CHAT_IDS` to send every order, reservation and payment notification to multiple personal chats, groups, supergroups or public `@channel` usernames.
+- Supports comma, semicolon, whitespace and newline-separated recipients; de-duplicates IDs and caps the configured list at 25 targets.
+- Retains backward compatibility with the existing `TELEGRAM_CHAT_ID` secret; the new list takes precedence; the legacy ID is used only when the new list is not configured.
+- Sends independently to each recipient with bounded per-recipient timeouts; one blocked or unreachable chat does not prevent delivery to the others.
+- Added automated tests for parsing and multi-recipient delivery including partial failures.
+
+### Quality and documentation
+- Updated Worker and project version to `1.5.0`.
+- Updated README, Worker instructions, operations handbook, API reference and test cases for HoloMosaic and multi-chat Telegram delivery.
+
+### Deployment
+- No D1 schema migration is required for v1.5.0.
+- Keep the existing D1 `database_id`, set the new `TELEGRAM_CHAT_IDS` secret, and deploy the Worker with Wrangler.
+- Existing `TELEGRAM_CHAT_ID` installations continue to work without changing their secret.
+
 ## [1.4.0] — 2026-12-24
 
 ### Fixed — order and table availability

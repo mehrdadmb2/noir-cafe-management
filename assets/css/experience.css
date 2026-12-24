@@ -4,7 +4,7 @@ body.experience-page{min-height:100vh;background:#0c0c10;color:var(--lux-ink);fo
 @media(max-width:560px){.experience-header{top:5px;margin-top:5px;height:60px;padding-inline:9px}.experience-header>.button{font-size:8px;min-height:34px;padding-inline:10px}.experience-hero{gap:15px}.experience-hero h1{font-size:32px;line-height:1.55}.experience-hero p{font-size:10px}.reserve-hero-photo{height:220px;border-radius:19px}.reservation-workspace{padding:14px;border-radius:18px}.reservation-heading,.reservation-floor-heading,.reservation-form-heading{align-items:flex-start;flex-direction:column}.reservation-heading h2,.reservation-floor-heading h2,.reservation-form-heading h2{font-size:16px}.reservation-fields{gap:8px;margin:16px 0 22px}.reservation-fields label{font-size:9px}.reservation-fields input,.reservation-fields select{height:41px;font-size:10px}.reservation-customer-fields{grid-template-columns:1fr}.selected-reservation-table{max-width:100%}.reservation-submit{width:100%}.experience-footer{width:calc(100% - 24px);flex-wrap:wrap;font-size:8px}.experience-footer .brand{flex-basis:100%}}
 
 
-/* v1.4.0: consistent static ceramic-tile backdrop on booking and tracking pages. */
+/* v1.5.1: HoloMosaic overrides all booking/tracking body backgrounds. */
 body.experience-page { background:#100d14 !important; }
 body.experience-page::before {
   position:fixed !important; inset:0 !important; z-index:-1 !important; opacity:.95 !important;

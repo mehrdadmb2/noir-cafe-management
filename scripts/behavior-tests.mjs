@@ -111,6 +111,43 @@ assert.match(reservationHtml, /<code>1,2<\/code>/);
 assert.match(reservationHtml, /<blockquote>Please prepare a quiet table<\/blockquote>/);
 say('Telegram reservation formatter includes guests, zone, table, seats and notes');
 
+const parsedChatIds = __test.getTelegramChatIds({
+  TELEGRAM_CHAT_IDS: '123456789, -1001234567890; @noirCafeAlerts\n123456789',
+  TELEGRAM_CHAT_ID: '987654321'
+});
+assert.deepEqual(parsedChatIds, ['123456789', '-1001234567890', '@noirCafeAlerts']);
+assert.deepEqual(__test.getTelegramChatIds({ TELEGRAM_CHAT_ID: '987654321' }), ['987654321']);
+assert.equal(__test.getTelegramChatIds({ TELEGRAM_CHAT_IDS: '123,123;456 456' }).length, 2);
+assert.equal(__test.getTelegramChatIds({ TELEGRAM_CHAT_IDS: 'bad-id,!,@x' }).length, 0);
+assert.equal(__test.getTelegramChatIds({ TELEGRAM_CHAT_IDS: Array.from({ length: 30 }, (_, i) => String(100000 + i)).join(',') }).length, 25);
+say('Telegram recipient parser supports IDs, groups, channels, legacy ID, separators and de-duplication');
+
+const originalFetch = globalThis.fetch;
+const telegramDeliveries = [];
+globalThis.fetch = async (url, options) => {
+  const payload = JSON.parse(options.body);
+  telegramDeliveries.push(payload);
+  if (payload.chat_id === '-1001234567890') {
+    return new Response(JSON.stringify({ ok: false, description: 'bot was removed from the chat' }), { status: 403 });
+  }
+  return new Response(JSON.stringify({ ok: true, result: { message_id: telegramDeliveries.length } }), { status: 200 });
+};
+try {
+  const delivery = await __test.notifyTelegram({
+    TELEGRAM_BOT_TOKEN: 'test-token',
+    TELEGRAM_CHAT_IDS: '123456789,-1001234567890,987654321'
+  }, '<b>NOIR test notification</b>');
+  assert.equal(telegramDeliveries.length, 3);
+  assert.deepEqual(telegramDeliveries.map(item => item.chat_id), ['123456789', '-1001234567890', '987654321']);
+  assert.equal(telegramDeliveries[0].parse_mode, 'HTML');
+  assert.equal(delivery.sent, 2);
+  assert.equal(delivery.failed, 1);
+  assert.equal(delivery.recipients, 3);
+} finally {
+  globalThis.fetch = originalFetch;
+}
+say('Telegram broadcasts independently to all recipients; a failed chat does not block successful chats');
+
 // Worker route tests with a minimal D1 binding.
 const fakeDb = {
   prepare(sql) {

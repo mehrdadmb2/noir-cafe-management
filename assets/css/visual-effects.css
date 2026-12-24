@@ -1,4 +1,4 @@
-/* Lightweight form details only. The customer background is a static CSS ceramic grid. */
+/* Lightweight form details only. HoloMosaic owns the customer-page background. */
 .time-wheel {
   position: relative;
   display: flex;

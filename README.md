@@ -1,7 +1,7 @@
 <div align="center">
 
 # ☕ NOIR Café
-### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.4.0
+### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.5.1
 
 **منوی کامل و تصویری · سفارش و پرداخت نمایشی · نقشه میزها · رزرو VIP · پنل‌های کارکنان · داشبورد تحلیلی · اجرای سبک و موبایل‌محور**
 
@@ -16,7 +16,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/mehrdadmb2/noir-cafe-management?color=8b6bb3)](https://github.com/mehrdadmb2/noir-cafe-management/commits/main)
 [![Languages](https://img.shields.io/github/languages/count/mehrdadmb2/noir-cafe-management?color=4aa69e)](https://github.com/mehrdadmb2/noir-cafe-management)
 [![Repo Size](https://img.shields.io/github/repo-size/mehrdadmb2/noir-cafe-management?color=cb9d69)](https://github.com/mehrdadmb2/noir-cafe-management)
-[![Version](https://img.shields.io/badge/version-v1.4.0-c99be8?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.5.1-c99be8?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-77bd98?style=flat-square)](LICENSE)
 
 <div align="center"><img src="assets/images/social-preview.jpg" alt="NOIR Café social preview" width="100%" /></div>
@@ -42,7 +42,7 @@
 | لایه | فناوری / مسئولیت |
 |---|---|
 | 🌐 Customer & Staff UI | HTML5 · CSS3 · Vanilla JavaScript · Persian RTL |
-| 🎨 Visual System | زمینه ثابت سرامیکی · CSS سبک · کارت‌های Glass محدود · بدون حلقه WebGL/Canvas |
+| 🎨 Visual System | React Bits HoloMosaic · کاشی‌های طیفی و فلزی · WebGL2 محدودشده به FPS/DPR · بدون تصویر پس‌زمینه |
 | ⚡ API | Cloudflare Workers · Wrangler |
 | 🗄️ Database | Cloudflare D1 · SQLite migrations |
 | 🚀 Hosting | GitHub Pages · repository root (`index.html`) |
@@ -166,20 +166,20 @@ flowchart TD
 
 ## ✨ سیستم بصری و عملکرد
 
-در پروفایل عملکرد نسخه ۱.۴، پس‌زمینه‌ی سایت اصلی فقط از شبکه سرامیکی ثابت CSS تشکیل می‌شود؛ تصویر، ذرات شناور، پرده‌های متحرک، Canvas/WebGL، Crosshair و افکت‌های چندلایه‌ی هم‌زمان در پس‌زمینه اجرا نمی‌شوند. کارت‌ها نیز Tilt و Blur سنگین ندارند و Revealها به نمایش ثابت تبدیل شده‌اند.
+پس‌زمینه‌ی تمام صفحات مشتری و کارکنان فقط از افکت **HoloMosaic از React Bits** ساخته شده است: کاشی‌های فلزی، شکست نور طیفی، درخشش و واکنش ملایم به نشانگر در صفحات مشتری؛ هیچ عکس، ویدئو، ذره‌پاشی، پرده‌ی CSS یا لایه‌ی Ambient دیگری پشت محتوا قرار نمی‌گیرد. برای حفظ روانی پنل‌ها، صفحات کارکنان همان HoloMosaic را با پروفایل کم‌هزینه اجرا می‌کنند: ۶ فریم در ثانیه، DPR حداکثر ۰٫۲۶ و بدون تعامل نشانگر/کلیک.
 
-- **Ceramic Grid:** شبکه‌ی ثابت با دو الگوی خطی CSS؛ بدون تصویر یا حلقه انیمیشن.
+- **HoloMosaic:** پورت مستقیم منطق Shader به Vanilla JS/WebGL2؛ بدون React runtime و بدون Build. فایل‌های پیاده‌سازی: `assets/js/holo-mosaic.js` و `assets/css/holo-mosaic.css`؛ تنظیمات رنگ، متریال، طیف، کاشی و تعامل از پرامپت ارائه‌شده پیروی می‌کنند؛ صفحات کارکنان با پروفایل رندر کم‌هزینه اجرا می‌شوند.
+- **Performance Guard:** حداکثر ۱۶ FPS دسکتاپ و ۱۰ FPS موبایل برای صفحات مشتری؛ ۶ FPS و DPR حداکثر ۰٫۲۶ برای صفحات کارکنان؛ زمان‌بندی محدودشده، DPR تطبیقی و توقف در تب مخفی.
+- **Fallback:** در مرورگر فاقد WebGL2، زمینه‌ی تاریک با شبکه‌ی سرامیکی ثابت و بدون تصویر نمایش داده می‌شود.
 - **Glass Panels:** پنل‌های محدود و بدون `backdrop-filter` سنگین.
-- **Activity Ribbon:** نمودار SVG سبک با کنترل اسلایدر.
-- **Time Selector:** انتخابگر زمان سبک و بدون وابستگی React.
+- **Activity Ribbon / Time Selector:** نمودار SVG و انتخابگر زمان سبک.
 - **Reduced Motion:** احترام به `prefers-reduced-motion`.
-- **Mobile Profile:** حذف انیمیشن‌های غیرضروری، اندازه شبکه کوچک‌تر و رندر تنبل کارت‌های منو.
 
-عکس فضای کافه فقط به‌عنوان محتوای اصلی Hero و تصویر پیش‌نمایش لینک استفاده می‌شود؛ پس‌زمینه کلی صفحه از عکس ساخته نمی‌شود.
+تصاویر کافه و منو فقط در بخش‌های محتوایی و کارت محصولات دیده می‌شوند؛ نه به‌عنوان پس‌زمینه‌ی صفحه.
 
 ## 📲 تلگرام: اعلان‌های جزئیات‌دار
 
-با تنظیم دو Secret زیر، ثبت سفارش و رزرو به گروه/چت تلگرام ارسال می‌شود:
+با تنظیم Secret توکن و فهرست چندگیرنده، هر اعلان سفارش، رزرو و پرداخت به تمام چت‌های تنظیم‌شده ارسال می‌شود:
 
 - اطلاعات مشتری، تلفن قابل کپی و کد سفارش در `monospace`
 - روش دریافت، میز، صندلی، فضای سالن و آدرس بیرون‌بر
@@ -283,15 +283,23 @@ npx wrangler d1 migrations apply noir-cafe-db --remote
 npx wrangler deploy
 ```
 
-Migration جدید این نسخه: `0003_delivery_contact.sql` ستون آدرس بیرون‌بر و هماهنگی کاتالوگ را اضافه می‌کند؛ `0004_order_idempotency.sql` شناسه درخواست سفارش و unique index را می‌سازد؛ `0005_reservation_idempotency.sql` همین محافظ را برای رزروها اضافه می‌کند.
+در نسخه ۱.۵.۱ تغییر ساختاری جدیدی در D1 لازم نیست؛ این زنجیره از قبل نصب شده است: `0003_delivery_contact.sql` (اطلاعات تماس/آدرس بیرون‌بر)، `0004_order_idempotency.sql` (جلوگیری از سفارش تکراری)، `0005_reservation_idempotency.sql` (جلوگیری از رزرو تکراری) و `0006_order_service_window.sql` (بازه زمانی اشغال میز). برای این نسخه فقط Worker را Deploy کن و دیتابیس فعلی را نگه دار.
 
 ### 3) تنظیم Secretهای تلگرام (اختیاری)
 
 ```powershell
 npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
+npx wrangler secret put TELEGRAM_CHAT_IDS
 npx wrangler deploy
 ```
+
+هنگام اجرای دستور دوم، این مقدار نمونه را در ورودی Secret قرار بده (شناسه‌های خودت را جایگزین کن):
+
+```text
+123456789,-1001234567890,987654321
+```
+
+`TELEGRAM_CHAT_IDS` بر Secret قدیمی `TELEGRAM_CHAT_ID` اولویت دارد؛ اگر فهرست جدید تنظیم شده باشد، فقط مقصدهای داخل همان فهرست اعلان می‌گیرند. اگر فهرست جدید خالی/تعریف‌نشده باشد، Secret قدیمی تک‌گیرنده همچنان کار می‌کند.
 
 ### 4) Originهای مجاز
 
@@ -302,7 +310,7 @@ npx wrangler deploy
 - پرداخت صرفاً شبیه‌سازی است؛ هیچ PSP یا بانک واقعی متصل نیست.
 - حالت بدون رمز برای دمو عمومی است و نباید برای داده مشتری واقعی استفاده شود.
 - fallback محلی فقط در همان مرورگر/دستگاه قابل مشاهده است و با D1 همگام نیست.
-- اعلان تلگرام فقط زمانی ارسال می‌شود که Worker در دسترس باشد و دو Secret مربوطه تنظیم شده باشند.
+- اعلان تلگرام فقط زمانی ارسال می‌شود که Worker در دسترس باشد و `TELEGRAM_BOT_TOKEN` و دست‌کم یک مقصد معتبر در `TELEGRAM_CHAT_IDS` (یا در صورت تعریف‌نشدن آن، Secret قدیمی `TELEGRAM_CHAT_ID`) تنظیم شده باشند.
 - برای تولید واقعی: احراز هویت چندنقشی، محدودیت نرخ، سیاست حریم خصوصی، بکاپ D1، اعتبارسنجی ضدتقلب و درگاه پرداخت رسمی لازم است.
 
 ## 📚 مستندات
