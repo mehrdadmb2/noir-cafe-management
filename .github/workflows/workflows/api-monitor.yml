@@ -32,7 +32,7 @@ jobs:
           MENU="$(curl --fail --silent --show-error -H "Origin: ${PAGES_ORIGIN}" "${API_BASE_URL}/api/menu")"
           MENU_COUNT="$(echo "${MENU}" | jq '.data | length')"
           echo "Menu products: ${MENU_COUNT}"
-          test "${MENU_COUNT}" -ge 50
+          test "${MENU_COUNT}" -ge 52
 
           TODAY="$(date -u +%F)"
           FLOOR="$(curl --fail --silent --show-error -H "Origin: ${PAGES_ORIGIN}" "${API_BASE_URL}/api/floorplan?date=${TODAY}&time=18:00&party=2&duration=90")"
