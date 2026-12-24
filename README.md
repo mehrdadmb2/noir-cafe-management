@@ -1,7 +1,7 @@
 <div align="center">
 
 # ☕ NOIR Café
-### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.5.1
+### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.6.1
 
 **منوی کامل و تصویری · سفارش و پرداخت نمایشی · نقشه میزها · رزرو VIP · پنل‌های کارکنان · داشبورد تحلیلی · اجرای سبک و موبایل‌محور**
 
@@ -16,16 +16,26 @@
 [![Last Commit](https://img.shields.io/github/last-commit/mehrdadmb2/noir-cafe-management?color=8b6bb3)](https://github.com/mehrdadmb2/noir-cafe-management/commits/main)
 [![Languages](https://img.shields.io/github/languages/count/mehrdadmb2/noir-cafe-management?color=4aa69e)](https://github.com/mehrdadmb2/noir-cafe-management)
 [![Repo Size](https://img.shields.io/github/repo-size/mehrdadmb2/noir-cafe-management?color=cb9d69)](https://github.com/mehrdadmb2/noir-cafe-management)
-[![Version](https://img.shields.io/badge/version-v1.5.1-c99be8?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.1-c99be8?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-77bd98?style=flat-square)](LICENSE)
 
-<div align="center"><img src="assets/images/social-preview.jpg" alt="NOIR Café social preview" width="100%" /></div>
+<div align="center"><img src="assets/images/social-preview-v1.6.1.jpg" alt="NOIR Café social preview" width="100%" /></div>
 
 **🌐 Live Website:** [mehrdadmb2.github.io/noir-cafe-management](https://mehrdadmb2.github.io/noir-cafe-management/)  ·  **⚡ API:** [noir-cafe-api.game-developer-mb.workers.dev](https://noir-cafe-api.game-developer-mb.workers.dev)
 
 </div>
 
 ---
+
+## 🛠️ به‌روزرسانی پایداری v1.6.1
+
+- Checkout در حالت Demo اگر Worker یا ساختار D1 به‌روز نباشد، پس از خطای قابل‌بازیابی در همان مرورگر ادامه می‌دهد؛ خطاهای واقعی تعارض میز (409) همچنان به مشتری نمایش داده می‌شوند.
+- Health Check اکنون علاوه بر `SELECT 1`، ستون‌های ضروری سفارش، رزرو، میز و Ticket را هم بررسی می‌کند و در صورت ناقص بودن ساختار، وضعیت `schema: not_ready` و راهنمای اجرای Migrationها را برمی‌گرداند.
+- لایه‌های گلس‌مورفی متن‌ها و فرم‌ها تقویت شده‌اند؛ Blur تکراری کارت‌ها حذف شده تا هزینه ترکیبی HoloMosaic و backdrop-filter کمتر شود.
+- وضعیت رزرو/سفارش محلی همین مرورگر در برابر پاسخ قدیمی «میز آزاد» از API حفظ می‌شود.
+- Timeout درخواست‌های API به ۴٫۸ ثانیه کاهش یافته تا در قطعی شبکه، نسخه نمایشی محلی سریع‌تر فعال شود؛ پایش دوره‌ای نیز سلامت Schema دیتابیس را الزام می‌کند.
+- متادیتای Open Graph/Twitter کامل‌تر شده و تصویر نسخه‌دار `social-preview-v1.6.1.jpg` برای عبور از Cache پیش‌نمایش لینک استفاده می‌شود.
+- فایل `.nojekyll` در ریشه باقی مانده تا Quality Check و GitHub Pages هر دو بدون خطای قبلی اجرا شوند.
 
 ## ✨ درباره NOIR Café
 
@@ -50,6 +60,28 @@
 | 🧾 Payment | درگاه کاملاً نمایشی؛ بدون تراکنش واقعی |
 | 🤖 Notifications | Telegram Bot API · HTML formatting · inline dashboard shortcuts |
 | 📱 Responsive | Desktop · Tablet · Mobile |
+
+## 🧯 عیب‌یابی سفارش، نقشه و اتصال D1
+
+**۱) وضعیت واقعی API و Schema را بررسی کن** — پس از Deploy باید `status: ok`، `database: connected` و `schema: ready` ببینی:
+
+```powershell
+Invoke-RestMethod "https://noir-cafe-api.game-developer-mb.workers.dev/api/health"
+```
+
+اگر `schema: not_ready` یا HTTP 503 دریافت شد، از پوشه `worker` و با حفظ `database_id` واقعی دیتابیس اجرا کن:
+
+```powershell
+npx wrangler d1 migrations list noir-cafe-db --remote
+npx wrangler d1 migrations apply noir-cafe-db --remote
+npx wrangler deploy
+```
+
+**۲) تفاوت سفارش محلی و سروری** — در حالت Demo اگر Worker یا ساختار D1 در دسترس نباشد، Checkout می‌تواند در همان مرورگر سفارش نمایشی محلی بسازد تا جریان ارائه متوقف نشود؛ این سفارش محلی بین دستگاه‌ها همگام نمی‌شود. برای ثبت مشترک، Health باید `schema: ready` نشان دهد.
+
+**۳) نقشه سالن** — نقشه ابتدا از ۲۰ میز محلی ساخته می‌شود و سپس وضعیت سرور را دریافت می‌کند. در صورت قطع API، انتخاب/رزرو محلی در همان مرورگر کار می‌کند؛ برای هماهنگی واقعی رزرو بین چند دستگاه، Worker و D1 باید آماده باشند.
+
+**۴) پیش‌نمایش لینک** — تصویر اشتراک‌گذاری با URL نسخه‌دار منتشر می‌شود. برای درخواست کارت تازه از سرویس‌هایی که پیش‌نمایش URL را Cache می‌کنند، این لینک را هم می‌توانی آزمایش کنی: `https://mehrdadmb2.github.io/noir-cafe-management/?preview=1.6.1`؛ بعضی پیام‌رسان‌ها ممکن است کارت قبلی را تا زمان به‌روزرسانی Cache نگه دارند.
 
 ## 🚀 لینک‌های مستقیم
 

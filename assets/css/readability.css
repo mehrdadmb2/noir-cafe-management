@@ -1,0 +1,236 @@
+/* NOIR Café v1.6.1 — readability layers for the holographic ceramic background.
+   These are static translucent surfaces; no additional background animation is introduced. */
+:root { --noir-glass-strong: rgba(8, 8, 13, .88); --noir-glass-soft: rgba(12, 11, 18, .78); --noir-glass-line: rgba(226, 190, 140, .25); --noir-text-main: #fff8ef; --noir-text-muted: #d3c7b9; }
+body.public-page, body.experience-page, body.workspace-page { color: var(--noir-text-main); }
+body.public-page .site-header,
+body.experience-page .experience-header,
+body.workspace-page .workspace-header,
+body.workspace-page .workspace-sidebar {
+  background: rgba(7, 7, 12, .91) !important;
+  border: 1px solid var(--noir-glass-line) !important;
+  box-shadow: 0 16px 42px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.07) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(125%);
+}
+body.public-page .hero-copy {
+  padding: clamp(18px, 2.2vw, 30px) !important;
+  border: 1px solid rgba(230,194,143,.28);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(7,7,12,.91), rgba(15,12,22,.84)) !important;
+  box-shadow: 0 24px 56px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.08);
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+}
+body.public-page .hero-copy h1,
+body.public-page .hero-copy p,
+body.public-page .hero-proof,
+body.public-page .eyebrow,
+body.public-page .section-heading h2,
+body.public-page .section-heading p,
+body.public-page .story-copy h2,
+body.public-page .story-copy p { color: var(--noir-text-main) !important; text-shadow: 0 2px 12px rgba(0,0,0,.58); }
+body.public-page .hero-copy h1 span,
+body.public-page .section-heading h2 span,
+body.public-page .story-copy h2 span { color: #f0c98e !important; }
+body.public-page .hero-proof,
+body.public-page .service-strip,
+body.public-page .quick-pages-section .section-heading,
+body.public-page .menu-toolbar,
+body.public-page .story-copy,
+body.public-page .tracking-card,
+body.public-page .closing-content,
+body.public-page .site-footer,
+body.public-page .menu-footnote {
+  border: 1px solid rgba(226,190,140,.22) !important;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(8,8,13,.90), rgba(18,14,24,.82)) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.055);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+body.public-page .hero-proof { padding: 12px 16px; }
+body.public-page .service-strip { padding: 12px 16px; }
+body.public-page .quick-pages-section .section-heading,
+body.public-page .menu-toolbar,
+body.public-page .story-copy,
+body.public-page .tracking-card,
+body.public-page .closing-content { padding: 20px; }
+body.public-page .quick-page-card,
+body.public-page .menu-card,
+body.public-page .floating-note,
+body.public-page .menu-search,
+body.public-page .category-tab,
+body.public-page .cart-drawer,
+body.public-page .modal-card,
+body.public-page .checkout-table-choice,
+body.public-page .payment-choice,
+body.public-page .gateway-card {
+  background: linear-gradient(145deg, rgba(8,8,14,.94), rgba(21,17,27,.91)) !important;
+  border-color: rgba(226,190,140,.27) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.06) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.public-page .menu-card h3,
+body.public-page .menu-card p,
+body.public-page .menu-card small,
+body.public-page .quick-page-card b,
+body.public-page .quick-page-card small,
+body.public-page .story-copy p,
+body.public-page .service-cell small,
+body.public-page .section-heading p,
+body.public-page .tracking-card label,
+body.public-page .form-disclaimer,
+body.public-page .secure-note,
+body.public-page .footer-contact,
+body.public-page .footer-links { color: #eee3d7 !important; }
+body.public-page .menu-card p,
+body.public-page .quick-page-card small,
+body.public-page .service-cell small,
+body.public-page .section-heading p { opacity: .94; }
+body.public-page .menu-price,
+body.public-page .proof-item b,
+body.public-page .service-cell b,
+body.public-page .quick-page-card i { color: #f3ca8d !important; }
+body.public-page .menu-search input,
+body.public-page .checkout-form input,
+body.public-page .checkout-form select,
+body.public-page .checkout-form textarea,
+body.experience-page input,
+body.experience-page select,
+body.experience-page textarea {
+  color: #fffaf3 !important;
+  background: rgba(4,4,8,.78) !important;
+  border-color: rgba(226,190,140,.34) !important;
+}
+body.public-page input::placeholder,
+body.public-page textarea::placeholder,
+body.experience-page input::placeholder,
+body.experience-page textarea::placeholder { color: #bfb2a4 !important; opacity: 1; }
+body.public-page .button-ghost,
+body.public-page .button-outline,
+body.public-page .cart-trigger { text-shadow: 0 1px 5px rgba(0,0,0,.5); }
+body.public-page .footer-bottom,
+body.public-page .footer-tech { color: #e0d4c7 !important; }
+
+/* Dedicated experience pages */
+body.experience-page .experience-hero > div:first-child,
+body.experience-page .reservation-workspace,
+body.experience-page .tracking-card,
+body.experience-page .experience-footer,
+body.workspace-page .workspace-main,
+body.workspace-page .workspace-card,
+body.workspace-page .workspace-panel,
+body.workspace-page .workspace-stat,
+body.workspace-page .workspace-toolbar,
+body.workspace-page .station-column {
+  background: linear-gradient(145deg, rgba(7,7,13,.93), rgba(17,14,23,.88)) !important;
+  border: 1px solid rgba(226,190,140,.24) !important;
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.experience-page .experience-hero > div:first-child { padding: clamp(18px,2.4vw,30px); }
+body.experience-page .experience-hero h1,
+body.experience-page .experience-hero p,
+body.experience-page .reservation-heading p,
+body.experience-page .reservation-disclaimer,
+body.experience-page .reservation-fields label,
+body.experience-page .experience-footer { color: #f3e8db !important; }
+body.experience-page .reservation-workspace { padding: clamp(16px,2.8vw,34px); }
+body.experience-page .floorplan-toolbar,
+body.experience-page .table-details,
+body.experience-page .floorplan-map,
+body.experience-page .zone-tab,
+body.experience-page .table-list-row {
+  background-color: rgba(7,8,14,.94) !important;
+  border-color: rgba(226,190,140,.25) !important;
+}
+body.workspace-page .workspace-main { padding: 16px; }
+body.workspace-page .workspace-stat b,
+body.workspace-page .workspace-card h2,
+body.workspace-page .workspace-card h3,
+body.workspace-page .workspace-panel h2,
+body.workspace-page .workspace-panel h3 { color: #fff6ea !important; }
+body.workspace-page .workspace-main p,
+body.workspace-page .workspace-main small,
+body.workspace-page .workspace-main label { color: #e0d4c7; }
+
+@media (max-width: 760px) {
+  body.public-page .hero-copy,
+  body.public-page .story-copy,
+  body.public-page .tracking-card,
+  body.experience-page .experience-hero > div:first-child { padding: 16px !important; border-radius: 18px; }
+  body.public-page .service-strip,
+  body.public-page .menu-toolbar { padding: 10px !important; }
+  body.public-page .hero-copy h1 { font-size: clamp(28px, 8vw, 40px); line-height: 1.65; }
+  body.public-page .menu-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.experience-page .reservation-workspace { padding: 13px !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.public-page .hero-copy, body.public-page .service-strip,
+  body.public-page .quick-page-card, body.public-page .menu-card,
+  body.experience-page .reservation-workspace, body.workspace-page .workspace-card {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    background: rgba(7,7,12,.96) !important;
+  }
+}
+
+
+/* v1.6.1 — high-contrast glass surfaces for every text-heavy customer section. */
+body.public-page :is(.hero-copy,.hero-proof,.service-strip,.section-heading,.quick-pages-section .section-heading,.quick-page-card,.menu-toolbar,.menu-footnote,.story-copy,.stats-panel,.workflow-heading,.workflow-step,.tracking-copy,.tracking-card,.closing-content,.site-footer,.footer-contact,.footer-links,.staff-access,.cart-drawer,.modal-card,.checkout-form,.gateway-summary,.receipt-paper),
+body.experience-page :is(.experience-hero > div:first-child,.reservation-workspace,.reservation-form,.reservation-form-heading,.tracking-card,.tracking-copy,.experience-footer),
+body.workspace-page :is(.workspace-main,.workspace-card,.workspace-panel,.workspace-toolbar,.workspace-stat,.station-column,.workspace-modal) {
+  color: #fff8ef;
+  background-color: rgba(7, 7, 13, .92);
+  border-color: rgba(232, 197, 145, .30);
+  box-shadow: 0 16px 38px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.07);
+}
+body.public-page :is(.section-heading h2,.workflow-heading h2,.tracking-copy h2,.story-copy h2,.closing-content h2,.drawer-head h3),
+body.experience-page :is(.experience-hero h1,.modal-heading h3,.reservation-form-heading h2),
+body.workspace-page :is(h1,h2,h3,h4) {
+  color: #fff8ef !important;
+  text-shadow: 0 2px 14px rgba(0,0,0,.66);
+}
+body.public-page :is(.section-heading p,.hero-description,.story-copy p,.workflow-heading p,.tracking-copy p,.quick-page-card small,.menu-footnote, .footer-brand p),
+body.experience-page :is(.experience-hero p,.reservation-heading p,.reservation-disclaimer,.reservation-fields label,.reservation-terms),
+body.workspace-page :is(p,small,label,.workspace-muted) {
+  color: #e7dccf !important;
+  text-shadow: 0 1px 5px rgba(0,0,0,.44);
+}
+body.public-page .quick-page-card,
+body.public-page .menu-card,
+body.public-page .service-strip,
+body.public-page .workflow-step,
+body.public-page .tracking-card,
+body.public-page .closing-content,
+body.public-page .site-footer,
+body.experience-page .reservation-workspace,
+body.workspace-page .workspace-card,
+body.workspace-page .workspace-panel {
+  background: linear-gradient(145deg, rgba(7,7,13,.95), rgba(17,14,24,.92)) !important;
+  border: 1px solid rgba(232,197,145,.28) !important;
+}
+body.public-page :is(input,select,textarea),
+body.experience-page :is(input,select,textarea),
+body.workspace-page :is(input,select,textarea) {
+  color: #fffaf3 !important;
+  background: rgba(3,4,8,.94) !important;
+  border: 1px solid rgba(232,197,145,.42) !important;
+}
+body.public-page :is(input,select,textarea)::placeholder,
+body.experience-page :is(input,select,textarea)::placeholder,
+body.workspace-page :is(input,select,textarea)::placeholder { color: #c8b9a8 !important; opacity: 1; }
+body.public-page :is(.button,.category-tab,.cart-trigger,.nav-link),
+body.experience-page :is(.button,.zone-tab,.table-node,.seat-choice),
+body.workspace-page :is(.button,.workspace-nav a,.station-action) { text-shadow: 0 1px 7px rgba(0,0,0,.54); }
+body.public-page :is(.hero-proof,.service-strip,.section-heading,.quick-page-card,.menu-toolbar,.menu-card,.menu-footnote,.story-copy,.stats-panel,.workflow-heading,.workflow-step,.tracking-copy,.tracking-card,.closing-content,.site-footer,.footer-contact,.footer-links,.staff-access,.cart-drawer,.modal-card,.checkout-form,.gateway-summary,.receipt-paper),
+body.experience-page :is(.experience-hero > div:first-child,.reservation-workspace,.reservation-form,.reservation-form-heading,.tracking-card,.tracking-copy,.experience-footer),
+body.workspace-page :is(.workspace-main,.workspace-card,.workspace-panel,.workspace-toolbar,.workspace-stat,.station-column,.workspace-modal) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.submit-spinner { display:inline-block; width:13px; height:13px; margin-inline-start:8px; vertical-align:-2px; border:2px solid rgba(15,10,6,.25); border-top-color:#24160c; border-radius:50%; animation:noir-spin .72s linear infinite; }
+@keyframes noir-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .submit-spinner { animation:none; border-top-color:currentColor; } }

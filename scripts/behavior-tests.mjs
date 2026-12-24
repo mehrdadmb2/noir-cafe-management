@@ -14,7 +14,8 @@ const windowStub = {
   NOIR_CONFIG: { API_BASE_URL: 'https://noir-cafe-api.invalid', API_TIMEOUT_MS: 40 },
   matchMedia: () => ({ matches: false })
 };
-const documentStub = { getElementById: () => null };
+const documentStub = { getElementById: id => id === 'reservationFloorplan' ? rootNode : null, querySelector: () => null };
+const rootNode = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
 const context = vm.createContext({
   window: windowStub,
   document: documentStub,
@@ -41,11 +42,10 @@ const context = vm.createContext({
 });
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/floorplan-data.js'), 'utf8'), context, { filename: 'floorplan-data.js' });
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/floorplan.js'), 'utf8'), context, { filename: 'floorplan.js' });
-const rootNode = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
-const tables = await windowStub.NOIRFloorplan.refresh(rootNode, { date: '2026-12-31', time: '18:00', party: 2, duration: 90 });
+const tables = await windowStub.NOIRFloorplan.refresh('#reservationFloorplan', { date: '2026-12-31', time: '18:00', party: 2, duration: 90 });
 assert.equal(tables.length, 20, 'offline floorplan should return all 20 local tables');
 assert.equal((rootNode.innerHTML.match(/class="table-node/g) || []).length, 20, 'offline map should render all tables immediately');
-say('Offline floorplan renders all 20 tables without waiting for API');
+say('Offline floorplan renders all 20 tables when passed a #id selector');
 
 const selected = tables.find(table => table.id === 'AQ01');
 windowStub.NOIRFloorplan.setSelection(selected.id, 1);
@@ -68,6 +68,23 @@ await assert.rejects(() => windowStub.NOIRFloorplan.createReservation({
   tableId: 'AQ01', seats: [1, 2]
 }), /رزرو یا اشغال/);
 say('Overlapping local reservation is rejected');
+const remoteAvailableRows = windowStub.NOIR_TABLES.map(table => ({
+  id: table.id, number: table.number, zone: table.zone, zoneLabel: table.zoneLabel,
+  seats: table.seats, kind: table.kind, x: table.x, y: table.y,
+  features: table.features, price: table.price || 0, status: 'available'
+}));
+const remoteWindow = vm.createContext({
+  window: { NOIR_CONFIG: { API_BASE_URL: 'https://noir-cafe-api.invalid', API_TIMEOUT_MS: 100 }, NOIR_TABLES: windowStub.NOIR_TABLES, NOIR_ZONES: windowStub.NOIR_ZONES },
+  document: documentStub,
+  localStorage: { getItem: key => store.get(key) ?? null, setItem: (key,value) => store.set(key,value), removeItem: key => store.delete(key) },
+  fetch: async () => new Response(JSON.stringify({ success: true, data: remoteAvailableRows }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+  AbortController, URLSearchParams, setTimeout, clearTimeout, console, Date, Intl, JSON, Math, String, Number, Array, Map, Promise
+});
+vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/floorplan-data.js'), 'utf8'), remoteWindow);
+vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/floorplan.js'), 'utf8'), remoteWindow);
+const mergedRemoteTables = await remoteWindow.window.NOIRFloorplan.getTables({ date: '2026-12-31', time: '18:30', party: 2, duration: 90 });
+assert.equal(mergedRemoteTables.find(table => table.id === 'AQ01').status, 'reserved', 'local reservation must override stale remote available status');
+say('Local same-browser reservations remain blocked if an API refresh returns stale available status');
 const freeAfterWindow = windowStub.NOIRFloorplan.localTables({ date: '2026-12-31', time: '20:30', party: 2, duration: 60 });
 assert.equal(freeAfterWindow.find(table => table.id === 'AQ01').status, 'available', 'a completed earlier reservation must not lock the full date');
 say('Local floorplan releases a table when the requested time no longer overlaps a reservation');
@@ -184,7 +201,31 @@ const healthResponse = await worker.fetch(new Request('https://noir-cafe-api.inv
   headers: { Origin: 'https://mehrdadmb2.github.io' }
 }), env);
 assert.equal(healthResponse.status, 200);
-say('Worker health route verifies the mock D1 binding');
+const healthyPayload = await healthResponse.json();
+assert.equal(healthyPayload.data.schema, 'ready');
+say('Worker health route verifies the mock D1 binding and required schema columns');
+const outdatedSchemaEnv = {
+  ...env,
+  DB: {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        async first() { return { ok: 1 }; },
+        async all() {
+          if (String(sql).includes('service_date')) throw new Error('D1_ERROR: no such column: service_date');
+          return { results: [] };
+        },
+        async run() { return { success: true }; }
+      };
+    }
+  }
+};
+const degradedHealth = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/health', {
+  headers: { Origin: 'https://mehrdadmb2.github.io' }
+}), outdatedSchemaEnv);
+assert.equal(degradedHealth.status, 503);
+assert.equal((await degradedHealth.json()).data.schema, 'not_ready');
+say('Worker health clearly reports an unapplied D1 migration as degraded');
 
 const floorTable = { id:'A01', number:'A01', zone:'indoor', zone_label:'سالن اصلی', seats:2, active:1, kind:'standard', x:14, y:19, reservation_fee:0, features_json:'[]' };
 let floorOrderState = 'stale-pending';
@@ -290,7 +331,9 @@ assert.equal(takeawayBody.success, true);
 assert.equal(takeawayBody.data.fulfillment, 'takeaway');
 assert.equal(takeawayBody.data.tableNo, '');
 assert.equal(takeawayBody.data.tableFee, 0);
-say('Full takeaway order creation succeeds with tableRecord safely null');
+assert.match(takeawayBody.data.serviceDate, /^\d{4}-\d{2}-\d{2}$/);
+assert.match(takeawayBody.data.serviceTime, /^\d{2}:\d{2}$/);
+say('Full takeaway order creation persists date/time without a table record');
 
 const dineInDb = orderCreationDb({ dineIn: true });
 const dineInResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/orders', {
@@ -303,6 +346,26 @@ assert.equal(dineInBody.success, true);
 assert.equal(dineInBody.data.tableNo, 'A01');
 assert.equal(dineInBody.data.zoneLabel, 'سالن اصلی');
 say('Full dine-in order creation validates and maps the selected table');
+
+// A slow Telegram transport must be scheduled in waitUntil, not awaited by checkout.
+const scheduledNotifications = [];
+const originalGlobalFetch = globalThis.fetch;
+globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, result: { message_id: 1 } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+try {
+  const notificationDb = orderCreationDb();
+  const notificationResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/orders', {
+    method: 'POST', headers: { Origin: 'https://mehrdadmb2.github.io', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.103' },
+    body: JSON.stringify({ clientRequestId:'notify-bg-001', customerName:'Notify Guest', phone:'09120000002', fulfillment:'takeaway', paymentMethod:'online_demo', items:[{productId:'espresso',quantity:1,size:'regular',milk:'regular',temperature:'hot',extras:[]}] })
+  }), { ...env, DB: notificationDb, TELEGRAM_BOT_TOKEN:'test-token', TELEGRAM_CHAT_IDS:'10001,10002' }, {
+    waitUntil(task) { scheduledNotifications.push(task); }
+  });
+  assert.equal(notificationResponse.status, 201);
+  assert.equal(scheduledNotifications.length, 1, 'Telegram delivery must be queued in the execution context');
+  await Promise.all(scheduledNotifications);
+  say('Checkout returns after D1 commit while multi-chat Telegram notifications run in waitUntil');
+} finally {
+  globalThis.fetch = originalGlobalFetch;
+}
 
 const existingReservation = {
   id:'reservation-existing', number:'NR-RETRY-001', client_request_id:'reservation-stable-001',

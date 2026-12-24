@@ -11,11 +11,11 @@ const required = [
   'README.md','CHANGELOG.md','LICENSE','.nojekyll',
   'assets/css/styles.css','assets/css/floorplan.css','assets/css/workspace.css','assets/css/visual-effects.css','assets/css/premium-overrides.css','assets/css/holo-mosaic.css',
   'assets/js/config.js','assets/js/menu.js','assets/js/app.js','assets/js/floorplan-data.js','assets/js/floorplan.js','assets/js/reservation-page.js','assets/js/workspace.js','assets/js/visual-effects.js','assets/js/holo-mosaic.js',
-  'assets/images/logo.svg','assets/images/cafe-interior.webp','assets/images/cafe-atmosphere.webp','assets/images/social-preview.jpg',
+  'assets/images/logo.svg','assets/images/cafe-interior.webp','assets/images/cafe-atmosphere.webp','assets/images/social-preview.jpg','assets/images/social-preview-v1.6.1.jpg',
   'worker/src/index.js','worker/wrangler.toml',
   'worker/migrations/0001_init.sql','worker/migrations/0002_experience_upgrade.sql','worker/migrations/0003_delivery_contact.sql','worker/migrations/0004_order_idempotency.sql','worker/migrations/0005_reservation_idempotency.sql','worker/migrations/0006_order_service_window.sql',
   'scripts/behavior-tests.mjs','scripts/check-database.py',
-  '.github/workflows/quality-checks.yml','.github/workflows/api-monitor.yml'
+  '.github/workflows/quality-checks.yml','.github/workflows/api-monitor.yml','.nojekyll','assets/css/readability.css'
 ];
 for (const item of required) fs.existsSync(path.join(root,item)) ? pass(`File: ${item}`) : fail(`Missing required file: ${item}`);
 
@@ -101,17 +101,24 @@ const visuals=fs.readFileSync(path.join(root,'assets/js/visual-effects.js'),'utf
 if(!/getContext\(['"]webgl|requestAnimationFrame|new\s+ResizeObserver/.test(visuals)) pass('No WebGL/canvas animation loop in lightweight visual layer'); else fail('Heavy graphics loop found in visual-effects.js');
 
 const homeMeta = homeHtml;
-for(const token of ['og:title','og:description','og:image','twitter:card','twitter:image','social-preview.jpg']){
+for(const token of ['og:title','og:description','og:image','og:url','og:type','og:image:width','twitter:card','twitter:title','twitter:description','twitter:image','social-preview-v1.6.1.jpg']){
   if(homeMeta.includes(token))pass(`Social preview metadata: ${token}`);else fail(`Social preview metadata missing: ${token}`);
 }
 
 const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
-for(const token of ['github.com/mehrdadmb2/noir-cafe-management','noir-cafe-api.game-developer-mb.workers.dev','quality-checks.yml','api-monitor.yml','0003_delivery_contact.sql','0004_order_idempotency.sql','0005_reservation_idempotency.sql','0006_order_service_window.sql','DEMO_MODE','social-preview.jpg','TELEGRAM_CHAT_IDS','HoloMosaic','holo-mosaic.js','TELEGRAM_CHAT_IDS']){
+for(const token of ['github.com/mehrdadmb2/noir-cafe-management','noir-cafe-api.game-developer-mb.workers.dev','quality-checks.yml','api-monitor.yml','0003_delivery_contact.sql','0004_order_idempotency.sql','0005_reservation_idempotency.sql','0006_order_service_window.sql','DEMO_MODE','social-preview-v1.6.1.jpg','TELEGRAM_CHAT_IDS','HoloMosaic','holo-mosaic.js','TELEGRAM_CHAT_IDS']){
   if(readme.includes(token))pass(`README integration: ${token}`);else fail(`README missing integration: ${token}`);
 }
 const packageJson=JSON.parse(fs.readFileSync(path.join(root,'worker/package.json'),'utf8'));
 if(packageJson.type==='module')pass('Worker package uses ES modules');else fail('worker/package.json must declare type=module');
 const rootPackage=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
-if(rootPackage.version==='1.5.1' && packageJson.version==='1.5.1')pass('Project and Worker versions aligned at v1.5.1');else fail('Project and Worker versions must both be v1.5.1');
+if(rootPackage.version==='1.6.1' && packageJson.version==='1.6.1')pass('Project and Worker versions aligned at v1.6.1');else fail('Project and Worker versions must both be v1.6.1');
+const floorplanSource=fs.readFileSync(path.join(root,'assets/js/floorplan.js'),'utf8');
+if(/selector\.startsWith\('#'\)/.test(floorplanSource) && /resolveRoot\(target\)/.test(floorplanSource))pass('Floorplan accepts both #id and element targets');else fail('Floorplan selector normalization is missing');
+if(workerSource.includes('dispatchTelegram(env, formatOrderTelegram(order), context)') && workerSource.includes('context.waitUntil(task)'))pass('Order notifications run in the background without delaying checkout');else fail('Order notifications are blocking the checkout response');
+if(homeHtml.includes('readability.css?v=1.6.1') && homeHtml.includes('og:image') && homeHtml.includes('twitter:description'))pass('Readable glass layers and rich social preview metadata are linked');else fail('Readability/social metadata setup is incomplete');
+if(workerSource.includes("schema: 'ready'") && workerSource.includes('SELECT service_date, service_time, occupancy_minutes, client_request_id FROM orders LIMIT 0'))pass('Worker health validates the schema needed by checkout');else fail('Worker health does not validate the live order schema');
+if(appSource.includes('schemaOutOfDate') && appSource.includes('no such (?:table|column)'))pass('Demo checkout can recover from an outdated D1 schema');else fail('Demo checkout schema fallback is missing');
+if(fs.existsSync(path.join(root,'assets/images/social-preview-v1.6.1.jpg')))pass('Versioned share-preview image exists');else fail('Versioned share-preview image is missing');
 if(process.exitCode)process.exit(process.exitCode);
-console.log('\nNOIR Café v1.5.1 project checks passed.');
+console.log('\nNOIR Café v1.6.1 project checks passed.');

@@ -1,4 +1,35 @@
+## [1.6.1] — 2026-12-24
+
+### Fixed
+- Strengthened text contrast with static, opaque glass surfaces around hero copy, headings, cards, forms, workflow steps, receipts and staff panels; removed repeated card-level backdrop blur to reduce compositing cost over HoloMosaic.
+- Order checkout now falls back to the local public-demo flow when the Worker reports an incomplete or outdated D1 schema, while preserving real table-conflict errors.
+- Worker health checks now validate the essential order, reservation, table and ticket columns, not only database connectivity; the scheduled API monitor also requires `schema: ready`.
+- Local reservations and local dine-in orders remain visible as occupied/reserved when a stale API response reports the same table as available.
+- Reduced API request timeout to 4.8 seconds so failed public-demo requests reach their safe local fallback sooner.
+- Social preview uses a versioned image URL and expanded Open Graph/Twitter metadata to help social crawlers refresh cached cards.
+
+### Quality
+- Added schema-readiness validation and local fallback coverage; retained `.nojekyll` in the repository root.
+- No new D1 migration is required for v1.6.1.
+
+### Deployment
+- Upload all repository files, keep the real D1 database ID, apply any unapplied migrations 0001–0006, and deploy the Worker with Wrangler before testing the live API.
+
 # Changelog
+
+## [1.6.0] — 2026-12-24
+
+### Fixed
+- Fixed the reservation-page floorplan mount bug: `#reservationFloorplan` is now normalized before `getElementById`, so the 20-table map renders immediately instead of remaining on its loading placeholder.
+- Moved order, reservation and payment Telegram fan-out into Cloudflare `ExecutionContext.waitUntil`; database commits return to the customer immediately and slow Telegram recipients no longer hold the checkout request open.
+- Added a checkout submission lock and clearer busy state to prevent double-submission and ambiguous in-progress UI.
+- Added local timezone-aware reservation expiry: expired reservations are marked `completed` on floorplan reads, and their tables become available for later time windows.
+- Added high-contrast glass surfaces around important copy, menu controls, customer forms, and staff panels while retaining HoloMosaic as the only animated background.
+- Added cache-busted Open Graph and Twitter title, description, and social preview image metadata.
+- Added the missing `.nojekyll` file so the existing quality-check workflow no longer fails on that required file.
+
+### Deployment
+- No new D1 migration is required. Preserve the existing D1 `database_id`, upload the full repository contents, and deploy the Worker with Wrangler.
 
 ## [1.5.1] — 2026-12-24
 

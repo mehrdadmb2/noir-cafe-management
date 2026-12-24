@@ -1,6 +1,6 @@
 {
   "name": "noir-cafe-management",
-  "version": "1.5.1",
+  "version": "1.6.1",
   "private": true,
   "description": "A premium multi-workspace café ordering, reservation and operations management demo.",
   "scripts": {

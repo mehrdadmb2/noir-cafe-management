@@ -99,7 +99,8 @@
       date: params.date || todayISO(),
       time: params.time || '18:00',
       party: String(Math.max(1, Number(params.party || 2))),
-      duration: String(Math.max(30, Number(params.duration || 90)))
+      duration: String(Math.max(30, Number(params.duration || 90))),
+      tzOffset: String(-new Date().getTimezoneOffset())
     });
     const fallback = localTables(params);
     if (!API) return fallback;
@@ -118,7 +119,12 @@
           y: Number(row.y ?? local.y ?? 50),
           price: Number(row.price ?? row.reservationFee ?? local.price ?? 0),
           features: Array.isArray(row.features) ? row.features : (local.features || []),
-          status: ['available','reserved','occupied','unavailable'].includes(row.status) ? row.status : local.status
+          status: (() => {
+            const remoteStatus = ['available','reserved','occupied','unavailable'].includes(row.status) ? row.status : 'available';
+            // Offline/local reservations and orders on this browser must not be hidden by a stale server response.
+            if (remoteStatus === 'available' && local.status && local.status !== 'available') return local.status;
+            return remoteStatus;
+          })()
         };
       });
     } catch (error) {
@@ -139,8 +145,16 @@
     const seatDots = Array.from({ length: Math.min(Number(table.seats || 1), 6) }, (_, i) => `<i class="seat-dot seat-${i + 1} ${seats.includes(i + 1) ? 'is-assigned' : ''}"></i>`).join('');
     return `<button class="table-node ${esc(table.kind)} ${selected ? 'is-selected' : ''} status-${esc(table.status || 'available')}" type="button" data-table-id="${esc(table.id)}" ${disabled ? 'disabled' : ''} style="--tx:${Number(table.x) || 50}%;--ty:${Number(table.y) || 50}%" aria-label="میز ${esc(table.number)}، ${fa(table.seats)} نفر، ${statusLabel(table.status)}"><span class="table-seats">${seatDots}</span><span class="table-icon">${typeIcon(table.kind)}</span><b>${esc(table.number)}</b><small>${fa(table.seats)} نفر</small></button>`;
   }
+  function resolveRoot(target) {
+    if (target && typeof target === 'object' && 'innerHTML' in target) return target;
+    if (typeof target !== 'string') return null;
+    const selector = target.trim();
+    if (!selector) return null;
+    if (selector.startsWith('#')) return document.getElementById(selector.slice(1));
+    return document.getElementById(selector) || document.querySelector?.(selector) || null;
+  }
   function render(target, options = {}) {
-    const root = typeof target === 'string' ? document.getElementById(target) : target;
+    const root = resolveRoot(target);
     if (!root) return;
     const tables = options.tables || currentTables || localTables(options);
     const zones = window.NOIR_ZONES || [];
@@ -176,7 +190,7 @@
       party: Number(options.party || 2),
       duration: Number(options.duration || 90)
     };
-    const root = typeof target === 'string' ? document.getElementById(target) : target;
+    const root = resolveRoot(target);
     currentTables = localTables(params);
     if (selectedTable) selectedTable = currentTables.find(table => table.id === selectedTable.id && table.status === 'available') || null;
     render(root, { ...options, ...params, tables: currentTables });
@@ -191,7 +205,7 @@
   }
   function requestId() { return globalThis.crypto?.randomUUID?.() || `noir-res-${Date.now()}-${Math.random().toString(36).slice(2,10)}`; }
   async function createReservation(payload) {
-    const normalized = { ...payload, clientRequestId: payload.clientRequestId || requestId(), partySize: Number(payload.partySize || 2), duration: Number(payload.duration || 90) };
+    const normalized = { ...payload, tzOffset: -new Date().getTimezoneOffset(), clientRequestId: payload.clientRequestId || requestId(), partySize: Number(payload.partySize || 2), duration: Number(payload.duration || 90) };
     if (API) {
       try { return await request('/api/reservations', { method: 'POST', body: JSON.stringify(normalized) }); }
       catch (error) { if (!canFallback(error)) throw error; console.warn('[NOIR] reservation stored locally:', error.message); }
@@ -213,7 +227,7 @@
     return row;
   }
   window.NOIRFloorplan = {
-    render, refresh, getTables, createReservation,
+    render, refresh, getTables, createReservation, resolveRoot,
     getSelection: () => ({ table: selectedTable, seat: selectedSeat }),
     setSelection: (tableId, seat = 1) => { selectedTable = (window.NOIR_TABLES || []).find(table => table.id === tableId) || null; selectedSeat = Number(seat) || 1; },
     clear: () => { selectedTable = null; selectedSeat = 1; activeZone = 'all'; },

@@ -37,7 +37,7 @@
   const state = {
     category:'all', search:'', cart:safeJSON(STORAGE.cart,[]), favorites:new Set(safeJSON(STORAGE.favorites,[])),
     orders:safeJSON(STORAGE.orders,[]), currentProduct:null, currentOrder:null, activeTicket:'customer',
-    activeAdminFilter:'all', adminOrders:[], adminKey:readSession('noir-admin-key'), pendingOrder:null
+    activeAdminFilter:'all', adminOrders:[], adminKey:readSession('noir-admin-key'), pendingOrder:null, checkoutBusy:false
   };
 
   function showToast(message, type='') {
@@ -69,7 +69,13 @@
     } finally { clearTimeout(timeout); }
   }
   function canUseLocalDemo(error) {
-    return CONFIG.LOCAL_DEMO_FALLBACK !== false && (!error?.status || error.status >= 500 || [404,408,429].includes(error.status) || (DEMO_MODE && ([401,403].includes(error.status) || (error.status===400 && /میز انتخاب‌شده معتبر|محصول معتبر نیست/.test(error.message||'')))) || error.code === 'API_TIMEOUT' || error.name === 'TypeError');
+    const schemaOutOfDate = /no such (?:table|column)|D1_ERROR|SQLITE_ERROR|schema.*(?:missing|incomplete)|database binding is missing/i.test(error?.message || '');
+    return CONFIG.LOCAL_DEMO_FALLBACK !== false && (
+      !error?.status || error.status >= 500 || [404,408,429].includes(error.status) ||
+      (DEMO_MODE && (schemaOutOfDate || [401,403].includes(error.status) ||
+        (error.status===400 && /میز انتخاب‌شده معتبر|محصول معتبر نیست/.test(error.message||'')))) ||
+      error.code === 'API_TIMEOUT' || error.name === 'TypeError'
+    );
   }
   async function apiRequestRetry(path, options={}) {
     try { return await apiRequest(path, options); }
@@ -314,6 +320,7 @@
 
   async function submitCheckout(event) {
     event.preventDefault();
+    if(state.checkoutBusy) return;
     if(!state.cart.length){showToast('سبد سفارش خالی است.','error');return;}
     const form=event.currentTarget, data=new FormData(form);
     const customerName=String(data.get('customerName')||'').trim();
@@ -334,10 +341,12 @@
     }
     const paymentMethod=data.get('paymentMethod');
     const serviceNow=new Date();
-    const serviceDate=fulfillment==='dinein'?`${serviceNow.getFullYear()}-${String(serviceNow.getMonth()+1).padStart(2,'0')}-${String(serviceNow.getDate()).padStart(2,'0')}`:'';
-    const serviceTime=fulfillment==='dinein'?`${String(serviceNow.getHours()).padStart(2,'0')}:${String(serviceNow.getMinutes()).padStart(2,'0')}`:'';
+    const serviceDate=`${serviceNow.getFullYear()}-${String(serviceNow.getMonth()+1).padStart(2,'0')}-${String(serviceNow.getDate()).padStart(2,'0')}`;
+    const serviceTime=`${String(serviceNow.getHours()).padStart(2,'0')}:${String(serviceNow.getMinutes()).padStart(2,'0')}`;
     const payload={clientRequestId:uid(),customerName,phone,fulfillment,deliveryAddress,tableId:fulfillment==='dinein'?tableId:'',tableFee:fulfillment==='dinein'?tableFee:0,partySize,tableNo:fulfillment==='dinein'?tableNo:'',seatNo:fulfillment==='dinein'?seatNo:'',serviceDate,serviceTime,occupancyMinutes:90,notes:String(data.get('notes')||'').trim(),paymentMethod,items:state.cart.map(line=>({productId:line.id,quantity:line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note}))};
-    const submit=$('#submitOrder');submit.disabled=true;submit.innerHTML='در حال ثبت سفارش…';
+    const submit=$('#submitOrder');
+    state.checkoutBusy=true;
+    if(submit){submit.disabled=true;submit.setAttribute('aria-busy','true');submit.innerHTML='در حال ثبت سفارش… <span class="submit-spinner" aria-hidden="true"></span>'; }
     try {
       let order, usedLocal=false;
       if(API_BASE){
@@ -359,7 +368,7 @@
         showToast('سفارش برای صندوق ثبت شد.','success');await showReceipt(order);
       }
     } catch(error){showToast(error.message||'ثبت سفارش انجام نشد.','error');}
-    finally{submit.disabled=false;submit.innerHTML='ثبت سفارش و ادامه <span>←</span>';}
+    finally{state.checkoutBusy=false;if(submit){submit.disabled=false;submit.removeAttribute('aria-busy');submit.innerHTML='ثبت سفارش و ادامه <span>←</span>';}}
   }
 
   async function processDemoPayment(success) {

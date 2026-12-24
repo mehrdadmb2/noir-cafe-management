@@ -12,10 +12,15 @@
   function scheduleMapRefresh(){clearTimeout(mapRefreshTimer);mapRefreshTimer=setTimeout(()=>loadMap(),360);}
   async function loadMap(){
     chosenTable=null;chosenSeats=[1];$('#selectedReservationTable').textContent='هنوز میزی انتخاب نشده';
-    available=await window.NOIRFloorplan.refresh('#reservationFloorplan',{date:$date.value,time:$time.value,party:Number($party.value),duration:Number($duration.value),mode:'reservation',onConfirm:(table,seat,seats)=>{
+    const options={date:$date.value,time:$time.value,party:Number($party.value),duration:Number($duration.value),mode:'reservation',onConfirm:(table,seat,seats)=>{
       chosenTable=table;chosenSeat=seat;chosenSeats=seats||[seat];$('#selectedReservationTable').innerHTML=`<b>میز ${table.number}</b> · صندلی ${chosenSeats.map(n=>new Intl.NumberFormat('fa-IR').format(n)).join('، ')} · ${table.zoneLabel}`;$('#selectedReservationTable').classList.add('has-selection');
       document.querySelector('.reservation-form').scrollIntoView({behavior:'smooth',block:'center'});
-    }});
+    }};
+    // Draw the local 20-table floorplan synchronously before any network call.
+    const mount=$('#reservationFloorplan');
+    const local=window.NOIRFloorplan.localTables(options);
+    window.NOIRFloorplan.render(mount,{...options,tables:local});
+    available=await window.NOIRFloorplan.refresh(mount,options);
     if(chosenTable){const fresh=available.find(table=>table.id===chosenTable.id);if(!fresh||fresh.status!=='available'){chosenTable=null;chosenSeats=[];$('#selectedReservationTable').textContent='وضعیت میز تغییر کرده است؛ لطفاً میز آزاد دیگری انتخاب کن.';$('#selectedReservationTable').classList.remove('has-selection');}}
   }
   [$date,$time,$party,$duration].forEach(el=>el.addEventListener('change',()=>loadMap().catch(()=>toast('به‌روزرسانی نقشه ناموفق بود.','error'))));
@@ -33,5 +38,10 @@
     }catch(error){toast(error.message||'ثبت رزرو انجام نشد.','error');await loadMap();}
     finally{button.disabled=false;button.innerHTML='تأیید و ثبت رزرو <span>←</span>';}
   });
-  loadMap().catch(()=>{$('#reservationFloorplan').innerHTML='<p class="floor-loading">نقشه نمایشی در دسترس است؛ انتخاب میز را دوباره امتحان کن.</p>';});
+  loadMap().catch(error=>{
+    console.warn('[NOIR] map refresh failed; retaining local floorplan:',error);
+    const mount=$('#reservationFloorplan');
+    if(mount && !mount.querySelector('.floorplan-map')) window.NOIRFloorplan.render(mount,{date:$date.value,time:$time.value,party:Number($party.value),duration:Number($duration.value),mode:'reservation',tables:window.NOIRFloorplan.localTables({date:$date.value,time:$time.value,party:Number($party.value),duration:Number($duration.value)})});
+    toast('نقشه محلی فعال است؛ وضعیت سرور در دسترس نبود.','warning');
+  });
 })();

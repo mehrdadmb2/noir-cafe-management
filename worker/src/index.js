@@ -3,7 +3,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
-const API_VERSION = '1.5.1';
+const API_VERSION = '1.6.1';
 const rateBuckets = new Map();
 function consumeRateLimit(request, scope, limit, windowMs = 60_000) {
   const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
@@ -202,9 +202,18 @@ async function notifyTelegram(env, html, buttons = true) {
   return { sent, failed, recipients: chatIds.length, skipped: false };
 }
 
+function dispatchTelegram(env, html, context, buttons = true) {
+  const task = notifyTelegram(env, html, buttons).catch(error => {
+    console.warn('Telegram notification dispatch failed:', error?.message || error);
+    return { sent: 0, failed: 1, recipients: getTelegramChatIds(env).length };
+  });
+  if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
+  else void task;
+}
+
 export const __test = {
   tgEscape, tgCode, digitsOnly, formatOrderTelegram, formatReservationTelegram,
-  getTelegramChatIds, notifyTelegram
+  getTelegramChatIds, notifyTelegram, dispatchTelegram, expireReservations
 };
 
 function mapReservationRow(row) {
@@ -268,7 +277,7 @@ async function loadOrder(env, row) {
   return mapOrder(row, (itemsResult.results || []).map(mapItem), (ticketsResult.results || []).map(mapTicket));
 }
 
-async function createOrder(request, env) {
+async function createOrder(request, env, context) {
   requireDatabase(env);
   const body = await readBody(request);
   const clientRequestId = asText(body.clientRequestId, 80) || id();
@@ -289,8 +298,8 @@ async function createOrder(request, env) {
   const clientNow = new Date();
   const localDateFallback = `${clientNow.getFullYear()}-${String(clientNow.getMonth()+1).padStart(2,'0')}-${String(clientNow.getDate()).padStart(2,'0')}`;
   const localTimeFallback = `${String(clientNow.getHours()).padStart(2,'0')}:${String(clientNow.getMinutes()).padStart(2,'0')}`;
-  const serviceDate = fulfillment === 'dinein' && /^\d{4}-\d{2}-\d{2}$/.test(asText(body.serviceDate,10)) ? asText(body.serviceDate,10) : (fulfillment === 'dinein' ? localDateFallback : '');
-  const serviceTime = fulfillment === 'dinein' && /^\d{2}:\d{2}$/.test(asText(body.serviceTime,5)) ? asText(body.serviceTime,5) : (fulfillment === 'dinein' ? localTimeFallback : '');
+  const serviceDate = /^\d{4}-\d{2}-\d{2}$/.test(asText(body.serviceDate,10)) ? asText(body.serviceDate,10) : localDateFallback;
+  const serviceTime = /^\d{2}:\d{2}$/.test(asText(body.serviceTime,5)) ? asText(body.serviceTime,5) : localTimeFallback;
   const occupancyMinutes = Math.max(30, Math.min(240, asInt(body.occupancyMinutes) || 90));
   const notes = asText(body.notes, 300);
   const paymentMethod = body.paymentMethod === 'counter' ? 'counter' : 'online_demo';
@@ -422,11 +431,11 @@ async function createOrder(request, env) {
     subtotal,serviceFee,total,paymentMethod,paymentStatus:'pending',paymentReference:null,
     status:'received',createdAt:timestamp,updatedAt:timestamp,prepMinutes,estimatedReadyAt,serviceDate,serviceTime,occupancyMinutes,items:normalizedItems,tickets
   };
-  await notifyTelegram(env, formatOrderTelegram(order));
+  dispatchTelegram(env, formatOrderTelegram(order), context);
   return order;
 }
 
-async function demoPayment(request, env) {
+async function demoPayment(request, env, context) {
   requireDatabase(env);
   const body = await readBody(request);
   const orderId = asText(body.orderId, 80);
@@ -464,7 +473,7 @@ async function demoPayment(request, env) {
     env.DB.prepare('INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)')
       .bind(id(), orderId, 'demo_gateway', `payment_${outcome}`, outcome === 'success' ? 'پرداخت نمایشی تأیید شد.' : 'پرداخت نمایشی ناموفق بود.', timestamp)
   ]);
-  if (outcome === 'success') await notifyTelegram(env, `✅ <b>پرداخت نمایشی تأیید شد</b>\nسفارش: ${tgCode(order.number)}\nمبلغ: <b>${moneyFa(order.total)}</b>`);
+  if (outcome === 'success') dispatchTelegram(env, `✅ <b>پرداخت نمایشی تأیید شد</b>\nسفارش: ${tgCode(order.number)}\nمبلغ: <b>${moneyFa(order.total)}</b>`, context);
   return { paymentStatus: outcome === 'success' ? 'paid' : 'failed', reference };
 }
 
@@ -475,8 +484,25 @@ function timeMinutes(value) {
 function overlaps(aStart,aDuration,bStart,bDuration) {
   return aStart < bStart + bDuration && aStart + aDuration > bStart;
 }
+async function expireReservations(env, params = new URLSearchParams()) {
+  // Reservations are stored as local wall-clock date/time values. The client
+  // supplies its UTC offset so expiry follows the café/customer local clock.
+  const offset = Math.max(-840, Math.min(840, Number.parseInt(params.get('tzOffset') || '0', 10) || 0));
+  const localNow = new Date(Date.now() + offset * 60000);
+  const pad = value => String(value).padStart(2, '0');
+  const localDate = `${localNow.getUTCFullYear()}-${pad(localNow.getUTCMonth() + 1)}-${pad(localNow.getUTCDate())}`;
+  const localTime = `${pad(localNow.getUTCHours())}:${pad(localNow.getUTCMinutes())}`;
+  const timestamp = now();
+  await env.DB.prepare(`UPDATE reservations
+    SET status = 'completed', updated_at = ?
+    WHERE status IN ('pending','confirmed','arrived','seated')
+      AND (reservation_date < ? OR (reservation_date = ? AND time(start_time, '+' || duration_minutes || ' minutes') <= time(?)))`)
+    .bind(timestamp, localDate, localDate, localTime).run();
+}
+
 async function getFloorplan(env, params) {
   requireDatabase(env);
+  await expireReservations(env, params);
   const date = asText(params.get('date'), 10) || now().slice(0, 10);
   const time = asText(params.get('time'), 5) || '18:00';
   const party = Math.max(1, Math.min(10, asInt(params.get('party')) || 2));
@@ -501,9 +527,10 @@ async function getFloorplan(env, params) {
   });
 }
 
-async function createReservation(request, env) {
+async function createReservation(request, env, context) {
   requireDatabase(env);
   const body = await readBody(request);
+  await expireReservations(env, new URLSearchParams({ tzOffset: String(body.tzOffset ?? 0) }));
   const clientRequestId = asText(body.clientRequestId, 80) || id();
   const previous = await env.DB.prepare(`SELECT r.*,t.number AS table_no,t.zone_label FROM reservations r LEFT JOIN cafe_tables t ON t.id = r.table_id WHERE r.client_request_id = ?`).bind(clientRequestId).first();
   if (previous) return { ...mapReservationRow(previous), alreadyProcessed: true };
@@ -565,7 +592,7 @@ async function createReservation(request, env) {
   let tableFeatures = [];
   try { tableFeatures = JSON.parse(table.features_json || '[]'); } catch { /* optional */ }
   const result = { id: reservationId, number, clientRequestId, customerName, phone, partySize, date, time, duration, tableId, tableNo: table.number, zoneLabel: table.zone_label, seatNo: seats.join(','), reservationFee, notes, status: 'confirmed', createdAt: timestamp };
-  await notifyTelegram(env, formatReservationTelegram(result, { ...table, features: tableFeatures }));
+  dispatchTelegram(env, formatReservationTelegram(result, { ...table, features: tableFeatures }), context);
   return result;
 }
 
@@ -628,7 +655,7 @@ async function getAdminOrders(env) {
   return rows.map(row => mapOrder(row, itemsByOrder.get(row.id) || [], ticketsByOrder.get(row.id) || []));
 }
 
-async function updateOrder(env, orderId, request) {
+async function updateOrder(env, orderId, request, context) {
   requireDatabase(env);
   const body = await readBody(request);
   const status = body.status == null ? null : asText(body.status, 24);
@@ -649,7 +676,7 @@ async function updateOrder(env, orderId, request) {
   statements.push(env.DB.prepare('INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)')
     .bind(id(),orderId,'staff','order_updated',[status?`وضعیت سفارش: ${status}`:'',paymentStatus?`پرداخت: ${paymentStatus}`:''].filter(Boolean).join(' · '),timestamp));
   await env.DB.batch(statements);
-  await notifyTelegram(env, `📌 به‌روزرسانی سفارش ${row.number}\n${status?`وضعیت: ${status}`:''} ${paymentStatus?`پرداخت: ${paymentStatus}`:''}`);
+  dispatchTelegram(env, `📌 به‌روزرسانی سفارش ${row.number}\n${status?`وضعیت: ${status}`:''} ${paymentStatus?`پرداخت: ${paymentStatus}`:''}`, context);
   return { success:true, status:status || row.status, paymentStatus:paymentStatus || row.payment_status };
 }
 
@@ -677,7 +704,7 @@ async function updateTicket(env, ticketId, request) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const headers = cors(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const url = new URL(request.url);
@@ -706,15 +733,23 @@ export default {
           requireDatabase(env);
           const ping = await env.DB.prepare('SELECT 1 AS ok').first();
           if (Number(ping?.ok) !== 1) throw new Error('Database readiness check failed.');
+          // Verify the exact columns required by checkout, reservation expiry and live floorplan.
+          await Promise.all([
+            env.DB.prepare('SELECT service_date, service_time, occupancy_minutes, client_request_id FROM orders LIMIT 0').all(),
+            env.DB.prepare('SELECT client_request_id, reservation_date, start_time, duration_minutes FROM reservations LIMIT 0').all(),
+            env.DB.prepare('SELECT id, number, seats, active, features_json FROM cafe_tables LIMIT 0').all(),
+            env.DB.prepare('SELECT id, order_id, station, status FROM tickets LIMIT 0').all()
+          ]);
           return reply(request, env, {
             success: true,
-            data: { ...base, status: 'ok', database: 'connected', databaseConfigured: true }
+            data: { ...base, status: 'ok', database: 'connected', schema: 'ready', databaseConfigured: true }
           });
-        } catch {
+        } catch (healthError) {
+          console.error('NOIR database/schema readiness check failed:', healthError?.message || healthError);
           return reply(request, env, {
             success: false,
-            error: 'API is running, but its database is not ready.',
-            data: { ...base, status: 'degraded', database: 'unavailable', databaseConfigured: Boolean(env.DB) }
+            error: 'API is running, but the D1 schema is incomplete or unavailable. Apply migrations 0001–0006.',
+            data: { ...base, status: 'degraded', database: env.DB ? 'schema_or_connection_error' : 'unavailable', schema: 'not_ready', databaseConfigured: Boolean(env.DB) }
           }, 503);
         }
       }
@@ -732,18 +767,18 @@ export default {
 
       if (request.method === 'POST' && path === '/api/reservations') {
         if (!consumeRateLimit(request, 'reservations', 8)) return fail(request, env, 'تعداد درخواست‌های رزرو زیاد است؛ کمی بعد دوباره تلاش کنید.', 429);
-        const reservation = await createReservation(request,env);
+        const reservation = await createReservation(request,env,context);
         return reply(request,env,{success:true,data:reservation},reservation.alreadyProcessed ? 200 : 201);
       }
 
       if (request.method === 'POST' && path === '/api/orders') {
         if (!consumeRateLimit(request, 'orders', 10)) return fail(request, env, 'تعداد درخواست‌های سفارش زیاد است؛ کمی بعد دوباره تلاش کنید.', 429);
-        const order = await createOrder(request, env);
+        const order = await createOrder(request, env, context);
         return reply(request, env, { success: true, data: order }, order.alreadyProcessed ? 200 : 201);
       }
 
       if (request.method === 'POST' && path === '/api/payments/demo') {
-        const payment = await demoPayment(request, env);
+        const payment = await demoPayment(request, env, context);
         return reply(request, env, { success: true, data: payment });
       }
 
@@ -779,7 +814,7 @@ export default {
       const orderMatch = path.match(/^\/api\/admin\/orders\/([^/]+)$/);
       if (orderMatch && request.method === 'PATCH') {
         if (!requireAdmin(request, env)) return fail(request, env, 'دسترسی مدیریت مجاز نیست.', 401);
-        const result = await updateOrder(env, decodeURIComponent(orderMatch[1]), request);
+        const result = await updateOrder(env, decodeURIComponent(orderMatch[1]), request, context);
         return reply(request, env, { success: true, data: result });
       }
 
@@ -794,7 +829,8 @@ export default {
     } catch (error) {
       console.error('NOIR API error:', error?.stack || error);
       const message = error?.message || 'خطای داخلی سرور رخ داد.';
-      const status = error?.status || (/missing|Configure/.test(message) ? 503 : 400);
+      const schemaOrBindingError = /no such (?:table|column)|D1_ERROR|SQLITE_ERROR|database binding is missing|schema.*(?:missing|incomplete)|no database/i.test(message);
+      const status = error?.status || (schemaOrBindingError || /missing|Configure/.test(message) ? 503 : 400);
       return fail(request, env, message, status);
     }
   }
