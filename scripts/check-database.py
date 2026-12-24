@@ -48,6 +48,9 @@ try:
         raise SystemExit('orders.delivery_address is missing')
     if 'client_request_id' not in columns:
         raise SystemExit('orders.client_request_id is missing')
+    for required_column in ('service_date', 'service_time', 'occupancy_minutes'):
+        if required_column not in columns:
+            raise SystemExit(f'orders.{required_column} is missing')
     reservation_columns = {row[1] for row in connection.execute('PRAGMA table_info(reservations)')}
     if 'client_request_id' not in reservation_columns:
         raise SystemExit('reservations.client_request_id is missing')
@@ -57,6 +60,6 @@ try:
         raise SystemExit('orders idempotency unique index is missing')
     if reservation_indexes.get('idx_reservations_client_request_id') != 1:
         raise SystemExit('reservations idempotency unique index is missing')
-    print(f'✔ D1 migration chain valid: {products} products, {categories} categories, {seats} tables, {len(expected)} core tables, matching UI IDs/prices, delivery address, order/reservation idempotency and unique indexes enabled.')
+    print(f'✔ D1 migration chain valid: {products} products, {categories} categories, {seats} tables, {len(expected)} core tables, matching UI IDs/prices, delivery address, order service windows, order/reservation idempotency and unique indexes enabled.')
 finally:
     connection.close()

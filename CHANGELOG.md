@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.4.0] — 2026-12-24
+
+### Fixed — order and table availability
+- Initialized nullable `tableRecord` before checkout and safely keep it null for takeaway orders; table metadata is read only for dine-in.
+- Persisted local service date/time and occupancy duration for dine-in orders.
+- Replaced blanket recent-order table locks with interval-overlap checks for active reservations and dine-in orders.
+- Added a 10-minute temporary hold for unpaid online dine-in checkouts; expired holds no longer mark a table occupied.
+- Revalidate a dine-in table before accepting a late demo-payment success, preventing a stale checkout from charging after another reservation takes the slot.
+- Added real Worker route tests for full takeaway and dine-in order creation and table metadata.
+- Added tests proving a past reservation/order releases a table after its service window.
+
+### Performance — customer site
+- Replaced the layered animated page background with one static CSS ceramic-tile grid.
+- Disabled the moving blind overlay, ambient layers, WebGL/Canvas visual loop, pointer crosshair, card tilt and expensive blur/shadow effects.
+- Removed the photo background from the closing banner; café photography remains foreground content only.
+- Reduced mobile work with static reveal states, lazy card containment and smaller ceramic grid tiles.
+
+### Customer navigation and link preview
+- Kept the homepage focused on customer tasks; staff routes are available only inside a collapsed footer disclosure.
+- Added a branded 1200×630 Open Graph/Twitter social preview image and complete title/description/image metadata.
+
+### Database/API
+- Added `0006_order_service_window.sql` with `service_date`, `service_time` and `occupancy_minutes` for orders.
+- Worker API and project package versions aligned to `1.4.0`.
+
+### Quality
+- Added behavioral coverage for full takeaway/dine-in order creation, server-side reservation interval checks and local active-order windows.
+- Expanded project checks for hidden staff routes, ceramic-only background, social metadata, the 0006 migration and version alignment.
+
+### Deployment note
+- Apply the new D1 migration and deploy the Worker with Wrangler before testing live order creation. Preserve the existing D1 `database_id`; do not create a replacement database.
+- The demo remains password-free and must not be used for real customer data or real payments.
+
 ## [1.3.1] — 2026-12-24
 
 ### Fixed — customer flow

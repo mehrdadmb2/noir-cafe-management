@@ -5,3 +5,64 @@ body{background:var(--noir-night);isolation:isolate}body:before{content:"";posit
 @media(max-width:760px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.menu-card-media{height:145px}.menu-card-body{padding:11px}.menu-card h3{font-size:12px}.menu-card p{font-size:8px;min-height:55px}.hero-photo-frame img{object-position:60% center}.checkout-table-choice{flex-wrap:wrap}.checkout-table-choice>div{flex:1 1 100%}.floorplan-modal-card{padding:20px 13px}.floorplan-modal-card .floorplan-map{min-height:320px}}
 @media(max-width:420px){.menu-grid{gap:8px}.menu-card-media{height:128px}.menu-card h3{font-size:10px}.menu-card-body{padding:8px}.menu-card p{font-size:7px;min-height:48px}.menu-price{font-size:10px}.category-tab{font-size:8px}.checkout-table-choice .button{width:100%}.party-size-label{margin-right:auto}.floorplan-modal-card{max-width:calc(100vw - 14px);padding:18px 9px}.floorplan-modal-card .floorplan-toolbar h3{font-size:14px}}
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
+
+/* v1.4.0 performance profile: one static ceramic-tile background, no layered animated ambience. */
+html { scroll-behavior: auto !important; }
+body { position: relative; isolation: isolate; background: #100d14 !important; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-color: #100d14;
+  background-image:
+    linear-gradient(145deg, rgba(31,23,39,.92), rgba(13,11,16,.98)),
+    repeating-linear-gradient(0deg, transparent 0 47px, rgba(208,174,132,.13) 47px 49px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(208,174,132,.13) 47px 49px);
+  background-size: auto, 49px 49px, 49px 49px;
+  opacity: .95;
+}
+.page-noise, .ambient, .holo-mosaic-canvas, .hero-orbit, .hero-spark { display:none !important; }
+.hero-art:before { display:none !important; animation:none !important; }
+.site-header, .floating-note, .quick-page-card, .menu-card, .glass-panel, .modal-card,
+.experience-header, .reservation-workspace, .table-details, .floorplan-modal-card,
+.cart-drawer, .tracking-card, .service-strip, .quick-page-card {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.menu-card:before, .workspace-card:before, .glass-panel:before, .workspace-shortcut:before { display:none !important; }
+.menu-card, .quick-page-card, .button, .table-node, .seat-choice, .zone-tab {
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease !important;
+}
+.menu-card:hover, .quick-page-card:hover, .workspace-shortcut:hover, .table-node:hover,
+.button:hover { transform:none !important; box-shadow:inherit; }
+.reveal { opacity:1 !important; transform:none !important; animation:none !important; }
+.scroll-cue, .status-pulse, .demo-indicator i, .open-state i, .admin-live i, .pulse-dot { animation:none !important; }
+.menu-card-media img, .hero-photo-frame img { transition:none !important; }
+@media (max-width: 760px) {
+  body::before { background-size:auto, 39px 39px, 39px 39px; }
+  .site-header, .mobile-dock, .experience-header, .reservation-workspace,
+  .workspace-card, .glass-panel, .menu-card, .modal-card { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  .section-wrap { width:calc(100% - 28px) !important; }
+  .quick-pages-grid { grid-template-columns:1fr !important; }
+  .menu-card, .workspace-card, .quick-page-card { content-visibility:auto; contain-intrinsic-size: 300px 240px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; } }
+.staff-access { margin-top:14px; border:1px solid rgba(205,163,107,.14); border-radius:12px; padding:10px 12px; color:#a99a88; font-size:10px; }
+.staff-access summary { cursor:pointer; color:#c9ad88; font-weight:700; list-style:none; }
+.staff-access summary::-webkit-details-marker { display:none; }
+.staff-access-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.staff-access-links a { padding:6px 9px; border-radius:8px; background:rgba(255,255,255,.04); color:#d7c3a7; text-decoration:none; }
+.staff-access small { display:block; margin-top:8px; color:#80786f; }
+
+
+/* v1.4.0 final performance guard: the main site background is ceramic only. */
+body::after { content:none !important; display:none !important; animation:none !important; }
+.closing-banner { background-image:none !important; background-color:#17121b !important; }
+.hero:before, .hero-art:before, .hero-orbit, .hero-spark, .page-noise, .ambient-one, .ambient-two { display:none !important; animation:none !important; filter:none !important; }
+.site-header, .floating-note, .menu-card, .menu-card-media img, .cart-drawer, .modal-card, .closing-banner, .service-strip, .workflow-section { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+.menu-card:hover, .menu-card:focus-within, .quick-page-card:hover, .quick-page-card:focus-within { transform:none !important; }
+@media (max-width:760px) {
+  body::before { position:absolute !important; background-size:auto,39px 39px,39px 39px !important; }
+  .site-header { box-shadow:0 6px 18px rgba(0,0,0,.18) !important; }
+  .menu-card-media img { transform:none !important; }
+  .section-wrap { contain:layout style; }
+  .menu-card { content-visibility:auto; contain-intrinsic-size:280px 230px; }
+}

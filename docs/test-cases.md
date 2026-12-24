@@ -1,4 +1,4 @@
-# NOIR Café — Test Cases (v1.3.0)
+# NOIR Café — Test Cases (v1.4.0)
 
 | ID | Area | Scenario | Expected result |
 |---|---|---|---|

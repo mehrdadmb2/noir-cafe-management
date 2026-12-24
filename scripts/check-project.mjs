@@ -9,11 +9,12 @@ const pass = message => console.log(`✔ ${message}`);
 const required = [
   'index.html','menu.html','reserve.html','track.html','admin.html','cashier.html','bar.html','kitchen.html','waiter.html','host.html',
   'README.md','CHANGELOG.md','LICENSE','.nojekyll',
-  'assets/css/styles.css','assets/css/floorplan.css','assets/css/workspace.css','assets/css/visual-effects.css',
+  'assets/css/styles.css','assets/css/floorplan.css','assets/css/workspace.css','assets/css/visual-effects.css','assets/css/premium-overrides.css',
   'assets/js/config.js','assets/js/menu.js','assets/js/app.js','assets/js/floorplan-data.js','assets/js/floorplan.js','assets/js/reservation-page.js','assets/js/workspace.js','assets/js/visual-effects.js',
-  'assets/images/logo.svg','assets/images/cafe-interior.webp','assets/images/cafe-atmosphere.webp',
-  'worker/src/index.js','worker/wrangler.toml','worker/migrations/0001_init.sql','worker/migrations/0002_experience_upgrade.sql','worker/migrations/0003_delivery_contact.sql','worker/migrations/0004_order_idempotency.sql','worker/migrations/0005_reservation_idempotency.sql',
-  'scripts/behavior-tests.mjs',
+  'assets/images/logo.svg','assets/images/cafe-interior.webp','assets/images/cafe-atmosphere.webp','assets/images/social-preview.jpg',
+  'worker/src/index.js','worker/wrangler.toml',
+  'worker/migrations/0001_init.sql','worker/migrations/0002_experience_upgrade.sql','worker/migrations/0003_delivery_contact.sql','worker/migrations/0004_order_idempotency.sql','worker/migrations/0005_reservation_idempotency.sql','worker/migrations/0006_order_service_window.sql',
+  'scripts/behavior-tests.mjs','scripts/check-database.py',
   '.github/workflows/quality-checks.yml','.github/workflows/api-monitor.yml'
 ];
 for (const item of required) fs.existsSync(path.join(root,item)) ? pass(`File: ${item}`) : fail(`Missing required file: ${item}`);
@@ -34,17 +35,28 @@ for (const page of publicPages) {
   }
 }
 pass(`Public HTML references checked (${pageRefs})`);
+
 const homeHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
-for(const page of ['menu.html','reserve.html','track.html','admin.html','cashier.html','bar.html','kitchen.html','waiter.html','host.html']){
-  if(homeHtml.includes(`href="${page}"`))pass(`Homepage direct link: ${page}`);else fail(`Homepage missing direct link to ${page}`);
+for(const page of ['menu.html','reserve.html','track.html']) {
+  if(homeHtml.includes(`href="${page}"`) || homeHtml.includes(`href="./${page}"`)) pass(`Customer homepage route: ${page}`);
+  else fail(`Customer homepage missing route to ${page}`);
 }
-if(homeHtml.includes('id="holoMosaic"'))pass('Hero HoloMosaic Canvas is present');else fail('Hero HoloMosaic Canvas is missing');
+const staffDetails = homeHtml.match(/<details[^>]*class=["']staff-access["'][\s\S]*?<\/details>/i)?.[0] || '';
+if (!staffDetails) fail('Employee routes must be inside collapsed staff-access details');
+for(const page of ['admin.html','cashier.html','bar.html','kitchen.html','waiter.html','host.html']) {
+  if(staffDetails.includes(`href="${page}"`)) pass(`Hidden employee route: ${page}`); else fail(`Employee route missing from collapsed staff menu: ${page}`);
+}
+const homepageWithoutStaff = homeHtml.replace(staffDetails,'');
+if(/href=["'](?:admin|cashier|bar|kitchen|waiter|host)\.html["']/.test(homepageWithoutStaff)) fail('An employee page is exposed outside the collapsed staff menu');
+else pass('Employee routes are hidden from customer navigation');
+if(!/id=["']workspaces["']|class=["'][^"']*workspaces-section/.test(homeHtml)) pass('Prominent staff hub removed from customer homepage');
+else fail('Prominent staff hub is still present on customer homepage');
 
 const menu=fs.readFileSync(path.join(root,'assets/js/menu.js'),'utf8');
 const images=[...menu.matchAll(/image:'([^']+)'/g)].map(m=>m[1]);
 const productIds=[...menu.matchAll(/\{id:'([^']+)'/g)].map(m=>m[1]);
 if(productIds.length!==52||new Set(productIds).size!==52) fail(`Expected 52 unique customer products, found ${productIds.length}/${new Set(productIds).size}`); else pass('Customer catalogue: 52 unique products');
-for(const image of images){const file=path.join(root,'assets/images/menu',image);if(!fs.existsSync(file))fail(`Missing menu image: ${image}`);}
+for(const image of images){const file=path.join(root,'assets/images',image.startsWith('menu/')?image:`menu/${image}`);if(!fs.existsSync(file))fail(`Missing menu image: ${image}`);}
 if(images.length===52)pass(`Menu image references checked (${images.length})`);
 
 const jsFiles=[];
@@ -56,18 +68,33 @@ const config=fs.readFileSync(path.join(root,'assets/js/config.js'),'utf8');
 if(config.includes('https://noir-cafe-api.game-developer-mb.workers.dev'))pass('Production Worker URL configured');else fail('Production Worker URL missing');
 if(/DEMO_MODE:\s*true/.test(config))pass('Password-free public demo mode enabled');else fail('DEMO_MODE should be enabled for the requested demo');
 const appSource=fs.readFileSync(path.join(root,'assets/js/app.js'),'utf8');
-for(const token of ['apiRequestRetry','buildLocalTickets','validatedLocalTableFee']){if(appSource.includes(token))pass(`Checkout resilience: ${token}`);else fail(`Checkout resilience missing: ${token}`);}
+for(const token of ['apiRequestRetry','buildLocalTickets',"payload.fulfillment==='dinein'?"]){if(appSource.includes(token))pass(`Checkout resilience: ${token}`);else fail(`Checkout resilience missing: ${token}`);}
 const workerSource=fs.readFileSync(path.join(root,'worker/src/index.js'),'utf8');
-for(const token of ['formatOrderTelegram','formatReservationTelegram','client_request_id','consumeRateLimit','parse_mode: 'HTML'']){if(workerSource.includes(token))pass(`Worker capability: ${token}`);else fail(`Worker capability missing: ${token}`);}
+for(const token of ['formatOrderTelegram','formatReservationTelegram','client_request_id','consumeRateLimit',"parse_mode: 'HTML'",'let tableRecord = null;','const tableMeta = tableRecord',"julianday(created_at) >= julianday('now','-10 minutes')",'مهلت نگهداری این میز پایان یافته']){if(workerSource.includes(token))pass(`Worker capability: ${token}`);else fail(`Worker capability missing: ${token}`);}
+if(/const tableMeta\s*=\s*tableRecord/.test(workerSource) && /let tableRecord\s*=\s*null/.test(workerSource)) pass('Takeaway-safe table metadata handling'); else fail('tableRecord is not initialized for takeaway orders');
 const wrangler=fs.readFileSync(path.join(root,'worker/wrangler.toml'),'utf8');
 if(/DEMO_MODE\s*=\s*"true"/.test(wrangler))pass('Worker demo access enabled');else fail('Worker DEMO_MODE is not enabled');
 if(wrangler.includes('REPLACE_WITH_D1_DATABASE_ID'))console.warn('⚠ Keep the real existing Cloudflare D1 database_id when replacing worker/wrangler.toml.');
 
+const perfCss=fs.readFileSync(path.join(root,'assets/css/premium-overrides.css'),'utf8');
+if(/body::after\s*\{[^}]*display\s*:\s*none/i.test(perfCss)) pass('Animated multi-layer body background disabled'); else fail('Animated body::after background is not disabled');
+if(/body::before[\s\S]*?repeating-linear-gradient\(0deg[\s\S]*?repeating-linear-gradient\(90deg/.test(perfCss)) pass('Static ceramic-tile background configured'); else fail('Static ceramic tile background is missing');
+if(/\.closing-banner\s*\{[^}]*background-image\s*:\s*none/i.test(perfCss)) pass('Photo background removed from closing banner'); else fail('A secondary photo background remains on the homepage');
+const visuals=fs.readFileSync(path.join(root,'assets/js/visual-effects.js'),'utf8');
+if(!/getContext\(['"]webgl|requestAnimationFrame|new\s+ResizeObserver/.test(visuals)) pass('No WebGL/canvas animation loop in lightweight visual layer'); else fail('Heavy graphics loop found in visual-effects.js');
+
+const homeMeta = homeHtml;
+for(const token of ['og:title','og:description','og:image','twitter:card','twitter:image','social-preview.jpg']){
+  if(homeMeta.includes(token))pass(`Social preview metadata: ${token}`);else fail(`Social preview metadata missing: ${token}`);
+}
+
 const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
-for(const token of ['github.com/mehrdadmb2/noir-cafe-management','noir-cafe-api.game-developer-mb.workers.dev','quality-checks.yml','api-monitor.yml','0003_delivery_contact.sql','0004_order_idempotency.sql','0005_reservation_idempotency.sql','DEMO_MODE']){
+for(const token of ['github.com/mehrdadmb2/noir-cafe-management','noir-cafe-api.game-developer-mb.workers.dev','quality-checks.yml','api-monitor.yml','0003_delivery_contact.sql','0004_order_idempotency.sql','0005_reservation_idempotency.sql','0006_order_service_window.sql','DEMO_MODE','social-preview.jpg']){
   if(readme.includes(token))pass(`README integration: ${token}`);else fail(`README missing integration: ${token}`);
 }
 const packageJson=JSON.parse(fs.readFileSync(path.join(root,'worker/package.json'),'utf8'));
 if(packageJson.type==='module')pass('Worker package uses ES modules');else fail('worker/package.json must declare type=module');
+const rootPackage=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+if(rootPackage.version==='1.4.0' && packageJson.version==='1.4.0')pass('Project and Worker versions aligned at v1.4.0');else fail('Project and Worker versions must both be v1.4.0');
 if(process.exitCode)process.exit(process.exitCode);
-console.log('\nNOIR Café v1.3.0 project checks passed.');
+console.log('\nNOIR Café v1.4.0 project checks passed.');

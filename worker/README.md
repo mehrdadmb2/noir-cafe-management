@@ -1,22 +1,25 @@
-# NOIR Café Worker
+# NOIR Café Worker · v1.4.0
 
-This directory contains the Cloudflare Worker API and D1 migrations for NOIR Café.
+Cloudflare Worker API and D1 schema for NOIR Café.
 
-## Configure
+## Deploy / upgrade
 
-1. Preserve the existing `database_id` in `wrangler.toml`; the tracked value `REPLACE_WITH_D1_DATABASE_ID` is a placeholder for a new checkout.
-2. Install dependencies with `npm install`.
-3. Authenticate with `npx wrangler login`.
-4. Inspect migration status with `npx wrangler d1 migrations list noir-cafe-db --remote`.
-5. Apply pending migrations with `npx wrangler d1 migrations apply noir-cafe-db --remote`.
-6. Set `ADMIN_KEY` as a Cloudflare secret, then deploy with `npx wrangler deploy`.
+1. Keep the `database_id` of the existing D1 database in `wrangler.toml`. Never create a replacement database for an existing installation.
+2. Run `npm install` and `npx wrangler login`.
+3. Check pending migrations: `npx wrangler d1 migrations list noir-cafe-db --remote`.
+4. Apply migrations: `npx wrangler d1 migrations apply noir-cafe-db --remote`.
+5. Deploy: `npx wrangler deploy`.
 
-## New v1.2.0 migration
+### v1.4.0 migration
 
-`migrations/0002_experience_upgrade.sql` adds 50 active menu items, the 20-table floorplan, reservations, VIP table fees, order ETAs and station ticket estimates. It retains the original `0001_init.sql` schema and upgrades it in place. Do not create a replacement D1 database if an existing database already holds orders.
+`migrations/0006_order_service_window.sql` adds the local dine-in service window (`service_date`, `service_time`, `occupancy_minutes`) and an availability lookup index. The floorplan only blocks a table when an active reservation or active dine-in order overlaps the selected date/time interval. Unpaid online dine-in checkouts hold a table for ten minutes; after that the hold expires, and a late payment is revalidated against current availability. Takeaway orders do not need a table and keep `tableRecord` null by design.
+
+## Access and secrets
+
+`DEMO_MODE=true` keeps staff workspaces password-free for the public academic demo. This is not production authentication. Optional Telegram credentials are `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, configured with `npx wrangler secret put ...`.
 
 ## Endpoints
 
-See [API reference](../docs/api-reference.md). Health: `/api/health`; menu: `/api/menu`; floorplan: `/api/floorplan`; reservations: `/api/reservations`; analytics: `/api/admin/analytics`.
+See [API reference](../docs/api-reference.md). Health: `/api/health`; menu: `/api/menu`; availability: `/api/floorplan`; reservations: `/api/reservations`; orders: `/api/orders`; payment simulation: `/api/payments/demo`; analytics: `/api/admin/analytics`.
 
-Online payments are intentionally simulated for academic demonstration.
+All payment flows are simulations only.

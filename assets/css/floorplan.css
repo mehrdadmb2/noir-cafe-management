@@ -5,10 +5,10 @@
 .assigned-seat-caption{padding:7px 9px;border-radius:8px;background:rgba(215,169,101,.08);color:#a9977e;font-size:8px;line-height:1.8}.assigned-seat-caption b{color:#e5c58f}
 
 /* v1.3 floorplan hardening */
-.floorplan-map{background-image:linear-gradient(135deg,rgba(19,20,27,.35),rgba(17,14,18,.35)),url('../images/cafe-interior.webp');background-size:cover;background-position:center 52%;}
+.floorplan-map{background-image:linear-gradient(145deg,#201a26,#111017),repeating-linear-gradient(0deg,transparent 0 31px,rgba(205,163,107,.1) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(205,163,107,.1) 31px 32px);background-size:auto,32px 32px,32px 32px;}
 .floorplan-map:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,11,16,.38),rgba(9,11,16,.58));}
 .map-stage{inset:46px 0 44px;z-index:3;}
-.map-entrance,.map-bar,.map-aquarium,.map-window,.map-terrace-label,.map-vip-label,.map-walkway{z-index:2;backdrop-filter:blur(8px);}
+.map-entrance,.map-bar,.map-aquarium,.map-window,.map-terrace-label,.map-vip-label,.map-walkway{z-index:2;backdrop-filter:none;-webkit-backdrop-filter:none;}
 .table-node{z-index:4;touch-action:manipulation;}
 .table-node.status-unavailable,.table-node.status-reserved,.table-node.status-occupied,.table-node:disabled{opacity:.36;filter:grayscale(.8);cursor:not-allowed;}
 .table-node.status-occupied{border-color:#d27b83;background:linear-gradient(145deg,#572b31,#21171d);}

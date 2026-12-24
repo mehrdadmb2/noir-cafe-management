@@ -39,10 +39,17 @@
       return overlaps(start, duration, dateMinutes(row.time), Number(row.duration || 90));
     });
     if (reservationConflict) return 'reserved';
-    const activeOrder = date === todayISO() && localOrders().some(order => {
-      if (order.tableId !== table.id || order.fulfillment !== 'dinein' || ['served','cancelled'].includes(order.status)) return false;
-      const created = new Date(order.createdAt || order.created_at || 0).getTime();
-      return Number.isFinite(created) && Date.now() - created < 120 * 60000;
+    const activeOrder = localOrders().some(order => {
+      if (order.tableId !== table.id || order.fulfillment !== 'dinein' || !['received','preparing','ready'].includes(order.status)) return false;
+      const orderDate = order.serviceDate || order.service_date || '';
+      const orderTime = order.serviceTime || order.service_time || '';
+      if (orderDate && orderTime) return orderDate === date && overlaps(start, duration, dateMinutes(orderTime), Number(order.occupancyMinutes || order.occupancy_minutes || 90));
+      // Legacy local orders are compared by their actual creation time, not a blanket two-hour lock.
+      const created = new Date(order.createdAt || order.created_at || 0);
+      if (!Number.isFinite(created.getTime())) return false;
+      const createdDate = `${created.getFullYear()}-${String(created.getMonth()+1).padStart(2,'0')}-${String(created.getDate()).padStart(2,'0')}`;
+      if (createdDate !== date) return false;
+      return overlaps(start, duration, created.getHours() * 60 + created.getMinutes(), Number(order.occupancyMinutes || 90));
     });
     return activeOrder ? 'occupied' : 'available';
   }
@@ -182,8 +189,9 @@
     }
     return currentTables;
   }
+  function requestId() { return globalThis.crypto?.randomUUID?.() || `noir-res-${Date.now()}-${Math.random().toString(36).slice(2,10)}`; }
   async function createReservation(payload) {
-    const normalized = { ...payload, partySize: Number(payload.partySize || 2), duration: Number(payload.duration || 90) };
+    const normalized = { ...payload, clientRequestId: payload.clientRequestId || requestId(), partySize: Number(payload.partySize || 2), duration: Number(payload.duration || 90) };
     if (API) {
       try { return await request('/api/reservations', { method: 'POST', body: JSON.stringify(normalized) }); }
       catch (error) { if (!canFallback(error)) throw error; console.warn('[NOIR] reservation stored locally:', error.message); }
@@ -197,7 +205,7 @@
     const row = {
       id: `local-${Date.now()}`, number: `NR-${Date.now().toString().slice(-8)}`,
       customerName: normalized.customerName, phone: normalized.phone, partySize: normalized.partySize,
-      date: normalized.date, time: normalized.time, duration: normalized.duration, tableId: normalized.tableId,
+      date: normalized.date, time: normalized.time, duration: normalized.duration, tableId: normalized.tableId, clientRequestId: normalized.clientRequestId,
       tableNo: table.number, seatNo: seats.join(','), reservationFee: Number(table.price || 0),
       notes: normalized.notes || '', status: 'confirmed', createdAt: new Date().toISOString(), demo: true
     };

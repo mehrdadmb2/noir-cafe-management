@@ -3,17 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#100d0a">
-  <meta name="description" content="NOIR Café؛ تجربه سفارش آنلاین قهوه، نوشیدنی و دسر با مدیریت هوشمند سفارش‌ها.">
-  <meta property="og:title" content="NOIR Café | کافه نوآر">
-  <meta property="og:description" content="از انتخاب دانه تا آخرین جرعه؛ تجربه‌ای برای مکث کردن.">
+  <meta name="theme-color" content="#120d17">
+  <meta name="application-name" content="NOIR Café">
+  <meta name="description" content="NOIR Café در شیراز؛ منوی تخصصی قهوه، نوشیدنی سرد و گرم، کیک و دسر، رزرو میز و پیگیری سفارش در یک تجربه‌ی لوکس و ساده.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://mehrdadmb2.github.io/noir-cafe-management/">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://mehrdadmb2.github.io/noir-cafe-management/">
+  <meta property="og:locale" content="fa_IR">
   <meta property="og:site_name" content="NOIR Café">
+  <meta property="og:title" content="NOIR Café | کافه نوآر — قهوه، آرامش، تجربه‌ای متفاوت">
+  <meta property="og:description" content="منوی تخصصی قهوه و دسر، رزرو میز کنار آکواریوم و پنجره، سفارش آنلاین و پیگیری لحظه‌ای؛ تجربه‌ی کافه نوآر در شیراز.">
+  <meta property="og:url" content="https://mehrdadmb2.github.io/noir-cafe-management/">
+  <meta property="og:image" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview.jpg">
+  <meta property="og:image:secure_url" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NOIR Café؛ کافه‌ای لوکس با فضای گرم، قهوه تخصصی و تجربه رزرو و سفارش آنلاین">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOIR Café | کافه نوآر">
+  <meta name="twitter:description" content="قهوه تخصصی، دسرهای تازه، رزرو میز و سفارش آنلاین در تجربه‌ی کافه نوآر.">
+  <meta name="twitter:image" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview.jpg">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+  <link rel="preconnect" href="https://noir-cafe-api.game-developer-mb.workers.dev">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="assets/images/hero-cappuccino.webp">
+  <link rel="preload" as="image" href="assets/images/cafe-interior.webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/floorplan.css">
   <link rel="stylesheet" href="assets/css/experience.css">
@@ -22,9 +37,6 @@
   <title>NOIR Café | کافه نوآر</title>
 </head>
 <body>
-  <div class="page-noise" aria-hidden="true"></div>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
 
   <div class="loader" id="loader" aria-label="در حال آماده‌سازی">
     <div class="loader-mark"><span class="steam steam-a"></span><span class="steam steam-b"></span><span class="steam steam-c"></span><span class="cup-shape">☕</span></div>
@@ -47,14 +59,10 @@
       <a class="nav-link" href="#story">داستان ما</a>
       <a class="nav-link" href="#tracking">پیگیری سفارش</a>
       <a class="nav-link" href="reserve.html">رزرو میز</a>
-      <a class="nav-link" href="#workspaces">محیط کارکنان</a>
     </nav>
 
     <div class="header-actions">
       <span class="demo-indicator"><i></i> نسخه نمایشی</span>
-      <button class="icon-button admin-open" id="adminOpen" type="button" aria-label="ورود به مدیریت" title="ورود مستقیم به داشبورد مدیریت">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg>
-      </button>
       <button class="cart-trigger" id="cartOpen" type="button" aria-label="باز کردن سبد خرید">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
         <span>سبد سفارش</span><b id="cartCount">۰</b>
@@ -63,8 +71,7 @@
   </header>
 
   <main>
-    <section class="hero section-wrap" id="home" data-crosshair>
-      <canvas class="holo-mosaic-canvas" id="holoMosaic" aria-hidden="true"></canvas>
+    <section class="hero section-wrap" id="home">
       <div class="hero-copy reveal">
         <div class="eyebrow"><span class="eyebrow-line"></span> MORE THAN A COFFEE <span class="eyebrow-dot"></span> تجربه‌ای برای مکث</div>
         <h1>گاهی فقط یک فنجان،<br><span>حالِ تمام روز را عوض می‌کند.</span></h1>
@@ -72,7 +79,6 @@
         <div class="hero-actions">
           <a class="button button-primary magnetic" href="#menu"><span>منوی کافه را ببین</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           <a class="button button-ghost" href="reserve.html"><span class="play-icon">✦</span> رزرو میز دلخواه</a>
-          <a class="button button-subtle" href="#workspaces"><span class="play-icon">⌘</span> محیط‌های کاری کافه</a>
         </div>
         <div class="hero-proof">
           <div class="proof-item"><b>۴.۹</b><span>امتیاز تجربه</span><div class="stars">★★★★★</div></div>
@@ -109,24 +115,12 @@
     <section class="quick-pages-section section-wrap" id="quick-pages">
       <div class="section-heading"><div><span class="eyebrow">EXPLORE NOIR</span><h2>مسیرهای سریع تجربه نوآر</h2><p>منو، رزرو و پیگیری سفارش را مستقیم از صفحه اصلی باز کن.</p></div></div>
       <div class="quick-pages-grid">
-        <a class="quick-page-card" href="menu.html"><span>☕</span><b>منوی کامل کافه</b><small>۵۲ محصول · ۱۶ دسته‌بندی</small><i>مشاهده منو ↗</i></a>
+        <a class="quick-page-card" href="menu.html"><span>☕</span><b>منوی کامل کافه</b><small>۵۰ محصول · ۱۶ دسته‌بندی</small><i>مشاهده منو ↗</i></a>
         <a class="quick-page-card" href="reserve.html"><span>🪑</span><b>رزرو و انتخاب میز</b><small>سالن، پنجره، آکواریوم و VIP</small><i>انتخاب میز ↗</i></a>
         <a class="quick-page-card" href="track.html"><span>⌁</span><b>پیگیری سفارش</b><small>وضعیت آماده‌سازی و تحویل</small><i>پیگیری سفارش ↗</i></a>
       </div>
     </section>
 
-<section class="workspaces-section section-wrap reveal" id="workspaces">
-      <div class="section-heading workspace-intro-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> NOIR OPERATIONS HUB</div><h2>تمام کافه، <span>در یک نگاه.</span></h2><p>برای تست و ارائه، بدون ورود رمز؛ هر ایستگاه محیط کاری اختصاصی خودش را دارد.</p></div><a class="button button-primary" href="admin.html">باز کردن داشبورد مدیریت <span>↗</span></a></div>
-      <div class="workspace-shortcut-grid">
-        <a class="workspace-shortcut manager-shortcut" href="admin.html"><span class="shortcut-icon">⌘</span><span class="shortcut-meta"><b>مدیریت مرکزی</b><small>داشبورد، فروش، KPI و گزارش‌ها</small></span><em>OPEN ↗</em></a>
-        <a class="workspace-shortcut cashier-shortcut" href="cashier.html"><span class="shortcut-icon">▣</span><span class="shortcut-meta"><b>صندوق و پرداخت</b><small>تسویه، تراکنش و رسید مشتری</small></span><em>OPEN ↗</em></a>
-        <a class="workspace-shortcut bar-shortcut" href="bar.html"><span class="shortcut-icon">☕</span><span class="shortcut-meta"><b>بار و باریستا</b><small>نوشیدنی گرم، سرد و زمان آماده‌سازی</small></span><em>OPEN ↗</em></a>
-        <a class="workspace-shortcut kitchen-shortcut" href="kitchen.html"><span class="shortcut-icon">♨</span><span class="shortcut-meta"><b>آشپزخانه و شیرینی</b><small>کیک، دسر، صبحانه و غذای سبک</small></span><em>OPEN ↗</em></a>
-        <a class="workspace-shortcut waiter-shortcut" href="waiter.html"><span class="shortcut-icon">♧</span><span class="shortcut-meta"><b>گارسون و تحویل</b><small>سفارش‌های آماده و سرو به میز</small></span><em>OPEN ↗</em></a>
-        <a class="workspace-shortcut host-shortcut" href="host.html"><span class="shortcut-icon">◉</span><span class="shortcut-meta"><b>پذیرش و مدیریت سالن</b><small>رزروها، ظرفیت و ورود مهمان‌ها</small></span><em>OPEN ↗</em></a>
-      </div>
-      <div class="workspace-shortcut-footer"><span><i></i> DEMO ACCESS ENABLED</span><span>داده‌های این نسخه آزمایشی هستند؛ اطلاعات واقعی مشتری ثبت نکنید.</span><a href="reserve.html">نقشه رزرو میز ↗</a></div>
-    </section>
 
     <section class="menu-section section-wrap" id="menu">
       <div class="section-heading reveal">
@@ -211,8 +205,8 @@
 
   <footer class="site-footer section-wrap">
     <div class="footer-brand"><a class="brand" href="#top"><span class="brand-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 25h34v13c0 10-7 17-17 17S15 48 15 38V25Z"/><path d="M49 29h5a8 8 0 0 1 0 16h-7"/><path d="M12 57h42"/><path d="M25 15c-4-5 4-7 1-12M36 15c-4-5 4-7 1-12"/></svg></span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><p>جایی برای جرعه‌ای آرامش، میان شلوغی روز.</p></div>
-    <div class="footer-links"><b>دسترسی سریع</b><a href="#menu">منوی کافه</a><a href="#story">داستان ما</a><a href="#tracking">پیگیری سفارش</a><a href="reserve.html">رزرو میز</a><a href="admin.html">داشبورد مدیریت</a></div>
-    <div class="footer-contact"><b>ساعت کاری نمایشی</b><span>هر روز · ۰۸:۰۰ تا ۲۳:۰۰</span><span>تهران، خیابان تجربه، پلاک ۲۴</span><button type="button" class="footer-admin admin-open">مدیریت سریع ←</button><a href="cashier.html">صندوق</a><a href="bar.html">بار قهوه</a><a href="kitchen.html">آشپزخانه</a><a href="waiter.html">گارسون‌ها</a><a href="host.html">پذیرش و میزبان</a></div>
+    <div class="footer-links"><b>دسترسی سریع</b><a href="#menu">منوی کافه</a><a href="#story">داستان ما</a><a href="#tracking">پیگیری سفارش</a><a href="reserve.html">رزرو میز</a></div>
+    <div class="footer-contact"><b>ساعت کاری نمایشی</b><span>هر روز · ۰۸:۰۰ تا ۲۳:۰۰</span><span>تهران، خیابان تجربه، پلاک ۲۴</span><details class="staff-access"><summary>دسترسی کارکنان</summary><div class="staff-access-links"><a href="admin.html">مدیریت مرکزی</a><a href="cashier.html">صندوق</a><a href="bar.html">بار و باریستا</a><a href="kitchen.html">آشپزخانه</a><a href="waiter.html">گارسون</a><a href="host.html">پذیرش</a></div><small>این مسیرها برای ارائه و تست کارکنان هستند.</small></details></div>
     <div class="footer-bottom"><span>© 2026 NOIR Café · پروژه آموزشی مهندسی نرم‌افزار ۲</span><span class="footer-tech">GitHub Pages <i>+</i> Cloudflare Workers <i>+</i> D1</span></div>
   </footer>
 
@@ -244,17 +238,6 @@
 
   <div class="modal-layer" id="receiptModal" aria-hidden="true"><div class="modal-card receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle"><button class="close-button modal-close" type="button" aria-label="بستن">×</button><div class="receipt-success"><span class="success-check">✓</span><span class="eyebrow">ORDER CONFIRMED</span><h3 id="receiptTitle">سفارش با موفقیت ثبت شد</h3><p id="receiptSub">رسیدهای سفارش برای بخش‌های مربوط ارسال شدند.</p></div><div class="receipt-paper" id="receiptPaper"></div><div class="ticket-tabs" id="ticketTabs"><button type="button" class="ticket-tab is-active" data-ticket="customer">مشتری</button><button type="button" class="ticket-tab" data-ticket="cashier">صندوق</button><button type="button" class="ticket-tab" data-ticket="bar">بار</button><button type="button" class="ticket-tab" data-ticket="kitchen">آشپزخانه</button></div><div class="ticket-actions"><button class="button button-outline" id="printTicket" type="button">چاپ این رسید</button><button class="button button-primary" id="receiptDone" type="button">متوجه شدم</button></div><div class="receipt-note"><span>✦</span> شماره سفارش را نگه دار؛ برای پیگیری به آن نیاز داری.</div></div></div>
 
-  <div class="modal-layer" id="adminModal" aria-hidden="true"><div class="modal-card admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle"><button class="close-button modal-close" type="button" aria-label="بستن">×</button><div class="admin-login" id="adminLogin"><span class="admin-emblem">⌘</span><span class="eyebrow">NOIR CONTROL ROOM</span><h3 id="adminTitle">پنل مدیریت کافه</h3><p id="adminLoginHint">برای ورود به نسخه نمایشی، رمز مدیریت را وارد کنید.</p><form id="adminLoginForm"><label id="adminKeyLabel">رمز مدیریت<input name="adminKey" type="password" autocomplete="current-password" placeholder="رمز مدیریت" required></label><button class="button button-primary" type="submit">ورود به پنل <span>←</span></button></form><small class="demo-pin-hint" id="demoPinHint">رمز پیش‌فرض نسخه محلی: <b>2468</b></small></div>
-      <div class="admin-dashboard" id="adminDashboard" hidden><div class="admin-topbar"><div><span class="eyebrow">LIVE OPERATIONS</span><h3>اتاق کنترل نوآر</h3></div><div class="admin-top-actions"><span class="admin-live"><i></i> زنده / نمایشی</span><button class="button button-outline button-small" id="adminRefresh" type="button">به‌روزرسانی ↻</button><button class="close-button admin-exit" id="adminExit" type="button" aria-label="خروج">×</button></div></div>
-        <div class="admin-stats" id="adminStats"></div>
-        <div class="admin-tabs" id="adminTabs"><button class="is-active" type="button" data-filter="all">همه سفارش‌ها</button><button type="button" data-filter="received">جدید</button><button type="button" data-filter="preparing">در حال آماده‌سازی</button><button type="button" data-filter="ready">آماده تحویل</button><button type="button" data-filter="served">تحویل‌شده</button></div>
-        <div class="admin-board" id="adminBoard"></div>
-        <div class="admin-footer"><span>رسیدها بر اساس ایستگاه سفارش تفکیک می‌شوند.</span><button class="text-link" id="adminLogout" type="button">خروج امن از مدیریت</button></div>
-      </div>
-    </div></div>
-
-  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-  <div id="printArea" class="print-area" aria-hidden="true"></div>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/menu.js"></script>
   <script src="assets/js/floorplan-data.js"></script>

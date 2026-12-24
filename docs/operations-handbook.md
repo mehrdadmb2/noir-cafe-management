@@ -1,4 +1,4 @@
-# NOIR Café — Operations Handbook v1.3.1
+# NOIR Café — Operations Handbook v1.4.0
 
 ## Staff workspaces
 

@@ -1,9 +1,9 @@
 <div align="center">
 
 # ☕ NOIR Café
-### Premium Café Experience · Ordering · Reservations · Operations Suite
+### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.4.0
 
-**منوی کامل و تصویری · سفارش و پرداخت نمایشی · نقشه تعاملی میزها · رزرو VIP · POS · ایستگاه‌های کاری · داشبورد تحلیلی**
+**منوی کامل و تصویری · سفارش و پرداخت نمایشی · نقشه میزها · رزرو VIP · پنل‌های کارکنان · داشبورد تحلیلی · اجرای سبک و موبایل‌محور**
 
 [![GitHub Pages](https://img.shields.io/website?url=https%3A%2F%2Fmehrdadmb2.github.io%2Fnoir-cafe-management%2F&label=GitHub%20Pages&logo=github&style=for-the-badge)](https://mehrdadmb2.github.io/noir-cafe-management/)
 [![Worker API](https://img.shields.io/website?url=https%3A%2F%2Fnoir-cafe-api.game-developer-mb.workers.dev%2Fapi%2Fhealth&label=Worker%20%2B%20D1&logo=cloudflare&style=for-the-badge)](https://noir-cafe-api.game-developer-mb.workers.dev/api/health)
@@ -16,8 +16,10 @@
 [![Last Commit](https://img.shields.io/github/last-commit/mehrdadmb2/noir-cafe-management?color=8b6bb3)](https://github.com/mehrdadmb2/noir-cafe-management/commits/main)
 [![Languages](https://img.shields.io/github/languages/count/mehrdadmb2/noir-cafe-management?color=4aa69e)](https://github.com/mehrdadmb2/noir-cafe-management)
 [![Repo Size](https://img.shields.io/github/repo-size/mehrdadmb2/noir-cafe-management?color=cb9d69)](https://github.com/mehrdadmb2/noir-cafe-management)
-[![Version](https://img.shields.io/badge/version-v1.3.1-c99be8?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.4.0-c99be8?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-77bd98?style=flat-square)](LICENSE)
+
+<div align="center"><img src="assets/images/social-preview.jpg" alt="NOIR Café social preview" width="100%" /></div>
 
 **🌐 Live Website:** [mehrdadmb2.github.io/noir-cafe-management](https://mehrdadmb2.github.io/noir-cafe-management/)  ·  **⚡ API:** [noir-cafe-api.game-developer-mb.workers.dev](https://noir-cafe-api.game-developer-mb.workers.dev)
 
@@ -40,7 +42,7 @@
 | لایه | فناوری / مسئولیت |
 |---|---|
 | 🌐 Customer & Staff UI | HTML5 · CSS3 · Vanilla JavaScript · Persian RTL |
-| 🎨 Visual System | HoloMosaic-inspired Canvas · Glass Panels · Pixel Spotlight · Pointer Motion |
+| 🎨 Visual System | زمینه ثابت سرامیکی · CSS سبک · کارت‌های Glass محدود · بدون حلقه WebGL/Canvas |
 | ⚡ API | Cloudflare Workers · Wrangler |
 | 🗄️ Database | Cloudflare D1 · SQLite migrations |
 | 🚀 Hosting | GitHub Pages · repository root (`index.html`) |
@@ -65,7 +67,7 @@
 | پذیرش و مدیریت سالن | [Host Workspace](https://mehrdadmb2.github.io/noir-cafe-management/host.html) |
 | سلامت API و D1 | [Worker Health](https://noir-cafe-api.game-developer-mb.workers.dev/api/health) |
 
-تمام محیط‌های کاری از بخش «محیط کارکنان» در صفحه اصلی نیز قابل دسترسی‌اند؛ لازم نیست آدرس صفحه‌های داخلی را دستی وارد کنی.
+صفحه اصلی برای مشتری طراحی شده است؛ مسیرهای کارکنان در بخش جمع‌شونده «دسترسی کارکنان» در انتهای صفحه قرار دارند و در ناوبری اصلی یا محتوای اولیه نمایش داده نمی‌شوند. کارکنان برای دسترسی سریع می‌توانند همان فهرست مخفی را باز کنند.
 
 ## ☕ منوی مشتری
 
@@ -162,22 +164,18 @@ flowchart TD
 - برآورد سود با فرض هزینه عملیاتی ۳۸٪ فقط برای نمایش آموزشی است و داده حسابداری واقعی نیست.
 - در صورت قطعی API، پنل به داده‌های محلی همین مرورگر برمی‌گردد و هشدار «LOCAL DEMO» نشان می‌دهد.
 
-## ✨ سیستم بصری و حرکت
+## ✨ سیستم بصری و عملکرد
 
-الگوهای React Bits ارسالی برای نسخه ایستا به پیاده‌سازی سبک Vanilla JS/CSS تبدیل شده‌اند تا GitHub Pages بدون Build و dependency اجباری اجرا شود:
+در پروفایل عملکرد نسخه ۱.۴، پس‌زمینه‌ی سایت اصلی فقط از شبکه سرامیکی ثابت CSS تشکیل می‌شود؛ تصویر، ذرات شناور، پرده‌های متحرک، Canvas/WebGL، Crosshair و افکت‌های چندلایه‌ی هم‌زمان در پس‌زمینه اجرا نمی‌شوند. کارت‌ها نیز Tilt و Blur سنگین ندارند و Revealها به نمایش ثابت تبدیل شده‌اند.
 
-| الگو | کاربرد در NOIR |
-|---|---|
-| HoloMosaic-inspired Canvas | موزاییک نور، بازتاب طیفی و Ripple روی Hero |
-| GlassSurface | پنل‌های چندلایه و شیشه‌ای |
-| PixelCard / ChromaGrid | نور دنبال‌کننده نشانگر روی کارت‌ها |
-| GooeyNav | تأکید و حرکت روی ناوبری |
-| ActivityRibbon | مرور تعاملی نقاط نمودار فروش |
-| TimeWheel | انتخاب زمان رزرو با اسکرول و کلیدهای کیبورد |
-| Crosshair | خطوط ظریف واکنش‌گرا به نشانگر در Hero |
-| Dock-like shortcuts | دسترسی سریع و جمع‌وجور در صفحه‌های کوچک |
+- **Ceramic Grid:** شبکه‌ی ثابت با دو الگوی خطی CSS؛ بدون تصویر یا حلقه انیمیشن.
+- **Glass Panels:** پنل‌های محدود و بدون `backdrop-filter` سنگین.
+- **Activity Ribbon:** نمودار SVG سبک با کنترل اسلایدر.
+- **Time Selector:** انتخابگر زمان سبک و بدون وابستگی React.
+- **Reduced Motion:** احترام به `prefers-reduced-motion`.
+- **Mobile Profile:** حذف انیمیشن‌های غیرضروری، اندازه شبکه کوچک‌تر و رندر تنبل کارت‌های منو.
 
-در موبایل، افکت‌های پرهزینه محدود می‌شوند، Canvas با تعداد کاشی کمتر و DPR پایین‌تر اجرا می‌شود، کارت‌ها بدون Tilt رندر می‌شوند و تنظیم `prefers-reduced-motion` رعایت می‌شود.
+عکس فضای کافه فقط به‌عنوان محتوای اصلی Hero و تصویر پیش‌نمایش لینک استفاده می‌شود؛ پس‌زمینه کلی صفحه از عکس ساخته نمی‌شود.
 
 ## 📲 تلگرام: اعلان‌های جزئیات‌دار
 
@@ -211,6 +209,8 @@ Cloudflare D1     Telegram Bot API
 ### جداول D1
 
 `menu_items` · `cafe_tables` · `reservations` · `orders` · `order_items` · `tickets` · `payments` · `order_events`
+
+Migration `0006_order_service_window.sql` زمان سرو داخل کافه (`service_date`, `service_time`, `occupancy_minutes`) را به سفارش اضافه می‌کند؛ آزاد/رزرو/اشغال بودن میز بر اساس هم‌پوشانی همین بازه با رزرو و سفارش فعال محاسبه می‌شود، نه بر اساس صرفاً زمان ایجاد رکورد. سفارش آنلاینِ پرداخت‌نشده فقط ۱۰ دقیقه نگهداری موقت دارد؛ پرداخت دیرهنگام پیش از تأیید دوباره وضعیت میز را کنترل می‌کند تا دو سفارش روی یک میز ثبت نشوند.
 
 ### API
 

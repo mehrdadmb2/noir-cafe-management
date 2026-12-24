@@ -68,6 +68,22 @@ await assert.rejects(() => windowStub.NOIRFloorplan.createReservation({
   tableId: 'AQ01', seats: [1, 2]
 }), /رزرو یا اشغال/);
 say('Overlapping local reservation is rejected');
+const freeAfterWindow = windowStub.NOIRFloorplan.localTables({ date: '2026-12-31', time: '20:30', party: 2, duration: 60 });
+assert.equal(freeAfterWindow.find(table => table.id === 'AQ01').status, 'available', 'a completed earlier reservation must not lock the full date');
+say('Local floorplan releases a table when the requested time no longer overlaps a reservation');
+
+const localOrders = [{
+  id: 'local-order-window', tableId: 'A01', fulfillment: 'dinein', status: 'preparing',
+  serviceDate: '2026-12-31', serviceTime: '18:00', occupancyMinutes: 90,
+  createdAt: '2026-12-24T11:00:00.000Z'
+}];
+store.set('noir-cafe-orders-v1', JSON.stringify(localOrders));
+const tableDuringOrder = windowStub.NOIRFloorplan.localTables({ date: '2026-12-31', time: '18:45', party: 2, duration: 60 });
+const tableAfterOrder = windowStub.NOIRFloorplan.localTables({ date: '2026-12-31', time: '20:00', party: 2, duration: 60 });
+assert.equal(tableDuringOrder.find(table => table.id === 'A01').status, 'occupied');
+assert.equal(tableAfterOrder.find(table => table.id === 'A01').status, 'available');
+store.delete('noir-cafe-orders-v1');
+say('Local active-order occupancy is limited to its actual service window');
 
 // Telegram formatter tests: escaping, copyable codes, quote and monospace totals.
 assert.equal(__test.digitsOnly('۰۹۱۲۳۴۵۶۷۸۹'), '09123456789');
@@ -133,6 +149,42 @@ const healthResponse = await worker.fetch(new Request('https://noir-cafe-api.inv
 assert.equal(healthResponse.status, 200);
 say('Worker health route verifies the mock D1 binding');
 
+const floorTable = { id:'A01', number:'A01', zone:'indoor', zone_label:'سالن اصلی', seats:2, active:1, kind:'standard', x:14, y:19, reservation_fee:0, features_json:'[]' };
+let floorOrderState = 'stale-pending';
+let floorReservationState = 'active';
+const floorplanDb = {
+  prepare(sql) {
+    return {
+      bind(...args) { this.args=args; return this; },
+      async first() { return null; },
+      async all() {
+        if (sql.includes('FROM cafe_tables')) return { results:[floorTable] };
+        if (sql.includes('FROM reservations')) return { results: floorReservationState === 'active' ? [{ table_id:'A01', start_time:'18:00', duration_minutes:90, status:'confirmed' }] : [] };
+        if (sql.includes('FROM orders')) {
+          assert.match(sql, /julianday\(created_at\) >= julianday\('now','-10 minutes'\)/, 'only recent unpaid checkout holds should temporarily occupy a table');
+          return { results: floorOrderState === 'recent-pending' ? [{ table_id:'A01', service_time:'18:00', occupancy_minutes:90, status:'received' }] : [] };
+        }
+        return { results:[] };
+      },
+      async run() { return { success:true }; }
+    };
+  },
+  async batch() { return { success:true }; }
+};
+const floorReservedResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/floorplan?date=2026-12-31&time=18:30&party=2&duration=60', { headers:{Origin:'https://mehrdadmb2.github.io'} }), { ...env, DB:floorplanDb });
+const floorReserved = await floorReservedResponse.json();
+assert.equal(floorReserved.data[0].status, 'reserved');
+const floorFreeResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/floorplan?date=2026-12-31&time=20:00&party=2&duration=60', { headers:{Origin:'https://mehrdadmb2.github.io'} }), { ...env, DB:floorplanDb });
+const floorFree = await floorFreeResponse.json();
+assert.equal(floorFree.data[0].status, 'available');
+floorReservationState = 'none';
+const staleHoldResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/floorplan?date=2026-12-31&time=18:30&party=2&duration=60', { headers:{Origin:'https://mehrdadmb2.github.io'} }), { ...env, DB:floorplanDb });
+assert.equal((await staleHoldResponse.json()).data[0].status, 'available', 'an expired unpaid checkout must not hold a table');
+floorOrderState = 'recent-pending';
+const freshHoldResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/floorplan?date=2026-12-31&time=18:30&party=2&duration=60', { headers:{Origin:'https://mehrdadmb2.github.io'} }), { ...env, DB:floorplanDb });
+assert.equal((await freshHoldResponse.json()).data[0].status, 'occupied', 'a recent in-progress checkout gets a short temporary hold');
+say('D1 floorplan only blocks overlapping orders; stale unpaid checkout holds expire after 10 minutes');
+
 const existingOrder = {
   id: 'order-existing', number: 'NC-RETRY-001', client_request_id: 'checkout-stable-001',
   customer_name: 'Retry Guest', phone: '09120000000', fulfillment: 'takeaway', delivery_address: 'Test address',
@@ -166,6 +218,55 @@ assert.equal(retryBody.data.id, 'order-existing');
 assert.equal(batchCount, 0, 'a repeated order request must not insert a second order');
 say('Order creation retry returns the existing D1 order without a second insert');
 
+const menuProduct = { id: 'espresso', name: 'اسپرسو', price: 45000, station: 'bar', available: 1, prep_minutes: 4 };
+const cafeTable = { id: 'A01', number: 'A01', seats: 2, active: 1, reservation_fee: 0, zone_label: 'سالن اصلی', zone: 'indoor', features_json: '["فضای آرام"]' };
+function orderCreationDb({ dineIn = false } = {}) {
+  let inserts = 0;
+  return {
+    get inserts() { return inserts; },
+    prepare(sql) {
+      return {
+        bind(...args) { this.args = args; return this; },
+        async first() {
+          if (sql.includes('client_request_id')) return null;
+          if (sql.includes('FROM cafe_tables')) return dineIn ? cafeTable : null;
+          return null;
+        },
+        async all() {
+          if (sql.includes('FROM menu_items')) return { results: [menuProduct] };
+          return { results: [] };
+        },
+        async run() { inserts++; return { success: true, meta: { changes: 1 } }; }
+      };
+    },
+    async batch(statements) { inserts += statements.length; return { success: true }; }
+  };
+}
+const takeawayDb = orderCreationDb();
+const takeawayResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/orders', {
+  method: 'POST', headers: { Origin: 'https://mehrdadmb2.github.io', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.101' },
+  body: JSON.stringify({ clientRequestId:'takeaway-create-001', customerName:'Takeaway Guest', phone:'09120000000', fulfillment:'takeaway', deliveryAddress:'تحویل از پیشخوان', paymentMethod:'online_demo', items:[{productId:'espresso',quantity:1,size:'regular',milk:'regular',temperature:'hot',extras:[]}] })
+}), { ...env, DB: takeawayDb });
+assert.equal(takeawayResponse.status, 201, 'takeaway order must be created without a table record');
+const takeawayBody = await takeawayResponse.json();
+assert.equal(takeawayBody.success, true);
+assert.equal(takeawayBody.data.fulfillment, 'takeaway');
+assert.equal(takeawayBody.data.tableNo, '');
+assert.equal(takeawayBody.data.tableFee, 0);
+say('Full takeaway order creation succeeds with tableRecord safely null');
+
+const dineInDb = orderCreationDb({ dineIn: true });
+const dineInResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/orders', {
+  method: 'POST', headers: { Origin: 'https://mehrdadmb2.github.io', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.102' },
+  body: JSON.stringify({ clientRequestId:'dinein-create-001', customerName:'Dine In Guest', phone:'09120000001', fulfillment:'dinein', tableId:'A01', tableNo:'A01', seatNo:'1,2', partySize:2, serviceDate:'2026-12-31', serviceTime:'19:00', occupancyMinutes:90, paymentMethod:'online_demo', items:[{productId:'espresso',quantity:1,size:'regular',milk:'regular',temperature:'hot',extras:[]}] })
+}), { ...env, DB: dineInDb });
+assert.equal(dineInResponse.status, 201, 'dine-in order should pass table validation');
+const dineInBody = await dineInResponse.json();
+assert.equal(dineInBody.success, true);
+assert.equal(dineInBody.data.tableNo, 'A01');
+assert.equal(dineInBody.data.zoneLabel, 'سالن اصلی');
+say('Full dine-in order creation validates and maps the selected table');
+
 const existingReservation = {
   id:'reservation-existing', number:'NR-RETRY-001', client_request_id:'reservation-stable-001',
   customer_name:'Retry Guest', phone:'09120000000', party_size:2, reservation_date:'2026-12-31',
@@ -186,6 +287,33 @@ const reservationRetryBody=await reservationRetryResponse.json();
 assert.equal(reservationRetryBody.data.id,'reservation-existing');
 assert.equal(reservationBatchCount,0);
 say('Reservation creation retry returns the existing booking without a duplicate insert');
+
+const pendingDineInOrder = { ...existingOrder, id:'order-late-pay', number:'NC-LATE-001', fulfillment:'dinein', delivery_address:'', table_id:'A01', table_no:'A01', seat_no:'1,2', service_date:'2026-12-31', service_time:'18:00', occupancy_minutes:90, payment_status:'pending', payment_method:'online_demo' };
+let latePaymentBatchCount = 0;
+const latePaymentDb = {
+  prepare(sql) {
+    return { bind() { return this; }, async first() { return pendingDineInOrder; }, async all() {
+      if (sql.includes('FROM reservations')) return { results:[{ start_time:'18:00', duration_minutes:90 }] };
+      return { results:[] };
+    }, async run() { return { success:true }; } };
+  },
+  async batch() { latePaymentBatchCount++; return { success:true }; }
+};
+const originalConsoleError = console.error;
+let latePaymentResponse;
+try {
+  // The 409 is the expected safe outcome for an expired checkout hold.
+  console.error = () => {};
+  latePaymentResponse = await worker.fetch(new Request('https://noir-cafe-api.invalid/api/payments/demo', {
+    method:'POST', headers:{Origin:'https://mehrdadmb2.github.io','Content-Type':'application/json'},
+    body:JSON.stringify({orderId:'order-late-pay',outcome:'success'})
+  }), { ...env, DB:latePaymentDb });
+} finally {
+  console.error = originalConsoleError;
+}
+assert.equal(latePaymentResponse.status,409,'late payment must not claim a table already reserved after its temporary hold expired');
+assert.equal(latePaymentBatchCount,0,'conflicting late payment must not be marked paid');
+say('Late demo payment revalidates the dine-in table before charging');
 
 const paidOrder = { ...existingOrder, payment_status: 'paid', payment_reference: 'DEMO-PAID-01' };
 const paymentDb = {

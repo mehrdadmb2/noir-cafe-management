@@ -1,4 +1,4 @@
-# NOIR Café API Reference — v1.3.1
+# NOIR Café API Reference — v1.4.0
 
 Base URL: `https://noir-cafe-api.game-developer-mb.workers.dev`
 
@@ -19,7 +19,7 @@ Successful responses use `{ "success": true, "data": ... }`. Errors use `{ "succ
 | GET | `/` | Public | API overview and route list |
 | GET | `/api/health` | Public | Worker and D1 health (`SELECT 1`) |
 | GET | `/api/menu` | Public | Active products, category metadata and prep minutes |
-| GET | `/api/floorplan?date=YYYY-MM-DD&time=18:00&party=2&duration=90` | Public | Table capacity and reservation conflicts |
+| GET | `/api/floorplan?date=YYYY-MM-DD&time=18:00&party=2&duration=90` | Public | Table capacity and date/time-overlap conflicts |
 | POST | `/api/reservations` | Public | Create a table/seat reservation |
 | POST | `/api/orders` | Public | Validate prices and create orders/Tickets |
 | POST | `/api/payments/demo` | Public | Simulate success/failure for demo payment |
@@ -60,6 +60,9 @@ The Worker validates dates, opening hours, active table status, seat capacity an
   "fulfillment": "takeaway",
   "deliveryAddress": "Optional pickup/delivery details",
   "partySize": 2,
+  "serviceDate": "2026-12-31",
+  "serviceTime": "19:00",
+  "occupancyMinutes": 90,
   "notes": "Please call on arrival",
   "paymentMethod": "online_demo",
   "items": [
@@ -76,7 +79,7 @@ The Worker validates dates, opening hours, active table status, seat capacity an
 }
 ```
 
-For `fulfillment="dinein"`, `tableId`, `tableNo` and comma-separated `seatNo` are mandatory. `clientRequestId` should remain unchanged across retries for one checkout; the Worker uses a unique D1 index to return the previously created order rather than duplicating it. For `takeaway`, table fields are ignored and `deliveryAddress` is optional. Browser-submitted totals and table fees are never trusted: the Worker reloads product prices and table fees from D1.
+For `fulfillment="dinein"`, `tableId`, `tableNo` and comma-separated `seatNo` are mandatory. `serviceDate` (`YYYY-MM-DD`), `serviceTime` (`HH:mm`) and `occupancyMinutes` define the selected table time window. The floorplan blocks only overlapping active reservations or active dine-in orders; old order creation timestamps are not treated as all-day reservations. A pending online dine-in checkout has a 10-minute temporary table hold. A late demo-payment attempt revalidates the table and returns HTTP 409 if a new overlapping reservation/order has taken the slot. `clientRequestId` should remain unchanged across retries for one checkout; the Worker uses a unique D1 index to return the previously created order rather than duplicating it. For `takeaway`, table fields are ignored and `deliveryAddress` is optional. Browser-submitted totals and table fees are never trusted: the Worker reloads product prices and table fees from D1.
 
 ## Telegram message format
 

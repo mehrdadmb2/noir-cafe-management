@@ -306,7 +306,7 @@
     const barMinutes=orderItems.filter(x=>x.station==='bar').reduce((sum,x)=>sum+Math.max(2,Number(productById(x.productId||x.id)?.prepMinutes||4)),0);
     const kitchenMinutes=orderItems.filter(x=>x.station==='kitchen').reduce((sum,x)=>sum+Math.max(2,Number(productById(x.productId||x.id)?.prepMinutes||5)),0);
     const prepMinutes=Math.max(4,Math.min(38,Math.max(barMinutes,kitchenMinutes)+2));
-    const order={id:uid(),number,clientRequestId:payload.clientRequestId||'',customerName:payload.customerName,phone:digits(payload.phone),fulfillment:payload.fulfillment,deliveryAddress:payload.deliveryAddress||'',tableId:payload.tableId,tableNo:payload.tableNo,seatNo:payload.seatNo,partySize:payload.partySize||2,notes:payload.notes,items:orderItems,subtotal:sub,serviceFee:service,tableFee,total:sub+service+tableFee,paymentMethod:payload.paymentMethod,paymentStatus:'pending',paymentReference:null,status:'received',createdAt:now.toISOString(),updatedAt:now.toISOString(),prepMinutes,estimatedReadyAt:new Date(now.getTime()+prepMinutes*60000).toISOString(),tickets:buildLocalTickets(orderItems,now),demoLocal:true};
+    const order={id:uid(),number,clientRequestId:payload.clientRequestId||'',customerName:payload.customerName,phone:digits(payload.phone),fulfillment:payload.fulfillment,deliveryAddress:payload.deliveryAddress||'',tableId:payload.tableId,tableNo:payload.tableNo,seatNo:payload.seatNo,partySize:payload.partySize||2,serviceDate:payload.serviceDate||'',serviceTime:payload.serviceTime||'',occupancyMinutes:payload.occupancyMinutes||90,notes:payload.notes,items:orderItems,subtotal:sub,serviceFee:service,tableFee,total:sub+service+tableFee,paymentMethod:payload.paymentMethod,paymentStatus:'pending',paymentReference:null,status:'received',createdAt:now.toISOString(),updatedAt:now.toISOString(),prepMinutes,estimatedReadyAt:new Date(now.getTime()+prepMinutes*60000).toISOString(),tickets:buildLocalTickets(orderItems,now),demoLocal:true};
     const addTicket=(station,items)=>{if(!items.length)return;const stationMinutes=items.reduce((sum,x)=>sum+Math.max(2,Number(productById(x.productId||x.id)?.prepMinutes||5)),0);order.tickets.push({id:uid(),station,status:'queued',items:JSON.parse(JSON.stringify(items)),createdAt:now.toISOString(),estimatedMinutes:stationMinutes});};
     addTicket('customer',orderItems);addTicket('cashier',orderItems);addTicket('bar',orderItems.filter(x=>x.station==='bar'));addTicket('kitchen',orderItems.filter(x=>x.station==='kitchen'));
     state.orders.unshift(order);persistOrders();return order;
@@ -333,7 +333,10 @@
       showToast('آدرس یا محل تحویل را وارد کنید.','error');return;
     }
     const paymentMethod=data.get('paymentMethod');
-    const payload={clientRequestId:uid(),customerName,phone,fulfillment,deliveryAddress,tableId:fulfillment==='dinein'?tableId:'',tableFee:fulfillment==='dinein'?tableFee:0,partySize,tableNo:fulfillment==='dinein'?tableNo:'',seatNo:fulfillment==='dinein'?seatNo:'',notes:String(data.get('notes')||'').trim(),paymentMethod,items:state.cart.map(line=>({productId:line.id,quantity:line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note}))};
+    const serviceNow=new Date();
+    const serviceDate=fulfillment==='dinein'?`${serviceNow.getFullYear()}-${String(serviceNow.getMonth()+1).padStart(2,'0')}-${String(serviceNow.getDate()).padStart(2,'0')}`:'';
+    const serviceTime=fulfillment==='dinein'?`${String(serviceNow.getHours()).padStart(2,'0')}:${String(serviceNow.getMinutes()).padStart(2,'0')}`:'';
+    const payload={clientRequestId:uid(),customerName,phone,fulfillment,deliveryAddress,tableId:fulfillment==='dinein'?tableId:'',tableFee:fulfillment==='dinein'?tableFee:0,partySize,tableNo:fulfillment==='dinein'?tableNo:'',seatNo:fulfillment==='dinein'?seatNo:'',serviceDate,serviceTime,occupancyMinutes:90,notes:String(data.get('notes')||'').trim(),paymentMethod,items:state.cart.map(line=>({productId:line.id,quantity:line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note}))};
     const submit=$('#submitOrder');submit.disabled=true;submit.innerHTML='در حال ثبت سفارش…';
     try {
       let order, usedLocal=false;
@@ -574,15 +577,15 @@
     $('#openFloorplan')?.addEventListener('click',openCheckoutFloorplan);
     $('#checkoutPartySize')?.addEventListener('change',()=>{if($('#floorplanModal').classList.contains('is-open'))openCheckoutFloorplan();});
     $('#simulatePaymentSuccess').addEventListener('click',()=>processDemoPayment(true));$('#simulatePaymentFail').addEventListener('click',()=>processDemoPayment(false));
-    $('#receiptDone').addEventListener('click',()=>{const fromAdmin=$('#adminModal').classList.contains('is-open');closeModal('receiptModal');if(fromAdmin)return;document.getElementById('tracking').scrollIntoView({behavior:'smooth',block:'center'});if(state.currentOrder){$('#trackingForm [name="orderNumber"]').value=state.currentOrder.number;$('#trackingForm [name="phone"]').value=state.currentOrder.phone||'';}});
+    $('#receiptDone').addEventListener('click',()=>{const fromAdmin=$('#adminModal')?.classList.contains('is-open') || false;closeModal('receiptModal');if(fromAdmin)return;document.getElementById('tracking').scrollIntoView({behavior:'smooth',block:'center'});if(state.currentOrder){$('#trackingForm [name="orderNumber"]').value=state.currentOrder.number;$('#trackingForm [name="phone"]').value=state.currentOrder.phone||'';}});
     $('#ticketTabs').addEventListener('click',event=>{const tab=event.target.closest('[data-ticket]');if(!tab)return;state.activeTicket=tab.dataset.ticket;$$('.ticket-tab').forEach(x=>x.classList.toggle('is-active',x===tab));renderReceiptTicket();});
     $('#printTicket').addEventListener('click',printCurrentTicket);
     $('#trackingForm').addEventListener('submit',trackOrder);
     $$('.admin-open').forEach(button=>button.addEventListener('click',openAdmin));
-    $('#adminLoginForm').addEventListener('submit',loginAdmin);$('#adminRefresh').addEventListener('click',refreshAdmin);$('#adminExit').addEventListener('click',logoutAdmin);$('#adminLogout').addEventListener('click',logoutAdmin);
-    $('#adminTabs').addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(!button)return;state.activeAdminFilter=button.dataset.filter;renderAdmin();});
-    $('#adminBoard').addEventListener('change',event=>{const select=event.target.closest('select[data-action]');if(!select)return;if(select.dataset.action==='order-status')updateOrderStatus(select.dataset.id,select.value);if(select.dataset.action==='ticket-status')updateTicketStatus(select.dataset.ticketId,select.dataset.orderId,select.value);});
-    $('#adminBoard').addEventListener('click',event=>{const button=event.target.closest('[data-action="view-ticket"]');if(button)openTicketFromAdmin(button.dataset.orderId,button.dataset.station);});
+    $('#adminLoginForm')?.addEventListener('submit',loginAdmin);$('#adminRefresh')?.addEventListener('click',refreshAdmin);$('#adminExit')?.addEventListener('click',logoutAdmin);$('#adminLogout')?.addEventListener('click',logoutAdmin);
+    $('#adminTabs')?.addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(!button)return;state.activeAdminFilter=button.dataset.filter;renderAdmin();});
+    $('#adminBoard')?.addEventListener('change',event=>{const select=event.target.closest('select[data-action]');if(!select)return;if(select.dataset.action==='order-status')updateOrderStatus(select.dataset.id,select.value);if(select.dataset.action==='ticket-status')updateTicketStatus(select.dataset.ticketId,select.dataset.orderId,select.value);});
+    $('#adminBoard')?.addEventListener('click',event=>{const button=event.target.closest('[data-action="view-ticket"]');if(button)openTicketFromAdmin(button.dataset.orderId,button.dataset.station);});
     $$('.modal-close').forEach(button=>button.addEventListener('click',()=>{const layer=button.closest('.modal-layer');if(layer)closeModal(layer.id);}));
     $$('.modal-layer').forEach(layer=>layer.addEventListener('click',event=>{if(event.target===layer)closeModal(layer.id);}));
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeCart();$$('.modal-layer.is-open').forEach(layer=>closeModal(layer.id));}});

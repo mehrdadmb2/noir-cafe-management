@@ -3,7 +3,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
-const API_VERSION = '1.3.1';
+const API_VERSION = '1.4.0';
 const rateBuckets = new Map();
 function consumeRateLimit(request, scope, limit, windowMs = 60_000) {
   const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
@@ -164,7 +164,7 @@ function mapReservationRow(row) {
     id: row.id, number: row.number, clientRequestId: row.client_request_id || '',
     customerName: row.customer_name, phone: row.phone, partySize: Number(row.party_size || 0),
     date: row.reservation_date, time: row.start_time, duration: Number(row.duration_minutes || 0),
-    tableId: row.table_id, tableNo: row.table_no, seatNo: row.seat_numbers,
+    tableId: row.table_id, tableNo: row.table_no, seatNo: row.seat_numbers, zoneLabel: row.zone_label || '',
     reservationFee: Number(row.reservation_fee || 0), notes: row.notes || '',
     status: row.status, createdAt: row.created_at
   };
@@ -207,6 +207,7 @@ function mapOrder(row, items = [], tickets = []) {
     paymentStatus: row.payment_status, paymentReference: row.payment_reference || null,
     status: row.status, createdAt: row.created_at, updatedAt: row.updated_at,
     prepMinutes: Number(row.prep_minutes || 8), estimatedReadyAt: row.estimated_ready_at || null,
+    serviceDate: row.service_date || '', serviceTime: row.service_time || '', occupancyMinutes: Number(row.occupancy_minutes || 90),
     items, tickets
   };
 }
@@ -222,10 +223,10 @@ async function loadOrder(env, row) {
 async function createOrder(request, env) {
   requireDatabase(env);
   const body = await readBody(request);
-  const clientRequestId = asText(body.clientRequestId, 80);
+  const clientRequestId = asText(body.clientRequestId, 80) || id();
   if (clientRequestId) {
     const existing = await env.DB.prepare('SELECT * FROM orders WHERE client_request_id = ?').bind(clientRequestId).first();
-    if (existing) return await loadOrder(env, existing);
+    if (existing) return { ...(await loadOrder(env, existing)), alreadyProcessed: true };
   }
   const customerName = asText(body.customerName, 80);
   const phone = digitsOnly(body.phone);
@@ -236,6 +237,13 @@ async function createOrder(request, env) {
   const deliveryAddress = fulfillment === 'takeaway' ? asText(body.deliveryAddress, 300) : '';
   const partySize = Math.max(1, Math.min(10, asInt(body.partySize) || 2));
   let tableFee = 0;
+  let tableRecord = null;
+  const clientNow = new Date();
+  const localDateFallback = `${clientNow.getFullYear()}-${String(clientNow.getMonth()+1).padStart(2,'0')}-${String(clientNow.getDate()).padStart(2,'0')}`;
+  const localTimeFallback = `${String(clientNow.getHours()).padStart(2,'0')}:${String(clientNow.getMinutes()).padStart(2,'0')}`;
+  const serviceDate = fulfillment === 'dinein' && /^\d{4}-\d{2}-\d{2}$/.test(asText(body.serviceDate,10)) ? asText(body.serviceDate,10) : (fulfillment === 'dinein' ? localDateFallback : '');
+  const serviceTime = fulfillment === 'dinein' && /^\d{2}:\d{2}$/.test(asText(body.serviceTime,5)) ? asText(body.serviceTime,5) : (fulfillment === 'dinein' ? localTimeFallback : '');
+  const occupancyMinutes = Math.max(30, Math.min(240, asInt(body.occupancyMinutes) || 90));
   const notes = asText(body.notes, 300);
   const paymentMethod = body.paymentMethod === 'counter' ? 'counter' : 'online_demo';
   const requestedItems = Array.isArray(body.items) ? body.items : [];
@@ -246,14 +254,27 @@ async function createOrder(request, env) {
   if (!requestedItems.length || requestedItems.length > 30) throw new Error('سبد سفارش خالی یا بیش از حد بزرگ است.');
 
   if (fulfillment === 'dinein' && tableId) {
-    const table = await env.DB.prepare('SELECT id,number,seats,active,reservation_fee,zone_label,zone,features_json FROM cafe_tables WHERE id = ?').bind(tableId).first();
-    if (!table || !table.active) throw new Error('میز انتخاب‌شده دیگر فعال نیست.');
-    if (Number(table.seats) < partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
-    if (String(table.number) !== tableNo) throw new Error('شماره میز با نقشه سالن هماهنگ نیست. صفحه را تازه‌سازی کنید.');
-    const seatNumbers=[...new Set(seatNo.split(',').map(asInt).filter(n=>Number.isInteger(n)&&n>=1&&n<=Number(table.seats)))]; if(seatNumbers.length!==partySize) throw new Error('برای هر مهمان باید دقیقاً یک صندلی معتبر انتخاب شود.');
-    const activeOrder = await env.DB.prepare("SELECT id FROM orders WHERE table_id = ? AND fulfillment = 'dinein' AND status NOT IN ('served','cancelled') AND datetime(created_at) >= datetime('now','-120 minutes') LIMIT 1").bind(tableId).first();
-    if (activeOrder) { const conflict = new Error('این میز در حال حاضر سفارش فعال دارد. میز دیگری انتخاب کنید.'); conflict.status = 409; throw conflict; }
-    tableFee = Number(table.reservation_fee || 0);
+    tableRecord = await env.DB.prepare('SELECT id,number,seats,active,reservation_fee,zone_label,zone,features_json FROM cafe_tables WHERE id = ?').bind(tableId).first();
+    if (!tableRecord || !Number(tableRecord.active)) throw new Error('میز انتخاب‌شده دیگر فعال نیست. نقشه را تازه‌سازی کنید.');
+    if (Number(tableRecord.seats) < partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
+    if (String(tableRecord.number) !== tableNo) throw new Error('شماره میز با نقشه سالن هماهنگ نیست. صفحه را تازه‌سازی کنید.');
+    const seatNumbers = [...new Set(seatNo.split(',').map(asInt).filter(n => Number.isInteger(n) && n >= 1 && n <= Number(tableRecord.seats)))];
+    if (seatNumbers.length !== partySize) throw new Error('برای هر مهمان باید دقیقاً یک صندلی معتبر انتخاب شود.');
+    const wantedStart = timeMinutes(serviceTime);
+    const [reservationRows, activeOrder] = await Promise.all([
+      env.DB.prepare("SELECT start_time,duration_minutes FROM reservations WHERE table_id = ? AND reservation_date = ? AND status IN ('pending','confirmed','arrived','seated')")
+        .bind(tableId, serviceDate).all(),
+      env.DB.prepare("SELECT service_time,occupancy_minutes FROM orders WHERE table_id = ? AND service_date = ? AND fulfillment = 'dinein' AND status IN ('received','preparing','ready') AND (payment_status = 'paid' OR payment_method = 'counter' OR (payment_status = 'pending' AND julianday(created_at) >= julianday('now','-10 minutes')))")
+        .bind(tableId, serviceDate).all()
+    ]);
+    const reservationConflict = (reservationRows.results || []).some(row => overlaps(wantedStart, occupancyMinutes, timeMinutes(row.start_time), Number(row.duration_minutes || 90)));
+    const orderConflict = (activeOrder.results || []).some(row => overlaps(wantedStart, occupancyMinutes, timeMinutes(row.service_time), Number(row.occupancy_minutes || 90)));
+    if (reservationConflict || orderConflict) {
+      const conflict = new Error(reservationConflict ? 'این میز برای بازه زمانی انتخاب‌شده رزرو شده است. زمان یا میز دیگری انتخاب کنید.' : 'این میز در بازه زمانی انتخاب‌شده سفارش فعال دارد. میز دیگری انتخاب کنید.');
+      conflict.status = 409;
+      throw conflict;
+    }
+    tableFee = Number(tableRecord.reservation_fee || 0);
   }
 
   const productIds = [...new Set(requestedItems.map(item => asText(item.productId, 80)).filter(Boolean))];
@@ -315,10 +336,10 @@ async function createOrder(request, env) {
   ].filter(ticket => ticket.items.length);
 
   const statements = [env.DB.prepare(`INSERT INTO orders
-    (id,number,client_request_id,customer_name,phone,fulfillment,delivery_address,table_id,table_no,seat_no,party_size,table_fee,notes,subtotal,service_fee,total,payment_method,payment_status,status,prep_minutes,estimated_ready_at,created_at,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
+    (id,number,client_request_id,customer_name,phone,fulfillment,delivery_address,table_id,table_no,seat_no,party_size,table_fee,notes,subtotal,service_fee,total,payment_method,payment_status,status,prep_minutes,estimated_ready_at,service_date,service_time,occupancy_minutes,created_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
       orderId, number, clientRequestId, customerName, phone, fulfillment, deliveryAddress, tableId || null, tableNo, seatNo, partySize, tableFee, notes,
-      subtotal, serviceFee, total, paymentMethod, 'pending', 'received', prepMinutes, estimatedReadyAt, timestamp, timestamp
+      subtotal, serviceFee, total, paymentMethod, 'pending', 'received', prepMinutes, estimatedReadyAt, serviceDate, serviceTime, occupancyMinutes, timestamp, timestamp
     )];
 
   for (const item of normalizedItems) {
@@ -341,7 +362,7 @@ async function createOrder(request, env) {
   catch (error) {
     if (clientRequestId) {
       const existing = await env.DB.prepare('SELECT * FROM orders WHERE client_request_id = ?').bind(clientRequestId).first();
-      if (existing) return await loadOrder(env, existing);
+      if (existing) return { ...(await loadOrder(env, existing)), alreadyProcessed: true };
     }
     throw error;
   }
@@ -351,7 +372,7 @@ async function createOrder(request, env) {
   const order = {
     id:orderId,number,clientRequestId,customerName,phone,fulfillment,deliveryAddress,tableId,tableNo,seatNo,partySize,tableFee,notes,zoneLabel:tableMeta?.zone_label||'',tableFeatures,
     subtotal,serviceFee,total,paymentMethod,paymentStatus:'pending',paymentReference:null,
-    status:'received',createdAt:timestamp,updatedAt:timestamp,prepMinutes,estimatedReadyAt,items:normalizedItems,tickets
+    status:'received',createdAt:timestamp,updatedAt:timestamp,prepMinutes,estimatedReadyAt,serviceDate,serviceTime,occupancyMinutes,items:normalizedItems,tickets
   };
   await notifyTelegram(env, formatOrderTelegram(order));
   return order;
@@ -368,6 +389,22 @@ async function demoPayment(request, env) {
   if (order.payment_status === 'paid') return { paymentStatus: 'paid', reference: order.payment_reference, alreadyProcessed: true };
   if (order.payment_status === 'failed' && outcome === 'failed') return { paymentStatus: 'failed', reference: order.payment_reference || null, alreadyProcessed: true };
   if (order.payment_method !== 'online_demo') throw new Error('این سفارش با روش پرداخت در صندوق ثبت شده است.');
+  if (outcome === 'success' && order.fulfillment === 'dinein' && order.table_id && order.service_date && order.service_time) {
+    const wantedStart = timeMinutes(order.service_time);
+    const [reservations, otherOrders] = await Promise.all([
+      env.DB.prepare("SELECT start_time,duration_minutes FROM reservations WHERE table_id = ? AND reservation_date = ? AND status IN ('pending','confirmed','arrived','seated')")
+        .bind(order.table_id, order.service_date).all(),
+      env.DB.prepare("SELECT id,service_time,occupancy_minutes FROM orders WHERE table_id = ? AND service_date = ? AND id <> ? AND fulfillment = 'dinein' AND status IN ('received','preparing','ready') AND (payment_status = 'paid' OR payment_method = 'counter' OR (payment_status = 'pending' AND julianday(created_at) >= julianday('now','-10 minutes')))")
+        .bind(order.table_id, order.service_date, order.id).all()
+    ]);
+    const reservationConflict = (reservations.results || []).some(row => overlaps(wantedStart, Number(order.occupancy_minutes || 90), timeMinutes(row.start_time), Number(row.duration_minutes || 90)));
+    const orderConflict = (otherOrders.results || []).some(row => overlaps(wantedStart, Number(order.occupancy_minutes || 90), timeMinutes(row.service_time), Number(row.occupancy_minutes || 90)));
+    if (reservationConflict || orderConflict) {
+      const conflict = new Error('مهلت نگهداری این میز پایان یافته و در این فاصله برای زمان انتخابی رزرو یا سفارش دیگری ثبت شده است؛ لطفاً میز یا ساعت دیگری انتخاب کنید.');
+      conflict.status = 409;
+      throw conflict;
+    }
+  }
 
   const timestamp = now();
   const reference = outcome === 'success' ? `NOIR-DEMO-${Date.now().toString().slice(-9)}` : null;
@@ -392,54 +429,98 @@ function overlaps(aStart,aDuration,bStart,bDuration) {
 }
 async function getFloorplan(env, params) {
   requireDatabase(env);
-  const date = asText(params.get('date'),10) || now().slice(0,10);
-  const time = asText(params.get('time'),5) || '18:00';
-  const party = Math.max(1,Math.min(10,asInt(params.get('party')) || 2));
-  const duration = Math.max(30,Math.min(240,asInt(params.get('duration')) || 90));
-  const [tablesResult,resResult,ordersResult] = await Promise.all([
-    env.DB.prepare('SELECT * FROM cafe_tables WHERE active = 1 ORDER BY sort_order').all(),
-    env.DB.prepare("SELECT table_id,start_time,duration_minutes,status FROM reservations WHERE reservation_date = ? AND status NOT IN ('cancelled','completed','no_show')").bind(date).all(),
-    env.DB.prepare("SELECT table_id,created_at,status FROM orders WHERE fulfillment = 'dinein' AND table_id IS NOT NULL AND date(created_at) = date(?) AND status NOT IN ('served','cancelled')").bind(date).all()
-  ]);
+  const date = asText(params.get('date'), 10) || now().slice(0, 10);
+  const time = asText(params.get('time'), 5) || '18:00';
+  const party = Math.max(1, Math.min(10, asInt(params.get('party')) || 2));
+  const duration = Math.max(30, Math.min(240, asInt(params.get('duration')) || 90));
   const wantedStart = timeMinutes(time);
+  const [tablesResult, reservationsResult, ordersResult] = await Promise.all([
+    env.DB.prepare('SELECT * FROM cafe_tables WHERE active = 1 ORDER BY sort_order').all(),
+    env.DB.prepare("SELECT table_id,start_time,duration_minutes,status FROM reservations WHERE reservation_date = ? AND status IN ('pending','confirmed','arrived','seated')").bind(date).all(),
+    env.DB.prepare("SELECT table_id,service_time,occupancy_minutes,status FROM orders WHERE fulfillment = 'dinein' AND service_date = ? AND table_id IS NOT NULL AND status IN ('received','preparing','ready') AND (payment_status = 'paid' OR payment_method = 'counter' OR (payment_status = 'pending' AND julianday(created_at) >= julianday('now','-10 minutes')))").bind(date).all()
+  ]);
   return (tablesResult.results || []).map(row => {
-    const reservations = (resResult.results || []).filter(r => r.table_id === row.id);
-    const conflict = reservations.some(r => overlaps(wantedStart,duration,timeMinutes(r.start_time),Number(r.duration_minutes||90)));
-    const activeOrder = date === now().slice(0,10) && (ordersResult.results || []).some(o => o.table_id === row.id && (Date.now() - new Date(o.created_at).getTime()) < 120*60000);
-    let status = Number(row.seats) < party ? 'unavailable' : conflict ? 'reserved' : activeOrder ? 'occupied' : 'available';
-    let features=[]; try{features=JSON.parse(row.features_json||'[]')}catch{}
-    return {id:row.id,number:row.number,zone:row.zone,zoneLabel:row.zone_label,seats:row.seats,kind:row.kind,x:row.x,y:row.y,features,price:Number(row.reservation_fee||0),status};
+    const reservationConflict = (reservationsResult.results || []).some(reservation =>
+      reservation.table_id === row.id && overlaps(wantedStart, duration, timeMinutes(reservation.start_time), Number(reservation.duration_minutes || 90))
+    );
+    const orderConflict = (ordersResult.results || []).some(order =>
+      order.table_id === row.id && overlaps(wantedStart, duration, timeMinutes(order.service_time), Number(order.occupancy_minutes || 90))
+    );
+    let status = Number(row.seats) < party ? 'unavailable' : reservationConflict ? 'reserved' : orderConflict ? 'occupied' : 'available';
+    let features = [];
+    try { features = JSON.parse(row.features_json || '[]'); } catch { /* optional */ }
+    return { id: row.id, number: row.number, zone: row.zone, zoneLabel: row.zone_label, seats: row.seats, kind: row.kind, x: row.x, y: row.y, features, price: Number(row.reservation_fee || 0), status };
   });
 }
+
 async function createReservation(request, env) {
   requireDatabase(env);
-  const body=await readBody(request);
-  const customerName=asText(body.customerName,80), phone=digitsOnly(body.phone);
-  const partySize=Math.max(1,Math.min(10,asInt(body.partySize)||2));
-  const date=asText(body.date,10), time=asText(body.time,5), duration=Math.max(30,Math.min(240,asInt(body.duration)||90));
-  const tableId=asText(body.tableId,40), notes=asText(body.notes,300);
-  if(customerName.length<2) throw new Error('نام رزروکننده معتبر نیست.');
-  if(phone.length<10||phone.length>15) throw new Error('شماره تماس معتبر نیست.');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)) throw new Error('تاریخ یا ساعت رزرو معتبر نیست.');
-  if(date < now().slice(0,10)) throw new Error('تاریخ رزرو نمی‌تواند در گذشته باشد.');
-  if(timeMinutes(time)<9*60||timeMinutes(time)>22*60) throw new Error('ساعت رزرو باید بین ۰۹:۰۰ تا ۲۲:۰۰ باشد.');
-  const table=await env.DB.prepare('SELECT * FROM cafe_tables WHERE id = ? AND active = 1').bind(tableId).first();
-  if(!table) throw new Error('میز انتخاب‌شده معتبر یا فعال نیست.');
-  if(Number(table.seats)<partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
-  const existing=await env.DB.prepare("SELECT start_time,duration_minutes FROM reservations WHERE table_id = ? AND reservation_date = ? AND status NOT IN ('cancelled','completed','no_show')").bind(tableId,date).all();
-  if((existing.results||[]).some(r=>overlaps(timeMinutes(time),duration,timeMinutes(r.start_time),Number(r.duration_minutes||90)))) {
-    const error=new Error('این میز در بازه زمانی انتخاب‌شده رزرو است. یک ساعت یا میز دیگر انتخاب کنید.'); error.status=409; throw error;
+  const body = await readBody(request);
+  const clientRequestId = asText(body.clientRequestId, 80) || id();
+  const previous = await env.DB.prepare(`SELECT r.*,t.number AS table_no,t.zone_label FROM reservations r LEFT JOIN cafe_tables t ON t.id = r.table_id WHERE r.client_request_id = ?`).bind(clientRequestId).first();
+  if (previous) return { ...mapReservationRow(previous), alreadyProcessed: true };
+
+  const customerName = asText(body.customerName, 80);
+  const phone = digitsOnly(body.phone);
+  const partySize = Math.max(1, Math.min(10, asInt(body.partySize) || 2));
+  const date = asText(body.date, 10);
+  const time = asText(body.time, 5);
+  const duration = Math.max(30, Math.min(240, asInt(body.duration) || 90));
+  const tableId = asText(body.tableId, 40);
+  const notes = asText(body.notes, 300);
+  if (customerName.length < 2) throw new Error('نام رزروکننده معتبر نیست.');
+  if (phone.length < 10 || phone.length > 15) throw new Error('شماره تماس معتبر نیست.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) throw new Error('تاریخ یا ساعت رزرو معتبر نیست.');
+  if (date < now().slice(0, 10)) throw new Error('تاریخ رزرو نمی‌تواند در گذشته باشد.');
+  if (timeMinutes(time) < 9 * 60 || timeMinutes(time) > 22 * 60) throw new Error('ساعت رزرو باید بین ۰۹:۰۰ تا ۲۲:۰۰ باشد.');
+  const table = await env.DB.prepare('SELECT * FROM cafe_tables WHERE id = ? AND active = 1').bind(tableId).first();
+  if (!table) throw new Error('میز انتخاب‌شده معتبر یا فعال نیست.');
+  if (Number(table.seats) < partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
+  const seats = Array.isArray(body.seats) ? [...new Set(body.seats.map(x => asInt(x)).filter(x => Number.isInteger(x) && x > 0 && x <= Number(table.seats)))].slice(0, partySize) : [];
+  if (seats.length !== partySize) throw new Error('برای تمام مهمان‌ها باید صندلی معتبر انتخاب شود.');
+
+  const wantedStart = timeMinutes(time);
+  const [existingReservations, activeOrders] = await Promise.all([
+    env.DB.prepare("SELECT start_time,duration_minutes FROM reservations WHERE table_id = ? AND reservation_date = ? AND status IN ('pending','confirmed','arrived','seated')")
+      .bind(tableId, date).all(),
+    env.DB.prepare("SELECT service_time,occupancy_minutes FROM orders WHERE table_id = ? AND service_date = ? AND fulfillment = 'dinein' AND status IN ('received','preparing','ready') AND (payment_status = 'paid' OR payment_method = 'counter' OR (payment_status = 'pending' AND julianday(created_at) >= julianday('now','-10 minutes')))")
+      .bind(tableId, date).all()
+  ]);
+  const reservationConflict = (existingReservations.results || []).some(row => overlaps(wantedStart, duration, timeMinutes(row.start_time), Number(row.duration_minutes || 90)));
+  const orderConflict = (activeOrders.results || []).some(row => overlaps(wantedStart, duration, timeMinutes(row.service_time), Number(row.occupancy_minutes || 90)));
+  if (reservationConflict || orderConflict) {
+    const error = new Error(reservationConflict ? 'این میز در بازه زمانی انتخاب‌شده رزرو است. ساعت یا میز دیگری انتخاب کنید.' : 'این میز در این بازه سفارش فعال دارد. زمان یا میز دیگری انتخاب کنید.');
+    error.status = 409;
+    throw error;
   }
-  const number=`NR-${date.replaceAll('-','').slice(2)}-${Math.floor(1000+Math.random()*9000)}`;
-  const reservationId=id(), timestamp=now(), seats=Array.isArray(body.seats)?[...new Set(body.seats.map(x=>asInt(x)).filter(x=>x>0&&x<=Number(table.seats)))].slice(0,partySize):[1];
-  if(seats.length < partySize) throw new Error('برای تمام مهمان‌ها باید صندلی معتبر انتخاب شود.');
-  await env.DB.prepare(`INSERT INTO reservations (id,number,customer_name,phone,party_size,reservation_date,start_time,duration_minutes,table_id,seat_numbers,reservation_fee,notes,status,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-    .bind(reservationId,number,customerName,phone,partySize,date,time,duration,tableId,seats.join(','),Number(table.reservation_fee||0),notes,'confirmed','web',timestamp,timestamp).run();
-  let tableFeatures=[]; try { tableFeatures=JSON.parse(table.features_json||'[]'); } catch { /* optional */ }
-  const result={id:reservationId,number,clientRequestId,customerName,phone,partySize,date,time,duration,tableId,tableNo:table.number,zoneLabel:table.zone_label,seatNo:seats.join(','),reservationFee:Number(table.reservation_fee||0),notes,status:'confirmed',createdAt:timestamp};
-  await notifyTelegram(env,formatReservationTelegram(result,{...table,features:tableFeatures}));
+
+  const number = `NR-${date.replaceAll('-', '').slice(2)}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const reservationId = id();
+  const timestamp = now();
+  const reservationFee = Number(table.reservation_fee || 0);
+  try {
+    const inserted = await env.DB.prepare(`INSERT INTO reservations
+      (id,number,customer_name,phone,party_size,reservation_date,start_time,duration_minutes,table_id,seat_numbers,reservation_fee,notes,status,source,client_request_id,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(reservationId, number, customerName, phone, partySize, date, time, duration, tableId, seats.join(','), reservationFee, notes, 'confirmed', 'web', clientRequestId, timestamp, timestamp).run();
+    if (inserted?.meta && Number(inserted.meta.changes) === 0) {
+      const conflict = new Error('ثبت رزرو انجام نشد؛ وضعیت میز تغییر کرده است. نقشه را تازه‌سازی کنید.');
+      conflict.status = 409;
+      throw conflict;
+    }
+  } catch (error) {
+    const retry = await env.DB.prepare(`SELECT r.*,t.number AS table_no,t.zone_label FROM reservations r LEFT JOIN cafe_tables t ON t.id = r.table_id WHERE r.client_request_id = ?`).bind(clientRequestId).first();
+    if (retry) return { ...mapReservationRow(retry), alreadyProcessed: true };
+    throw error;
+  }
+
+  let tableFeatures = [];
+  try { tableFeatures = JSON.parse(table.features_json || '[]'); } catch { /* optional */ }
+  const result = { id: reservationId, number, clientRequestId, customerName, phone, partySize, date, time, duration, tableId, tableNo: table.number, zoneLabel: table.zone_label, seatNo: seats.join(','), reservationFee, notes, status: 'confirmed', createdAt: timestamp };
+  await notifyTelegram(env, formatReservationTelegram(result, { ...table, features: tableFeatures }));
   return result;
 }
+
 async function getAdminReservations(env) {
   requireDatabase(env);
   const rows=await env.DB.prepare(`SELECT r.*,t.number AS table_no,t.zone_label FROM reservations r LEFT JOIN cafe_tables t ON t.id=r.table_id ORDER BY r.reservation_date DESC,r.start_time DESC LIMIT 150`).all();
@@ -502,11 +583,6 @@ async function getAdminOrders(env) {
 async function updateOrder(env, orderId, request) {
   requireDatabase(env);
   const body = await readBody(request);
-  const clientRequestId = asText(body.clientRequestId, 80);
-  if (clientRequestId) {
-    const existing = await env.DB.prepare('SELECT * FROM reservations WHERE client_request_id = ?').bind(clientRequestId).first();
-    if (existing) return mapReservationRow(existing);
-  }
   const status = body.status == null ? null : asText(body.status, 24);
   const paymentStatus = body.paymentStatus == null ? null : asText(body.paymentStatus, 24);
   if (status && !statusValues.has(status)) throw new Error('وضعیت سفارش معتبر نیست.');
@@ -607,13 +683,15 @@ export default {
       }
 
       if (request.method === 'POST' && path === '/api/reservations') {
+        if (!consumeRateLimit(request, 'reservations', 8)) return fail(request, env, 'تعداد درخواست‌های رزرو زیاد است؛ کمی بعد دوباره تلاش کنید.', 429);
         const reservation = await createReservation(request,env);
-        return reply(request,env,{success:true,data:reservation},201);
+        return reply(request,env,{success:true,data:reservation},reservation.alreadyProcessed ? 200 : 201);
       }
 
       if (request.method === 'POST' && path === '/api/orders') {
+        if (!consumeRateLimit(request, 'orders', 10)) return fail(request, env, 'تعداد درخواست‌های سفارش زیاد است؛ کمی بعد دوباره تلاش کنید.', 429);
         const order = await createOrder(request, env);
-        return reply(request, env, { success: true, data: order }, 201);
+        return reply(request, env, { success: true, data: order }, order.alreadyProcessed ? 200 : 201);
       }
 
       if (request.method === 'POST' && path === '/api/payments/demo') {
