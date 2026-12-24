@@ -1,0 +1,33 @@
+name: ☕ Project Quality Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate site, scripts and D1 schema
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+      - name: 🟢 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 🧪 Check project files and JavaScript
+        run: node scripts/check-project.mjs
+      - name: 🗄️ Validate D1 migration and seed data
+        run: python scripts/check-database.py
