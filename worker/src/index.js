@@ -3,6 +3,9 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
+const API_VERSION = '1.1.0';
+const API_PUBLIC_URL = 'https://noir-cafe-api.game-developer-mb.workers.dev';
+const REPOSITORY_URL = 'https://github.com/mehrdadmb2/noir-cafe-management';
 const now = () => new Date().toISOString();
 const id = () => crypto.randomUUID();
 const datePart = () => new Date().toISOString().slice(2, 10).replaceAll('-', '');
@@ -18,15 +21,22 @@ const ticketStatusValues = new Set(['queued', 'in_progress', 'done']);
 
 function cors(request, env) {
   const origin = request.headers.get('Origin') || '';
-  const configured = env.ALLOWED_ORIGIN || '*';
-  const allowOrigin = configured === '*' ? '*' : (origin === configured ? configured : 'null');
-  return {
-    'Access-Control-Allow-Origin': allowOrigin,
+  const configured = String(env.ALLOWED_ORIGIN || '*')
+    .split(',').map(value => value.trim()).filter(Boolean);
+  const wildcard = configured.includes('*');
+  const allowed = wildcard || (origin && configured.includes(origin));
+  const headers = {
     'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
     'Access-Control-Max-Age': '86400',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
     'Vary': 'Origin'
   };
+  // Do not emit Access-Control-Allow-Origin at all for untrusted origins.
+  if (wildcard) headers['Access-Control-Allow-Origin'] = '*';
+  else if (allowed) headers['Access-Control-Allow-Origin'] = origin;
+  return headers;
 }
 
 function reply(request, env, data, status = 200) {
@@ -338,8 +348,39 @@ export default {
     const path = url.pathname.replace(/\/$/, '') || '/';
 
     try {
+      if (request.method === 'GET' && (path === '/' || path === '/api')) {
+        return reply(request, env, {
+          success: true,
+          data: {
+            service: 'NOIR Café API',
+            status: 'online',
+            version: API_VERSION,
+            mode: 'demo',
+            health: `${API_PUBLIC_URL}/api/health`,
+            repository: REPOSITORY_URL,
+            documentation: `${REPOSITORY_URL}#api-reference`,
+            endpoints: ['/api/health', '/api/menu', '/api/orders', '/api/payments/demo', '/api/admin/orders']
+          }
+        });
+      }
+
       if (request.method === 'GET' && path === '/api/health') {
-        return reply(request, env, { success: true, data: { service: 'NOIR Cafe API', status: 'ok', databaseConfigured: Boolean(env.DB), mode: 'demo' } });
+        const base = { service: 'NOIR Café API', version: API_VERSION, mode: 'demo', timestamp: now() };
+        try {
+          requireDatabase(env);
+          const ping = await env.DB.prepare('SELECT 1 AS ok').first();
+          if (Number(ping?.ok) !== 1) throw new Error('Database readiness check failed.');
+          return reply(request, env, {
+            success: true,
+            data: { ...base, status: 'ok', database: 'connected', databaseConfigured: true }
+          });
+        } catch {
+          return reply(request, env, {
+            success: false,
+            error: 'API is running, but its database is not ready.',
+            data: { ...base, status: 'degraded', database: 'unavailable', databaseConfigured: Boolean(env.DB) }
+          }, 503);
+        }
       }
 
       if (request.method === 'GET' && path === '/api/menu') {

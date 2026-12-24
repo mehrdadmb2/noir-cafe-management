@@ -1,7 +1,7 @@
 /*
- * NOIR Café front-end configuration.
- * Keep API_BASE_URL empty to run the complete local demo with browser storage.
- * When deploying the optional Cloudflare Worker, paste its public workers.dev URL here.
+ * NOIR Café public front-end configuration.
+ * The API URL is public by design; ADMIN_KEY and all other secrets stay in Cloudflare.
+ * Set API_BASE_URL to an empty string only when intentionally using localStorage demo mode.
  */
 window.NOIR_CONFIG = Object.freeze({
   API_BASE_URL: 'https://noir-cafe-api.game-developer-mb.workers.dev',
