@@ -1,0 +1,17 @@
+{
+  "name": "noir-cafe-worker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cloudflare Worker API and D1 order system for NOIR Cafe",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create noir-cafe-db",
+    "db:migrate:local": "wrangler d1 migrations apply noir-cafe-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply noir-cafe-db --remote",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
