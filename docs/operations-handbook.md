@@ -1,51 +1,58 @@
-# NOIR Café — Operations Handbook
+# NOIR Café — Operations Handbook v1.3.1
 
-## Workspaces
+## Staff workspaces
 
 | Page | Role | Primary responsibility |
 |---|---|---|
-| `admin.html` | Manager | Revenue, order mix, live order list, reservations and operational overview |
-| `cashier.html` | Cashier | Pending counter payments, payment confirmation and receipt hand-off |
-| `bar.html` | Barista | Espresso, brewed coffee, hot drinks, iced drinks, tea, matcha, smoothies and mocktails |
+| `admin.html` | Manager | KPI, revenue, order mix, staff queues, reservation and occupancy overview |
+| `cashier.html` | Cashier | Pending payments, counter settlement, payment status and customer receipts |
+| `bar.html` | Barista | Espresso, brewed coffee, hot/cold drinks, tea, matcha, smoothies and mocktails |
 | `kitchen.html` | Kitchen / pastry | Breakfast, sandwiches, cakes, cheesecake, bakery and plated desserts |
-| `waiter.html` | Waiter | Ready-to-serve orders and dine-in table delivery |
-| `host.html` | Host / reception | Guest arrival, seating, reservation lifecycle and room utilization |
+| `waiter.html` | Waiter | Ready orders, table/seat assignment and handoff confirmation |
+| `host.html` | Host / reception | Reservations, guest arrivals, seating, table availability and room utilization |
 
-Every workspace shares the same order and ticket IDs. The UI is role-focused, while the deployed API currently protects all operational endpoints with the manager's `ADMIN_KEY`; do not expose this key in source control or embed it in the customer site.
+All roles use the same order/Ticket IDs. Actions update the shared Worker/D1 record when the API is available; if the service cannot be reached, demo actions are stored locally in that browser and the UI indicates `LOCAL DEMO`.
 
-## Customer journey
+## Password-free academic demo
 
-1. Browse the product catalogue and customize size, temperature, milk and additions where applicable.
-2. Select dine-in or takeaway. For dine-in, choose a table and seat on the interactive floorplan.
-3. Submit the order. The Worker reloads product and table data from D1 and recalculates the amount server-side.
-4. The system creates customer/cashier copies plus bar and/or kitchen tickets depending on the ordered products.
-5. A preparation estimate is calculated from the station workload and each product's prep minutes.
-6. Staff move tickets from `queued` to `in_progress` and then `done`. Once all production tickets are done, the order can move to ready and then served.
-7. The receipt can be printed; the customer can follow the order with order number and phone.
+`DEMO_MODE=true` is intentional for the public university showcase. The customer website and all staff workspaces open without a PIN or admin key. The Worker bypasses admin authorization while this flag is enabled.
 
-## Reservation journey
+**This is not production security. Do not enter real customer names, phone numbers, private addresses or real payment information.** For production, set `DEMO_MODE=false`, set `ADMIN_KEY` as a Cloudflare Secret and implement separate role permissions/session authentication.
 
-1. Choose date, arrival time, party size and visit duration.
-2. Pick a zone: Main Room, Window, Aquarium, Terrace, VIP Lounge or Bar Counter.
-3. Select an available table and assign the required seat numbers.
-4. The API verifies capacity and time overlap before creating the reservation.
-5. The host marks the reservation as arrived, seated, completed, cancelled or no-show.
+## Customer order journey
 
-## Floorplan
+1. Search/filter the 52-product menu and customize size, temperature, milk, extras and item note.
+2. Select dine-in or takeaway. Dine-in requires a table/seat map selection; takeaway does not require a table and accepts optional pickup/delivery details.
+3. Submit the order. The Worker validates the contact details and reloads prices, availability, prep times and table fee from D1.
+4. A demo payment may be accepted/declined. If the API is offline, the demo flow continues locally without sending a local order ID to the Worker payment endpoint.
+5. Create Customer and Cashier copies plus Bar and/or Kitchen production Tickets based on ordered products.
+6. Staff move each production Ticket from `queued` to `in_progress` and then `done`.
+7. Once all production Tickets finish, the order becomes `ready`; the waiter or counter marks it `served` after handoff.
+8. Customer receipt, station receipts and tracking view show order details, selected options, amounts and status.
 
-The plan contains 20 tables with IDs `A01–A06`, `W01–W03`, `AQ01–AQ03`, `T01–T03`, `V01–V02` and `B01–B03`. Coordinates are relative percentages so the map can resize. VIP/aquarium/terrace service fees are stored on the server in `cafe_tables.reservation_fee` and returned as metadata; the Worker applies the fee to dine-in orders from D1 rather than trusting the browser.
+## Table selection and reservations
 
-## Timing rules
+1. Pick date, arrival time, party size and visit duration.
+2. Choose one of six zones: Main Room, Window, Aquarium, Terrace, VIP Lounge or Bar Counter.
+3. Select an available table and the starting seat. The UI allocates the required seat numbers at that table.
+4. The map renders local sample tables immediately, then refreshes against `/api/floorplan` with a bounded request timeout.
+5. The Worker verifies table status, capacity and overlapping reservations before saving. Order and reservation request keys are reused for network retries, avoiding duplicate records and repeat notifications.
 
-- Every menu product has a `prep_minutes` estimate.
-- The Worker sums workload by station, including additional quantity effort, and uses the longer station estimate plus a hand-off buffer as the order ETA.
-- Ticket estimates are stored separately for bar and kitchen.
-- Timers in staff workspaces are observational; staff must explicitly mark a ticket done. The interface never silently claims that an item is ready merely because its estimate elapsed.
+## Time and workload estimates
 
-## Local demo mode
+- Each product has `prep_minutes` and a production station (`bar` or `kitchen`).
+- Product quantity adds extra effort to station workload.
+- The order ETA uses the slower of the two station workloads plus a hand-off buffer.
+- Ticket target times are estimates; a timer alone never changes a Ticket to `done`.
 
-Set `API_BASE_URL` to an empty string in `assets/js/config.js` to use localStorage mode. The manager/staff demo PIN is `2468`. Local demo data belongs to the current browser only and is not shared between devices.
+## Telegram notifications
 
-## Production notes
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Worker Secrets. Order and reservation messages include customer contact, order/booking code, chosen fulfillment/table, each product and its options, item/customer notes, address where provided, payment method, fee breakdown and ETA. `<code>` values are copyable; customer notes use blockquotes; totals use a preformatted block. Inline buttons open the admin, cashier, bar and kitchen pages.
 
-This is an academic, demo-first application. Before use in a real café, add staff-specific authentication and permissions, payment-provider integration, reservation cancellation policies, inventory synchronization, audit-log retention, rate limiting, backups and privacy/legal review.
+## Local demo behavior
+
+Set `API_BASE_URL` to an empty string in `assets/js/config.js` to force browser-local mode. Local orders and reservations use `localStorage` and are visible only in that browser/device. When API requests time out, return network/CORS errors or server-side 5xx, the front-end can fall back to local demo behavior. Validation/conflict errors (4xx) are shown rather than silently bypassed.
+
+## Production checklist
+
+Before real café operation, add staff-specific authentication and authorization, audit logs, concurrency-safe reservations, real inventory control, payment-provider integration, notification retries, rate limiting, retention/backup rules and privacy/legal review.

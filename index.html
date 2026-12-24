@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/floorplan.css">
   <link rel="stylesheet" href="assets/css/experience.css">
   <link rel="stylesheet" href="assets/css/premium-overrides.css">
+  <link rel="stylesheet" href="assets/css/visual-effects.css">
   <title>NOIR Café | کافه نوآر</title>
 </head>
 <body>
@@ -46,11 +47,12 @@
       <a class="nav-link" href="#story">داستان ما</a>
       <a class="nav-link" href="#tracking">پیگیری سفارش</a>
       <a class="nav-link" href="reserve.html">رزرو میز</a>
+      <a class="nav-link" href="#workspaces">محیط کارکنان</a>
     </nav>
 
     <div class="header-actions">
       <span class="demo-indicator"><i></i> نسخه نمایشی</span>
-      <button class="icon-button admin-open" id="adminOpen" type="button" aria-label="ورود به مدیریت" title="مدیریت کافه">
+      <button class="icon-button admin-open" id="adminOpen" type="button" aria-label="ورود به مدیریت" title="ورود مستقیم به داشبورد مدیریت">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg>
       </button>
       <button class="cart-trigger" id="cartOpen" type="button" aria-label="باز کردن سبد خرید">
@@ -61,7 +63,8 @@
   </header>
 
   <main>
-    <section class="hero section-wrap" id="home">
+    <section class="hero section-wrap" id="home" data-crosshair>
+      <canvas class="holo-mosaic-canvas" id="holoMosaic" aria-hidden="true"></canvas>
       <div class="hero-copy reveal">
         <div class="eyebrow"><span class="eyebrow-line"></span> MORE THAN A COFFEE <span class="eyebrow-dot"></span> تجربه‌ای برای مکث</div>
         <h1>گاهی فقط یک فنجان،<br><span>حالِ تمام روز را عوض می‌کند.</span></h1>
@@ -69,6 +72,7 @@
         <div class="hero-actions">
           <a class="button button-primary magnetic" href="#menu"><span>منوی کافه را ببین</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           <a class="button button-ghost" href="reserve.html"><span class="play-icon">✦</span> رزرو میز دلخواه</a>
+          <a class="button button-subtle" href="#workspaces"><span class="play-icon">⌘</span> محیط‌های کاری کافه</a>
         </div>
         <div class="hero-proof">
           <div class="proof-item"><b>۴.۹</b><span>امتیاز تجربه</span><div class="stars">★★★★★</div></div>
@@ -99,6 +103,29 @@
       <div class="service-cell"><span class="service-icon">⌁</span><div><b>آماده‌سازی دقیق</b><small>از سفارش تا تحویل، با نظم</small></div></div>
       <div class="service-cell"><span class="service-icon">◇</span><div><b>سفارش آسان</b><small>انتخاب، شخصی‌سازی و پرداخت آزمایشی</small></div></div>
       <div class="service-cell"><span class="service-icon">♡</span><div><b>لحظه‌ای برای خودت</b><small>فضایی برای نفس کشیدن</small></div></div>
+    </section>
+
+    
+    <section class="quick-pages-section section-wrap" id="quick-pages">
+      <div class="section-heading"><div><span class="eyebrow">EXPLORE NOIR</span><h2>مسیرهای سریع تجربه نوآر</h2><p>منو، رزرو و پیگیری سفارش را مستقیم از صفحه اصلی باز کن.</p></div></div>
+      <div class="quick-pages-grid">
+        <a class="quick-page-card" href="menu.html"><span>☕</span><b>منوی کامل کافه</b><small>۵۲ محصول · ۱۶ دسته‌بندی</small><i>مشاهده منو ↗</i></a>
+        <a class="quick-page-card" href="reserve.html"><span>🪑</span><b>رزرو و انتخاب میز</b><small>سالن، پنجره، آکواریوم و VIP</small><i>انتخاب میز ↗</i></a>
+        <a class="quick-page-card" href="track.html"><span>⌁</span><b>پیگیری سفارش</b><small>وضعیت آماده‌سازی و تحویل</small><i>پیگیری سفارش ↗</i></a>
+      </div>
+    </section>
+
+<section class="workspaces-section section-wrap reveal" id="workspaces">
+      <div class="section-heading workspace-intro-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> NOIR OPERATIONS HUB</div><h2>تمام کافه، <span>در یک نگاه.</span></h2><p>برای تست و ارائه، بدون ورود رمز؛ هر ایستگاه محیط کاری اختصاصی خودش را دارد.</p></div><a class="button button-primary" href="admin.html">باز کردن داشبورد مدیریت <span>↗</span></a></div>
+      <div class="workspace-shortcut-grid">
+        <a class="workspace-shortcut manager-shortcut" href="admin.html"><span class="shortcut-icon">⌘</span><span class="shortcut-meta"><b>مدیریت مرکزی</b><small>داشبورد، فروش، KPI و گزارش‌ها</small></span><em>OPEN ↗</em></a>
+        <a class="workspace-shortcut cashier-shortcut" href="cashier.html"><span class="shortcut-icon">▣</span><span class="shortcut-meta"><b>صندوق و پرداخت</b><small>تسویه، تراکنش و رسید مشتری</small></span><em>OPEN ↗</em></a>
+        <a class="workspace-shortcut bar-shortcut" href="bar.html"><span class="shortcut-icon">☕</span><span class="shortcut-meta"><b>بار و باریستا</b><small>نوشیدنی گرم، سرد و زمان آماده‌سازی</small></span><em>OPEN ↗</em></a>
+        <a class="workspace-shortcut kitchen-shortcut" href="kitchen.html"><span class="shortcut-icon">♨</span><span class="shortcut-meta"><b>آشپزخانه و شیرینی</b><small>کیک، دسر، صبحانه و غذای سبک</small></span><em>OPEN ↗</em></a>
+        <a class="workspace-shortcut waiter-shortcut" href="waiter.html"><span class="shortcut-icon">♧</span><span class="shortcut-meta"><b>گارسون و تحویل</b><small>سفارش‌های آماده و سرو به میز</small></span><em>OPEN ↗</em></a>
+        <a class="workspace-shortcut host-shortcut" href="host.html"><span class="shortcut-icon">◉</span><span class="shortcut-meta"><b>پذیرش و مدیریت سالن</b><small>رزروها، ظرفیت و ورود مهمان‌ها</small></span><em>OPEN ↗</em></a>
+      </div>
+      <div class="workspace-shortcut-footer"><span><i></i> DEMO ACCESS ENABLED</span><span>داده‌های این نسخه آزمایشی هستند؛ اطلاعات واقعی مشتری ثبت نکنید.</span><a href="reserve.html">نقشه رزرو میز ↗</a></div>
     </section>
 
     <section class="menu-section section-wrap" id="menu">
@@ -205,6 +232,7 @@
     <div class="form-grid"><label>نام و نام خانوادگی<input name="customerName" required maxlength="80" placeholder="مثلاً مریم رضایی"></label><label>شماره تماس<input name="phone" required inputmode="tel" maxlength="16" placeholder="09xxxxxxxxx"></label></div>
     <fieldset class="form-fieldset"><legend>روش دریافت سفارش</legend><div class="choice-row"><label class="choice-card"><input type="radio" name="fulfillment" value="dinein" checked><span class="choice-icon">⌂</span><b>سرو در کافه</b><small>میز و صندلی مشخص</small></label><label class="choice-card"><input type="radio" name="fulfillment" value="takeaway"><span class="choice-icon">♧</span><b>بیرون‌بر</b><small>تحویل از پیشخوان</small></label></div></fieldset>
     <div class="table-fields" id="tableFields"><input type="hidden" name="tableNo" id="checkoutTableNo"><input type="hidden" name="seatNo" id="checkoutSeatNo"><input type="hidden" name="tableId" id="checkoutTableId"><input type="hidden" name="tableFee" id="checkoutTableFee" value="0"><div class="checkout-table-choice"><div><b id="checkoutTableSummary">هنوز میز و صندلی انتخاب نشده</b><small>از نقشه گرافیکی کافه میز، فضای VIP یا کنار آکواریوم را انتخاب کن.</small></div><label class="party-size-label">مهمان‌ها <select name="partySize" id="checkoutPartySize"><option value="1">۱</option><option value="2" selected>۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option></select></label><button class="button button-outline" type="button" id="openFloorplan">انتخاب روی نقشه ↗</button></div></div>
+    <div class="delivery-fields" id="deliveryFields" hidden><label>آدرس یا محل تحویل <span class="optional">اختیاری</span><textarea id="deliveryAddress" name="deliveryAddress" rows="2" maxlength="300" placeholder="نام خیابان، پلاک، واحد یا نشانی قابل تشخیص برای تحویل…"></textarea></label></div>
     <label>توضیحات سفارش <span class="optional">اختیاری</span><textarea name="notes" rows="2" maxlength="300" placeholder="مثلاً لطفاً شکر اضافه نشود…"></textarea></label>
     <fieldset class="form-fieldset"><legend>روش پرداخت</legend><label class="payment-choice"><input type="radio" name="paymentMethod" value="online_demo" checked><span class="payment-icon">▣</span><span><b>پرداخت آنلاین نمایشی</b><small>تأیید تراکنش کاملاً آزمایشی</small></span><i class="recommended-tag">پیشنهادی</i></label><label class="payment-choice"><input type="radio" name="paymentMethod" value="counter"><span class="payment-icon">♧</span><span><b>پرداخت در صندوق</b><small>تسویه هنگام دریافت سفارش</small></span></label></fieldset>
     <div class="checkout-total"><span>مبلغ نهایی</span><b id="checkoutTotal">۰ تومان</b></div><button class="button button-primary submit-order" type="submit" id="submitOrder">ثبت سفارش و ادامه <span>←</span></button><p class="form-disclaimer">این یک درگاه پرداخت شبیه‌سازی‌شده برای پروژه دانشگاهی است و تراکنش مالی واقعی انجام نمی‌دهد.</p>
@@ -232,5 +260,6 @@
   <script src="assets/js/floorplan-data.js"></script>
   <script src="assets/js/floorplan.js"></script>
   <script src="assets/js/app.js" defer></script>
+<script src="assets/js/visual-effects.js" defer></script>
 </body>
 </html>

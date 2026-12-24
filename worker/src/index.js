@@ -3,13 +3,30 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
-const API_VERSION = '1.2.0';
+const API_VERSION = '1.3.1';
+const rateBuckets = new Map();
+function consumeRateLimit(request, scope, limit, windowMs = 60_000) {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
+  const key = `${scope}:${ip}`;
+  const nowMs = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || nowMs - bucket.startedAt >= windowMs) {
+    rateBuckets.set(key, { startedAt: nowMs, count: 1 });
+  } else {
+    if (bucket.count >= limit) return false;
+    bucket.count += 1;
+  }
+  if (rateBuckets.size > 2000) {
+    for (const [bucketKey, item] of rateBuckets) if (nowMs - item.startedAt > windowMs * 3) rateBuckets.delete(bucketKey);
+  }
+  return true;
+}
 const API_PUBLIC_URL = 'https://noir-cafe-api.game-developer-mb.workers.dev';
 const REPOSITORY_URL = 'https://github.com/mehrdadmb2/noir-cafe-management';
 const now = () => new Date().toISOString();
 const id = () => crypto.randomUUID();
 const datePart = () => new Date().toISOString().slice(2, 10).replaceAll('-', '');
-const digitsOnly = value => String(value ?? '').replace(/[^0-9]/g, '');
+const digitsOnly = value => String(value ?? '').replace(/[۰-۹٠-٩]/g, digit => String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(digit) % 10)).replace(/[^0-9]/g, '');
 const asText = (value, max = 300) => String(value ?? '').trim().slice(0, max);
 const asInt = value => Number.parseInt(value, 10);
 const extraPrices = { 'extra-shot': 25000, vanilla: 18000, whipped: 15000, caramel: 20000, cinnamon: 8000, chocolate: 18000 };
@@ -28,7 +45,7 @@ function cors(request, env) {
   const allowed = wildcard || (origin && configured.includes(origin));
   const headers = {
     'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key, X-Demo-Mode',
     'Access-Control-Max-Age': '86400',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
@@ -58,21 +75,99 @@ function requireDatabase(env) {
 }
 
 function requireAdmin(request, env) {
+  if (String(env.DEMO_MODE || '').toLowerCase() === 'true') return true;
   const provided = request.headers.get('X-Admin-Key') || '';
   const expected = env.ADMIN_KEY || '';
   if (!expected) return false;
   return provided.length === expected.length && provided === expected;
 }
 
-async function notifyTelegram(env, text) {
+const tgEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const moneyFa = value => `${Number(value || 0).toLocaleString('fa-IR')} تومان`;
+const tgCode = value => `<code>${tgEscape(value)}</code>`;
+const extraLabels = { 'extra-shot':'شات اضافه', vanilla:'وانیل', whipped:'خامه', caramel:'کارامل', cinnamon:'دارچین', chocolate:'شکلات' };
+const sizeLabels = { regular:'معمولی', large:'بزرگ' };
+const milkLabels = { regular:'شیر معمولی', oat:'شیر جو دوسر', almond:'شیر بادام' };
+function formatOrderTelegram(order) {
+  const items = (order.items || []).map((item, index) => {
+    const options = [];
+    if (item.size) options.push(sizeLabels[item.size] || item.size);
+    if (item.temperature) options.push(item.temperature === 'iced' ? 'سرد / آیس' : 'گرم');
+    if (item.milk && item.milk !== 'regular') options.push(milkLabels[item.milk] || item.milk);
+    if (Array.isArray(item.extras) && item.extras.length) options.push(`افزودنی: ${item.extras.map(x => extraLabels[x] || x).join('، ')}`);
+    const details = options.length ? `\n   <i>${tgEscape(options.join(' · '))}</i>` : '';
+    const note = item.note ? `\n   <blockquote>${tgEscape(item.note.slice(0, 180))}</blockquote>` : '';
+    return `${index + 1}. <b>${tgEscape(item.productName)}</b> × ${tgEscape(item.quantity)} · ${moneyFa(item.lineTotal)}${details}${note}`;
+  }).join('\n');
+  const isDineIn = order.fulfillment === 'dinein';
+  const contact = `☎️ تلفن: ${tgCode(order.phone)}`;
+  const location = isDineIn
+    ? `🪑 میز: ${tgCode(order.tableNo)} · صندلی: ${tgCode(order.seatNo)}\n👥 مهمان: ${tgEscape(order.partySize)} نفر\n🏷️ فضای کافه: ${tgEscape(order.zoneLabel || 'سالن')}`
+    : `🛍️ روش دریافت: <b>بیرون‌بر</b>\n📍 آدرس / محل تحویل: ${order.deliveryAddress ? `<blockquote>${tgEscape(order.deliveryAddress)}</blockquote>` : '<i>تحویل از پیشخوان</i>'}`;
+  const notes = order.notes ? `\n📝 توضیحات سفارش:\n<blockquote>${tgEscape(order.notes)}</blockquote>` : '';
+  const payLabel = order.paymentMethod === 'counter' ? 'پرداخت در صندوق' : 'درگاه نمایشی آنلاین';
+  const statusLabel = order.paymentStatus === 'paid' ? 'پرداخت تأیید شد' : 'در انتظار پرداخت';
+  const totalBlock = `<pre>جمع اقلام: ${moneyFa(order.subtotal)}\nهزینه خدمات: ${moneyFa(order.serviceFee)}\nهزینه فضا: ${moneyFa(order.tableFee)}\nمبلغ نهایی: ${moneyFa(order.total)}</pre>`;
+  return [
+    '☕ <b>سفارش جدید · NOIR CAFÉ</b>',
+    `🔖 شماره سفارش: ${tgCode(order.number)}`,
+    `👤 مشتری: <b>${tgEscape(order.customerName)}</b>`, contact, location,
+    '', '🧾 <b>اقلام و سفارشی‌سازی‌ها</b>', items || '<i>جزئیات اقلام در دسترس نیست.</i>',
+    '', totalBlock,
+    `💳 روش پرداخت: ${tgEscape(payLabel)} · <b>${tgEscape(statusLabel)}</b>`,
+    `⏱️ زمان آماده‌سازی تخمینی: <b>${tgEscape(order.prepMinutes)} دقیقه</b>`,
+    `📦 مسیر آماده‌سازی: ${order.tickets?.some(t => t.station === 'bar') ? '☕ بار' : ''}${order.tickets?.some(t => t.station === 'bar') && order.tickets?.some(t => t.station === 'kitchen') ? ' + ' : ''}${order.tickets?.some(t => t.station === 'kitchen') ? '♨ آشپزخانه' : ''}`,
+    notes,
+    `🕒 ثبت: ${tgEscape(order.createdAt)}`
+  ].filter(Boolean).join('\n').slice(0, 3900);
+}
+function formatReservationTelegram(reservation, table) {
+  const featureList = Array.isArray(table?.features) ? table.features.join(' · ') : '';
+  return [
+    '🪑 <b>رزرو جدید · NOIR CAFÉ</b>',
+    `🔖 کد رزرو: ${tgCode(reservation.number)}`,
+    `👤 نام رزروکننده: <b>${tgEscape(reservation.customerName)}</b>`,
+    `☎️ تلفن: ${tgCode(reservation.phone)}`,
+    `📅 تاریخ: ${tgCode(reservation.date)} · 🕒 ساعت: ${tgCode(reservation.time)}`,
+    `👥 تعداد مهمان: <b>${tgEscape(reservation.partySize)} نفر</b> · مدت حضور: ${tgEscape(reservation.duration)} دقیقه`,
+    `🪑 میز: ${tgCode(table?.number || reservation.tableNo)} · صندلی: ${tgCode(reservation.seatNo)}`,
+    `📍 فضا: <b>${tgEscape(table?.zone_label || table?.zoneLabel || reservation.zoneLabel || '')}</b>`,
+    featureList ? `✨ ویژگی‌ها: ${tgEscape(featureList)}` : '',
+    `💎 هزینه خدمات: <b>${moneyFa(reservation.reservationFee)}</b>`,
+    reservation.notes ? `📝 درخواست ویژه:\n<blockquote>${tgEscape(reservation.notes)}</blockquote>` : '',
+    `📌 وضعیت: <b>${tgEscape(reservation.status || 'confirmed')}</b>`
+  ].filter(Boolean).join('\n').slice(0, 3900);
+}
+async function notifyTelegram(env, html, buttons = true) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
   try {
+    const reply_markup = buttons ? { inline_keyboard: [
+      [{ text: '📊 داشبورد مدیریت', url: 'https://mehrdadmb2.github.io/noir-cafe-management/admin.html' }, { text: '🧾 ایستگاه صندوق', url: 'https://mehrdadmb2.github.io/noir-cafe-management/cashier.html' }],
+      [{ text: '☕ محیط باریستا', url: 'https://mehrdadmb2.github.io/noir-cafe-management/bar.html' }, { text: '♨ آشپزخانه', url: 'https://mehrdadmb2.github.io/noir-cafe-management/kitchen.html' }]
+    ] } : undefined;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2400);
     const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: html.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true, ...(reply_markup ? { reply_markup } : {}) })
     });
+    clearTimeout(timeout);
     if (!response.ok) console.warn('Telegram notification failed:', response.status);
+    else { const result = await response.json().catch(() => ({})); if (result.ok === false) console.warn('Telegram API rejected message:', result.description); }
   } catch (error) { console.warn('Telegram notification skipped:', error?.message || error); }
+}
+
+export const __test = { tgEscape, tgCode, digitsOnly, formatOrderTelegram, formatReservationTelegram };
+
+function mapReservationRow(row) {
+  return {
+    id: row.id, number: row.number, clientRequestId: row.client_request_id || '',
+    customerName: row.customer_name, phone: row.phone, partySize: Number(row.party_size || 0),
+    date: row.reservation_date, time: row.start_time, duration: Number(row.duration_minutes || 0),
+    tableId: row.table_id, tableNo: row.table_no, seatNo: row.seat_numbers,
+    reservationFee: Number(row.reservation_fee || 0), notes: row.notes || '',
+    status: row.status, createdAt: row.created_at
+  };
 }
 
 function mapMenuRow(row) {
@@ -105,8 +200,8 @@ function mapTicket(row) {
 
 function mapOrder(row, items = [], tickets = []) {
   return {
-    id: row.id, number: row.number, customerName: row.customer_name, phone: row.phone,
-    fulfillment: row.fulfillment, tableId: row.table_id || '', tableNo: row.table_no || '', seatNo: row.seat_no || '',
+    id: row.id, number: row.number, clientRequestId: row.client_request_id || '', customerName: row.customer_name, phone: row.phone,
+    fulfillment: row.fulfillment, deliveryAddress: row.delivery_address || '', tableId: row.table_id || '', tableNo: row.table_no || '', seatNo: row.seat_no || '',
     partySize: Number(row.party_size || 2), notes: row.notes || '', tableFee: Number(row.table_fee || 0), subtotal: row.subtotal,
     serviceFee: row.service_fee, total: row.total, paymentMethod: row.payment_method,
     paymentStatus: row.payment_status, paymentReference: row.payment_reference || null,
@@ -127,12 +222,18 @@ async function loadOrder(env, row) {
 async function createOrder(request, env) {
   requireDatabase(env);
   const body = await readBody(request);
+  const clientRequestId = asText(body.clientRequestId, 80);
+  if (clientRequestId) {
+    const existing = await env.DB.prepare('SELECT * FROM orders WHERE client_request_id = ?').bind(clientRequestId).first();
+    if (existing) return await loadOrder(env, existing);
+  }
   const customerName = asText(body.customerName, 80);
   const phone = digitsOnly(body.phone);
   const fulfillment = body.fulfillment === 'takeaway' ? 'takeaway' : 'dinein';
   const tableId = fulfillment === 'dinein' ? asText(body.tableId, 40) : '';
   const tableNo = fulfillment === 'dinein' ? asText(body.tableNo, 12) : '';
-  const seatNo = fulfillment === 'dinein' ? asText(body.seatNo, 12) : '';
+  const seatNo = fulfillment === 'dinein' ? asText(body.seatNo, 40) : '';
+  const deliveryAddress = fulfillment === 'takeaway' ? asText(body.deliveryAddress, 300) : '';
   const partySize = Math.max(1, Math.min(10, asInt(body.partySize) || 2));
   let tableFee = 0;
   const notes = asText(body.notes, 300);
@@ -141,15 +242,17 @@ async function createOrder(request, env) {
 
   if (customerName.length < 2) throw new Error('نام مشتری معتبر نیست.');
   if (phone.length < 10 || phone.length > 15) throw new Error('شماره تماس معتبر نیست.');
-  if (fulfillment === 'dinein' && (!tableNo || !seatNo)) throw new Error('برای سرو داخل کافه، میز و صندلی الزامی است.');
+  if (fulfillment === 'dinein' && (!tableId || !tableNo || !seatNo)) throw new Error('برای سرو داخل کافه، میز و صندلی را از نقشه انتخاب کنید.');
   if (!requestedItems.length || requestedItems.length > 30) throw new Error('سبد سفارش خالی یا بیش از حد بزرگ است.');
 
   if (fulfillment === 'dinein' && tableId) {
-    const table = await env.DB.prepare('SELECT id,number,seats,active FROM cafe_tables WHERE id = ?').bind(tableId).first();
+    const table = await env.DB.prepare('SELECT id,number,seats,active,reservation_fee,zone_label,zone,features_json FROM cafe_tables WHERE id = ?').bind(tableId).first();
     if (!table || !table.active) throw new Error('میز انتخاب‌شده دیگر فعال نیست.');
     if (Number(table.seats) < partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
     if (String(table.number) !== tableNo) throw new Error('شماره میز با نقشه سالن هماهنگ نیست. صفحه را تازه‌سازی کنید.');
-    const seatNumbers=[...new Set(seatNo.split(',').map(asInt).filter(n=>Number.isInteger(n)&&n>=1&&n<=Number(table.seats)))]; if(seatNumbers.length<partySize) throw new Error('برای تمام مهمان‌ها باید صندلی معتبر در همان میز انتخاب شود.');
+    const seatNumbers=[...new Set(seatNo.split(',').map(asInt).filter(n=>Number.isInteger(n)&&n>=1&&n<=Number(table.seats)))]; if(seatNumbers.length!==partySize) throw new Error('برای هر مهمان باید دقیقاً یک صندلی معتبر انتخاب شود.');
+    const activeOrder = await env.DB.prepare("SELECT id FROM orders WHERE table_id = ? AND fulfillment = 'dinein' AND status NOT IN ('served','cancelled') AND datetime(created_at) >= datetime('now','-120 minutes') LIMIT 1").bind(tableId).first();
+    if (activeOrder) { const conflict = new Error('این میز در حال حاضر سفارش فعال دارد. میز دیگری انتخاب کنید.'); conflict.status = 409; throw conflict; }
     tableFee = Number(table.reservation_fee || 0);
   }
 
@@ -212,9 +315,9 @@ async function createOrder(request, env) {
   ].filter(ticket => ticket.items.length);
 
   const statements = [env.DB.prepare(`INSERT INTO orders
-    (id,number,customer_name,phone,fulfillment,table_id,table_no,seat_no,party_size,table_fee,notes,subtotal,service_fee,total,payment_method,payment_status,status,prep_minutes,estimated_ready_at,created_at,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
-      orderId, number, customerName, phone, fulfillment, tableId || null, tableNo, seatNo, partySize, tableFee, notes,
+    (id,number,client_request_id,customer_name,phone,fulfillment,delivery_address,table_id,table_no,seat_no,party_size,table_fee,notes,subtotal,service_fee,total,payment_method,payment_status,status,prep_minutes,estimated_ready_at,created_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
+      orderId, number, clientRequestId, customerName, phone, fulfillment, deliveryAddress, tableId || null, tableNo, seatNo, partySize, tableFee, notes,
       subtotal, serviceFee, total, paymentMethod, 'pending', 'received', prepMinutes, estimatedReadyAt, timestamp, timestamp
     )];
 
@@ -234,14 +337,23 @@ async function createOrder(request, env) {
   }
   statements.push(env.DB.prepare(`INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)`)
     .bind(id(), orderId, 'system', 'order_created', `سفارش ثبت شد؛ زمان آماده‌سازی حدود ${prepMinutes} دقیقه برآورد شده است.`, timestamp));
-  await env.DB.batch(statements);
+  try { await env.DB.batch(statements); }
+  catch (error) {
+    if (clientRequestId) {
+      const existing = await env.DB.prepare('SELECT * FROM orders WHERE client_request_id = ?').bind(clientRequestId).first();
+      if (existing) return await loadOrder(env, existing);
+    }
+    throw error;
+  }
 
+  const tableMeta = tableRecord;
+  let tableFeatures=[]; try { tableFeatures=JSON.parse(tableMeta?.features_json || '[]'); } catch { /* optional */ }
   const order = {
-    id:orderId,number,customerName,phone,fulfillment,tableId,tableNo,seatNo,partySize,tableFee,notes,
+    id:orderId,number,clientRequestId,customerName,phone,fulfillment,deliveryAddress,tableId,tableNo,seatNo,partySize,tableFee,notes,zoneLabel:tableMeta?.zone_label||'',tableFeatures,
     subtotal,serviceFee,total,paymentMethod,paymentStatus:'pending',paymentReference:null,
     status:'received',createdAt:timestamp,updatedAt:timestamp,prepMinutes,estimatedReadyAt,items:normalizedItems,tickets
   };
-  await notifyTelegram(env, `☕ سفارش جدید NOIR Café\n${number}\nمشتری: ${customerName}\nآیتم: ${normalizedItems.reduce((sum,item)=>sum+item.quantity,0)}\nزمان هدف: ${prepMinutes} دقیقه\nمبلغ: ${total.toLocaleString('en-US')} تومان\n${fulfillment === 'dinein' ? `میز ${tableNo} / صندلی ${seatNo}` : 'بیرون‌بر'}`);
+  await notifyTelegram(env, formatOrderTelegram(order));
   return order;
 }
 
@@ -253,7 +365,8 @@ async function demoPayment(request, env) {
   if (!orderId) throw new Error('شناسه سفارش ارسال نشده است.');
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
   if (!order) throw new Error('سفارش پیدا نشد.');
-  if (order.payment_status === 'paid') return { paymentStatus: 'paid', reference: order.payment_reference, alreadyPaid: true };
+  if (order.payment_status === 'paid') return { paymentStatus: 'paid', reference: order.payment_reference, alreadyProcessed: true };
+  if (order.payment_status === 'failed' && outcome === 'failed') return { paymentStatus: 'failed', reference: order.payment_reference || null, alreadyProcessed: true };
   if (order.payment_method !== 'online_demo') throw new Error('این سفارش با روش پرداخت در صندوق ثبت شده است.');
 
   const timestamp = now();
@@ -266,7 +379,7 @@ async function demoPayment(request, env) {
     env.DB.prepare('INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)')
       .bind(id(), orderId, 'demo_gateway', `payment_${outcome}`, outcome === 'success' ? 'پرداخت نمایشی تأیید شد.' : 'پرداخت نمایشی ناموفق بود.', timestamp)
   ]);
-  if (outcome === 'success') await notifyTelegram(env, `✅ پرداخت آزمایشی تأیید شد\n${order.number}\nمبلغ: ${Number(order.total).toLocaleString('en-US')} تومان`);
+  if (outcome === 'success') await notifyTelegram(env, `✅ <b>پرداخت نمایشی تأیید شد</b>\nسفارش: ${tgCode(order.number)}\nمبلغ: <b>${moneyFa(order.total)}</b>`);
   return { paymentStatus: outcome === 'success' ? 'paid' : 'failed', reference };
 }
 
@@ -322,8 +435,9 @@ async function createReservation(request, env) {
   if(seats.length < partySize) throw new Error('برای تمام مهمان‌ها باید صندلی معتبر انتخاب شود.');
   await env.DB.prepare(`INSERT INTO reservations (id,number,customer_name,phone,party_size,reservation_date,start_time,duration_minutes,table_id,seat_numbers,reservation_fee,notes,status,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .bind(reservationId,number,customerName,phone,partySize,date,time,duration,tableId,seats.join(','),Number(table.reservation_fee||0),notes,'confirmed','web',timestamp,timestamp).run();
-  const result={id:reservationId,number,customerName,phone,partySize,date,time,duration,tableId,tableNo:table.number,seatNo:seats.join(','),reservationFee:Number(table.reservation_fee||0),notes,status:'confirmed',createdAt:timestamp};
-  await notifyTelegram(env,`🪑 رزرو جدید NOIR Café\n${number}\n${customerName}\n${date} · ${time}\n${table.number} · ${partySize} نفر`);
+  let tableFeatures=[]; try { tableFeatures=JSON.parse(table.features_json||'[]'); } catch { /* optional */ }
+  const result={id:reservationId,number,clientRequestId,customerName,phone,partySize,date,time,duration,tableId,tableNo:table.number,zoneLabel:table.zone_label,seatNo:seats.join(','),reservationFee:Number(table.reservation_fee||0),notes,status:'confirmed',createdAt:timestamp};
+  await notifyTelegram(env,formatReservationTelegram(result,{...table,features:tableFeatures}));
   return result;
 }
 async function getAdminReservations(env) {
@@ -388,6 +502,11 @@ async function getAdminOrders(env) {
 async function updateOrder(env, orderId, request) {
   requireDatabase(env);
   const body = await readBody(request);
+  const clientRequestId = asText(body.clientRequestId, 80);
+  if (clientRequestId) {
+    const existing = await env.DB.prepare('SELECT * FROM reservations WHERE client_request_id = ?').bind(clientRequestId).first();
+    if (existing) return mapReservationRow(existing);
+  }
   const status = body.status == null ? null : asText(body.status, 24);
   const paymentStatus = body.paymentStatus == null ? null : asText(body.paymentStatus, 24);
   if (status && !statusValues.has(status)) throw new Error('وضعیت سفارش معتبر نیست.');

@@ -4,21 +4,21 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b10">
   <meta name="description" content="NOIR Café Control Room — گارسون‌ها و مدیریت عملیات کافه.">
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/workspace.css"><title>گارسون‌ها | NOIR Café</title>
+  <link rel="stylesheet" href="assets/css/workspace.css"><link rel="stylesheet" href="assets/css/visual-effects.css"><title>گارسون‌ها | NOIR Café</title>
 </head>
 <body class="workspace-page" data-workspace="waiter">
   <div class="workspace-shell">
     <aside class="workspace-sidebar">
       <a class="workspace-brand" href="index.html"><span class="workspace-logo">☕</span><span><b>NOIR CAFÉ</b><small>CONTROL ROOM · 01</small></span></a>
       <nav class="workspace-nav"><span class="workspace-nav-label">WORKSPACE</span><a href="admin.html" data-nav-role="admin" class=""><span>⌘</span>داشبورد</a><a href="cashier.html" data-nav-role="cashier" class=""><span>▣</span>صندوق و پرداخت</a><a href="bar.html" data-nav-role="bar" class=""><span>☕</span>بار و باریستا</a><a href="kitchen.html" data-nav-role="kitchen" class=""><span>♨</span>آشپزخانه و دسر</a><a href="waiter.html" data-nav-role="waiter" class="active"><span>♧</span>گارسون و تحویل</a><a href="host.html" data-nav-role="host" class=""><span>◉</span>پذیرش و رزرو</a><span class="workspace-nav-label" style="margin-top:15px">CUSTOMER EXPERIENCE</span><a href="index.html"><span>⌂</span>صفحه مشتری</a><a href="menu.html"><span>☷</span>کاتالوگ منو</a><a href="reserve.html"><span>▦</span>رزرو آنلاین</a><a href="track.html"><span>⌁</span>پیگیری سفارش</a></nav>
-      <div class="workspace-sidebar-bottom"><div class="workspace-user"><span class="workspace-avatar">♧</span><span><b>NOIR Team</b><small>Staff Workspace · Demo</small></span></div><button class="workspace-exit" data-action="logout">خروج امن از پنل</button></div>
+      <div class="workspace-sidebar-bottom"><div class="workspace-user"><span class="workspace-avatar">♧</span><span><b>NOIR Team</b><small>Staff Workspace · Demo</small></span></div><button class="workspace-exit" data-action="logout">بازگشت به سایت مشتری</button></div>
     </aside>
     <main class="workspace-main">
-      <header class="workspace-topbar"><div><div class="workspace-breadcrumb">NOIR Café / <b>گارسون‌ها</b></div><h1 class="workspace-page-title" id="workspaceTitle">گارسون‌ها</h1><p class="workspace-page-sub" id="workspaceSubtitle">در حال بارگذاری اطلاعات عملیات…</p></div><div class="workspace-top-actions"><span class="workspace-live"><i></i> SYNC ACTIVE</span><button class="workspace-button" data-action="refresh">به‌روزرسانی ↻</button></div></header>
+      <header class="workspace-topbar"><div><div class="workspace-breadcrumb">NOIR Café / <b>گارسون‌ها</b></div><h1 class="workspace-page-title" id="workspaceTitle">گارسون‌ها</h1><p class="workspace-page-sub" id="workspaceSubtitle">در حال بارگذاری اطلاعات عملیات…</p></div><div class="workspace-top-actions"><span class="workspace-live"><i></i> SYNC ACTIVE</span><a class="workspace-button" href="index.html">صفحه مشتری ↗</a><a class="workspace-button" href="reserve.html">نقشه میزها ↗</a><button class="workspace-button" data-action="refresh">به‌روزرسانی ↻</button></div></header>
       <div id="workspaceLastRefresh" hidden></div><section id="workspaceContent" class="workspace-grid"><div class="empty-workspace">در حال دریافت داده‌ها…</div></section>
     </main>
   </div>
   <div class="workspace-login" id="workspaceLogin" hidden><div class="workspace-login-card"><span class="workspace-logo">☕</span><h2>ورود به فضای کاری NOIR</h2><p id="loginMessage">برای ورود، کلید دسترسی مدیریت را وارد کن.</p><form id="workspaceLoginForm"><label>کلید دسترسی / رمز نمایشی<input type="password" name="key" required autocomplete="current-password" placeholder="ADMIN_KEY یا رمز دمو"></label><button class="workspace-button primary" type="submit">ورود به محیط کاری ←</button></form><div class="login-hint">در حالت محلی: 2468 · در حالت Worker: Secret مدیریتی Cloudflare</div></div></div>
-  <script src="assets/js/config.js"></script><script src="assets/js/floorplan-data.js"></script><script src="assets/js/workspace.js"></script>
+  <script src="assets/js/config.js"></script><script src="assets/js/floorplan-data.js"></script><script src="assets/js/visual-effects.js" defer></script><script src="assets/js/workspace.js"></script>
 </body>
 </html>

@@ -1,177 +1,211 @@
 <div align="center">
 
 # ☕ NOIR Café
-### Premium Café Experience & Operations Suite
+### Premium Café Experience · Ordering · Reservations · Operations Suite
 
-**منوی هوشمند · سفارش آنلاین · رزرو گرافیکی میز · POS · ایستگاه‌های کاری · تحلیل مدیریتی**
+**منوی کامل و تصویری · سفارش و پرداخت نمایشی · نقشه تعاملی میزها · رزرو VIP · POS · ایستگاه‌های کاری · داشبورد تحلیلی**
 
 [![GitHub Pages](https://img.shields.io/website?url=https%3A%2F%2Fmehrdadmb2.github.io%2Fnoir-cafe-management%2F&label=GitHub%20Pages&logo=github&style=for-the-badge)](https://mehrdadmb2.github.io/noir-cafe-management/)
-[![API Health](https://img.shields.io/website?url=https%3A%2F%2Fnoir-cafe-api.game-developer-mb.workers.dev%2Fapi%2Fhealth&label=Worker%20API&logo=cloudflare&style=for-the-badge)](https://noir-cafe-api.game-developer-mb.workers.dev/api/health)
-[![Quality Gate](https://github.com/mehrdadmb2/noir-cafe-management/actions/workflows/quality-check.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/noir-cafe-management/actions/workflows/quality-check.yml)
+[![Worker API](https://img.shields.io/website?url=https%3A%2F%2Fnoir-cafe-api.game-developer-mb.workers.dev%2Fapi%2Fhealth&label=Worker%20%2B%20D1&logo=cloudflare&style=for-the-badge)](https://noir-cafe-api.game-developer-mb.workers.dev/api/health)
+[![Quality Gate](https://github.com/mehrdadmb2/noir-cafe-management/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/noir-cafe-management/actions/workflows/quality-checks.yml)
 [![API Monitor](https://github.com/mehrdadmb2/noir-cafe-management/actions/workflows/api-monitor.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/noir-cafe-management/actions/workflows/api-monitor.yml)
 
 [![Stars](https://img.shields.io/github/stars/mehrdadmb2/noir-cafe-management?style=social)](https://github.com/mehrdadmb2/noir-cafe-management/stargazers)
 [![Forks](https://img.shields.io/github/forks/mehrdadmb2/noir-cafe-management?style=social)](https://github.com/mehrdadmb2/noir-cafe-management/network/members)
-[![Issues](https://img.shields.io/github/issues/mehrdadmb2/noir-cafe-management?color=bf8c58)](https://github.com/mehrdadmb2/noir-cafe-management/issues)
+[![Issues](https://img.shields.io/github/issues/mehrdadmb2/noir-cafe-management?color=bd8cbe)](https://github.com/mehrdadmb2/noir-cafe-management/issues)
 [![Last Commit](https://img.shields.io/github/last-commit/mehrdadmb2/noir-cafe-management?color=8b6bb3)](https://github.com/mehrdadmb2/noir-cafe-management/commits/main)
 [![Languages](https://img.shields.io/github/languages/count/mehrdadmb2/noir-cafe-management?color=4aa69e)](https://github.com/mehrdadmb2/noir-cafe-management)
-[![Version](https://img.shields.io/badge/version-v1.2.0-d7aa6b?style=flat-square)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-7bbd94?style=flat-square)](LICENSE)
+[![Repo Size](https://img.shields.io/github/repo-size/mehrdadmb2/noir-cafe-management?color=cb9d69)](https://github.com/mehrdadmb2/noir-cafe-management)
+[![Version](https://img.shields.io/badge/version-v1.3.1-c99be8?style=flat-square)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-MIT-77bd98?style=flat-square)](LICENSE)
 
-**Live Website:** [mehrdadmb2.github.io/noir-cafe-management](https://mehrdadmb2.github.io/noir-cafe-management/) · **API:** [noir-cafe-api.game-developer-mb.workers.dev](https://noir-cafe-api.game-developer-mb.workers.dev)
+**🌐 Live Website:** [mehrdadmb2.github.io/noir-cafe-management](https://mehrdadmb2.github.io/noir-cafe-management/)  ·  **⚡ API:** [noir-cafe-api.game-developer-mb.workers.dev](https://noir-cafe-api.game-developer-mb.workers.dev)
 
 </div>
 
 ---
 
-## ✨ معرفی پروژه
+## ✨ درباره NOIR Café
 
-**NOIR Café** یک سامانه‌ی چندبخشی برای شبیه‌سازی عملیات یک کافی‌شاپ حرفه‌ای است؛ از مشاهده‌ی منو و شخصی‌سازی نوشیدنی تا انتخاب گرافیکی میز و صندلی، رزرو فضای VIP، پرداخت نمایشی، تولید رسیدهای چندبخشی، آماده‌سازی هم‌زمان در بار و آشپزخانه، تحویل توسط گارسون و تحلیل فروش در پنل مدیر.
+**NOIR Café** یک سامانه چندصفحه‌ای برای شبیه‌سازی مدیریت یک کافی‌شاپ حرفه‌ای است؛ مشتری می‌تواند منو را مرور کند، هر محصول را شخصی‌سازی کند، سفارش بیرون‌بر یا حضوری بسازد، از روی نقشه میز و صندلی انتخاب کند، فضای VIP رزرو کند و رسید بگیرد. سفارش پس از ثبت، به Ticketهای مستقل صندوق، بار و آشپزخانه تقسیم می‌شود و وضعیت آماده‌سازی تا تحویل به مشتری در صفحه‌های اختصاصی کارکنان دنبال می‌شود.
 
-این پروژه برای ارائه‌ی دانشگاهی درس **مهندسی نرم‌افزار ۲** طراحی شده و با هدف اجرای رایگان در GitHub Pages و Cloudflare Workers توسعه یافته است.
+این پروژه برای ارائه دانشگاهی درس **مهندسی نرم‌افزار ۲** آماده شده و با هدف اجرای رایگان در GitHub Pages و Cloudflare Workers طراحی شده است.
 
 <div align="center">
-  <img src="assets/images/cafe-interior.webp" alt="NOIR Café cinematic interior" width="96%" />
+  <img src="assets/images/cafe-interior.webp" alt="NOIR Café luxury interior with aquarium, windows and bar" width="96%" />
   <br/>
-  <sub>فضای تصویری اختصاصی کافه · تصویر تولیدشده برای پروژه</sub>
+  <sub>فضای سینمایی اختصاصی NOIR Café · تصویر بهینه‌شده WebP</sub>
 </div>
 
-| بخش | فناوری / وضعیت |
+| لایه | فناوری / مسئولیت |
 |---|---|
-| 🌐 Customer Website | HTML5 · CSS3 · Vanilla JavaScript |
+| 🌐 Customer & Staff UI | HTML5 · CSS3 · Vanilla JavaScript · Persian RTL |
+| 🎨 Visual System | HoloMosaic-inspired Canvas · Glass Panels · Pixel Spotlight · Pointer Motion |
 | ⚡ API | Cloudflare Workers · Wrangler |
 | 🗄️ Database | Cloudflare D1 · SQLite migrations |
-| 🚀 Static Hosting | GitHub Pages — repository root |
-| 📈 Admin Analytics | Native SVG charts and D1 aggregates |
-| 🧾 Payments | Fully simulated demo gateway |
-| 📱 Responsive | Mobile, tablet and desktop |
-| 🧪 CI | GitHub Actions quality gate + API monitor |
+| 🚀 Hosting | GitHub Pages · repository root (`index.html`) |
+| 📊 Analytics | SVG charts · operational KPIs · category distribution |
+| 🧾 Payment | درگاه کاملاً نمایشی؛ بدون تراکنش واقعی |
+| 🤖 Notifications | Telegram Bot API · HTML formatting · inline dashboard shortcuts |
+| 📱 Responsive | Desktop · Tablet · Mobile |
 
-## 🚀 لینک‌های زنده
+## 🚀 لینک‌های مستقیم
 
-| سرویس | لینک |
+| محیط | لینک |
 |---|---|
-| وب‌سایت اصلی | [NOIR Café](https://mehrdadmb2.github.io/noir-cafe-management/) |
-| منو | [مشاهده منو](https://mehrdadmb2.github.io/noir-cafe-management/index.html#menu) |
-| رزرو میز | [رزرو گرافیکی](https://mehrdadmb2.github.io/noir-cafe-management/reserve.html) |
+| صفحه اصلی مشتری | [NOIR Café](https://mehrdadmb2.github.io/noir-cafe-management/) |
+| منو | [Menu](https://mehrdadmb2.github.io/noir-cafe-management/menu.html) |
+| رزرو و انتخاب گرافیکی میز | [Reserve a Table](https://mehrdadmb2.github.io/noir-cafe-management/reserve.html) |
 | پیگیری سفارش | [Order Tracking](https://mehrdadmb2.github.io/noir-cafe-management/track.html) |
-| داشبورد مدیریت | [Admin Dashboard](https://mehrdadmb2.github.io/noir-cafe-management/admin.html) |
-| ایستگاه صندوق | [Cashier Workspace](https://mehrdadmb2.github.io/noir-cafe-management/cashier.html) |
-| ایستگاه باریستا | [Bar Workspace](https://mehrdadmb2.github.io/noir-cafe-management/bar.html) |
+| مدیریت مرکزی | [Admin Dashboard](https://mehrdadmb2.github.io/noir-cafe-management/admin.html) |
+| صندوق | [Cashier Workspace](https://mehrdadmb2.github.io/noir-cafe-management/cashier.html) |
+| بار و باریستا | [Bar Workspace](https://mehrdadmb2.github.io/noir-cafe-management/bar.html) |
 | آشپزخانه | [Kitchen Workspace](https://mehrdadmb2.github.io/noir-cafe-management/kitchen.html) |
-| گارسون‌ها | [Waiter Workspace](https://mehrdadmb2.github.io/noir-cafe-management/waiter.html) |
-| پذیرش و سالن | [Host Workspace](https://mehrdadmb2.github.io/noir-cafe-management/host.html) |
-| Worker Health | [API Health](https://noir-cafe-api.game-developer-mb.workers.dev/api/health) |
+| گارسون | [Waiter Workspace](https://mehrdadmb2.github.io/noir-cafe-management/waiter.html) |
+| پذیرش و مدیریت سالن | [Host Workspace](https://mehrdadmb2.github.io/noir-cafe-management/host.html) |
+| سلامت API و D1 | [Worker Health](https://noir-cafe-api.game-developer-mb.workers.dev/api/health) |
 
-> وضعیت واقعی آنلاین بودن وب‌سایت/API با Badgeهای بالای صفحه خوانده می‌شود؛ در صورت اعمال‌نشدن مهاجرت D1، Health Check باید وضعیت degraded را نشان دهد.
+تمام محیط‌های کاری از بخش «محیط کارکنان» در صفحه اصلی نیز قابل دسترسی‌اند؛ لازم نیست آدرس صفحه‌های داخلی را دستی وارد کنی.
 
-## 🧭 صفحات و محیط‌های کاری
+## ☕ منوی مشتری
 
-| صفحه | مسئولیت |
+**۵۲ محصول فعال در ۱۶ دسته‌بندی**؛ هر محصول دارای تصویر محلی، توضیح، قیمت به تومان، ایستگاه آماده‌سازی و زمان تخمینی است.
+
+| گروه | دسته‌ها و نمونه‌ها |
 |---|---|
-| `index.html` | صفحه‌ی اصلی، منوی قابل سفارش، سبد خرید، Checkout و رسیدها |
-| `reserve.html` | رزرو میز، انتخاب صندلی، ظرفیت، زمان حضور و VIP |
-| `track.html` | پیگیری سفارش با شماره سفارش و شماره تماس |
-| `admin.html` | KPIها، روند فروش، ترکیب دسته‌ها، سفارش‌های اخیر و رزروها |
-| `cashier.html` | پرداخت‌های در انتظار، تسویه و کنترل نسخه صندوق |
-| `bar.html` | صف نوشیدنی‌های گرم/سرد و Ticketهای باریستا |
-| `kitchen.html` | صف صبحانه، ساندویچ، کیک، شیرینی و دسر |
-| `waiter.html` | سفارش‌های آماده و ثبت تحویل به مهمان |
-| `host.html` | ورود مهمان، رزرو، میزها و مدیریت سالن |
+| ☕ قهوه و اسپرسو | اسپرسو، دبل، ریسترتو، آمریکانو، کاپوچینو، لاته، فلت‌وایت، کورتادو، موکا، کارامل ماکیاتو، اسپانیش لاته |
+| 🫗 قهوه دمی | V60، فرنچ پرس |
+| 🧊 قهوه سرد | کلدبرو، آیس‌لاته، آیس‌آمریکانو، اسپرسو تونیک |
+| 🔥 نوشیدنی گرم | هات‌چاکلت، چای لاته |
+| 🍵 چای و دمنوش | ارل‌گری، ماسالا، چای ترش |
+| 🍃 ماچا | آیس ماچا، ماچا لاته گرم |
+| 🥤 فراپه و اسموتی | فراپه کارامل و موکا، اسموتی بری و انبه، میلک‌شیک وانیل |
+| 🍹 ماکتیل | موهیتو بدون الکل، ماکتیل بری |
+| 🍰 کیک و شیرینی | براونی، ردولوت، کیک هویج، کیک پسته‌ای |
+| 🍮 چیزکیک و دسر | چیزکیک پسته، لوتوس و بلوبری، تیرامیسو، تارت لیمو |
+| 🥐 شیرینی و نانوایی | کروسان، رول دارچین، ماکارون |
+| 🍳 صبحانه و برانچ | پنکیک میوه‌ای، تست آووکادو |
+| 🥪 غذای سبک | پنینی کلاسیک، پنینی مرغ، کروسان بوقلمون، کلاب ساندویچ، سالاد سزار |
 
-هر محیط کاری با همان شناسه سفارش و Ticket مشترک کار می‌کند؛ تغییر وضعیت در یک ایستگاه در داده‌ی مشترک سیستم ثبت می‌شود.
+تصاویر منو داخل `assets/images/menu/` قرار دارند و برای بارگذاری به میزبان تصویر خارجی وابسته نیستند.
 
-## ☕ کاتالوگ منو
+<div align="center"><img src="docs/menu-contact-sheet.jpg" alt="NOIR Café menu photography contact sheet" width="760" /></div>
 
-**۵۰ محصول فعال در ۱۶ دسته‌بندی**؛ شامل قیمت‌گذاری نمایشی به تومان، توضیح محصول، تصویر محلی، ایستگاه آماده‌سازی و زمان تخمینی.
+## 🪑 نقشه سالن، میزها و رزرو VIP
 
-| گروه | دسته‌بندی‌ها |
-|---|---|
-| ☕ قهوه | اسپرسو، اسپرسو دبل، ریسترتو، آمریکانو، کاپوچینو، لاته، فلت وایت، کورتادو، موکا، کارامل ماکیاتو، اسپانیش لاته و لاته وانیل |
-| 🧊 نوشیدنی سرد | کلد برو، آیس لاته، آیس آمریکانو، اسپرسو تونیک |
-| 🍵 چای و ماچا | ارل‌گری، ماسالا، چای ترش، ماچا لاته گرم و سرد |
-| 🥤 نوشیدنی ترکیبی | فراپه کارامل، فراپه موکا، اسموتی بری، اسموتی انبه، میلک‌شیک وانیل، موهیتو بدون الکل و ماکتیل بری |
-| 🍰 کیک و دسر | براونی، ردولوت، کیک هویج، چیزکیک پسته، لوتوس و بلوبری، تیرامیسو و تارت لیمو |
-| 🥐 شیرینی و نانوایی | کروسان کره‌ای، رول دارچین و ماکارون |
-| 🍳 غذای سبک | پنکیک میوه‌ای، تست آووکادو، کروسان بوقلمون، پنینی مرغ، کلاب ساندویچ و سالاد سزار |
+نقشه میزها یک تصویر ثابت نیست؛ میزها و صندلی‌ها از داده‌های `floorplan-data.js` ساخته می‌شوند و در صورت اتصال Worker از D1 به‌روزرسانی می‌شوند.
 
-تصاویر محصولات به‌صورت WebP و در `assets/images/menu/` ذخیره شده‌اند تا در GitHub Pages بدون وابستگی به میزبان تصویر ثالث نمایش داده شوند.
+**۲۰ میز فعال در ۶ فضای کافه:**
 
-<div align="center"><img src="docs/menu-contact-sheet.webp" alt="NOIR menu photography contact sheet" width="720" /></div>
+- 🛋️ سالن اصلی
+- 🌇 کنار پنجره و نمای شهر
+- 🐠 کنار آکواریوم
+- 🌿 تراس روباز
+- ✦ لانژ VIP
+- ☕ کانتر بار
 
-## 🪑 رزرو گرافیکی و نقشه سالن
+مشتری تاریخ، ساعت، تعداد مهمان، مدت حضور، میز و صندلی را انتخاب می‌کند. سیستم ظرفیت میز، رزروهای هم‌پوشان، وضعیت اشغال و هزینه خدمات فضای ویژه را بررسی می‌کند. در حالت محلی نیز نقشه بلافاصله از داده‌های داخلی رندر می‌شود و منتظر API نمی‌ماند.
 
-نقشه‌ی قابل کلیک سالن دارای **۲۰ میز** در شش فضای متفاوت است:
+## 🛍️ چرخه سفارش تا تحویل
 
-- 🛋️ سالن اصلی — A01 تا A06
-- 🌇 کنار پنجره — W01 تا W03
-- 🐠 کنار آکواریوم — AQ01 تا AQ03
-- 🌿 تراس — T01 تا T03
-- ✦ لانژ خصوصی VIP — V01 و V02
-- ☕ کانتر بار — B01 تا B03
-
-مشتری تاریخ، ساعت، مدت حضور، تعداد مهمان و صندلی‌ها را انتخاب می‌کند. وضعیت آزاد/رزروشده/اشغال‌شده از D1 محاسبه می‌شود؛ رزروهای هم‌پوشان و ظرفیت ناکافی توسط Worker رد می‌شوند.
-
-## ⏱️ گردش سفارش و زمان آماده‌سازی
-
-هر محصول دارای `prep_minutes` است. Worker زمان آماده‌سازی بار و آشپزخانه را مستقل محاسبه می‌کند و ETA سفارش را با توجه به ایستگاه کندتر و زمان تحویل بین ایستگاه‌ها برآورد می‌کند.
+1. مشتری محصولات را انتخاب می‌کند و اندازه، دما، نوع شیر، افزودنی و یادداشت هر محصول را تعیین می‌کند.
+2. برای سفارش حضوری، انتخاب میز و صندلی از نقشه الزامی است؛ برای بیرون‌بر، میز لازم نیست و آدرس/محل تحویل اختیاری است.
+3. Worker قیمت محصولات، هزینه افزودنی‌ها، سرویس و هزینه میز VIP را از D1 دوباره محاسبه می‌کند.
+4. سفارش به Ticketهای مستقل صندوق، بار و آشپزخانه تقسیم می‌شود.
+5. هر ایستگاه زمان هدف، زمان سپری‌شده و دکمه شروع/تکمیل مستقل دارد.
+6. پس از تکمیل Ticketهای تولید، سفارش برای تحویل گارسون یا پیشخوان آماده می‌شود.
+7. مشتری رسید قابل چاپ دریافت می‌کند و می‌تواند وضعیت سفارش را با شماره سفارش و تلفن پیگیری کند.
 
 ```mermaid
-flowchart LR
-  A[Customer Order] --> B[Price and Table Validation]
-  B --> C[Create Order]
-  C --> D[Customer + Cashier Receipt]
-  C --> E[Bar Ticket]
-  C --> F[Kitchen Ticket]
-  E --> G[In Progress]
-  F --> H[In Progress]
-  G --> I[Ticket Done]
-  H --> J[Ticket Done]
-  I --> K{All production tickets done?}
-  J --> K
-  K -->|Yes| L[Ready for Handoff]
-  L --> M[Waiter / Counter]
-  M --> N[Served]
+flowchart TD
+  A[Customer Menu] --> B[Cart & Customization]
+  B --> C{Fulfillment}
+  C -->|Dine In| D[Interactive Table & Seat Map]
+  C -->|Takeaway| E[Pickup / Delivery Details]
+  D --> F[Server Price & Capacity Validation]
+  E --> F
+  F --> G[Demo Payment]
+  G --> H[Order + Customer Receipt]
+  H --> I[Cashier Ticket]
+  H --> J[Bar Ticket]
+  H --> K[Kitchen Ticket]
+  J --> L[Production Updates]
+  K --> L
+  L --> M[Ready for Handoff]
+  M --> N[Waiter / Counter]
+  N --> O[Served]
 ```
 
-زمان‌ها تخمینی هستند و صرفاً با سپری‌شدن زمان، Ticket تکمیل نمی‌شود؛ کارکنان باید وضعیت واقعی کار را ثبت کنند.
+**زمان‌بندی:** برای هر محصول `prep_minutes` ذخیره می‌شود؛ زمان بار و آشپزخانه جداگانه محاسبه می‌شود و ETA سفارش بر مبنای ایستگاه کندتر به‌علاوه زمان هماهنگی برآورد می‌شود. گذشت زمان به‌تنهایی Ticket را تکمیل نمی‌کند؛ کارکنان باید انجام کار را ثبت کنند.
 
-## 🧾 رسیدهای چندبخشی
+## 🧑‍🍳 محیط‌های اختصاصی کارکنان
 
-| نسخه | اطلاعات |
+| صفحه | ابزارهای اصلی |
 |---|---|
-| Customer | اقلام، جزئیات، هزینه سرویس، هزینه فضای ویژه و مبلغ نهایی |
-| Cashier | جمع، روش پرداخت، وضعیت تراکنش و مبلغ نهایی |
-| Bar | فقط نوشیدنی‌ها و سفارشی‌سازی مرتبط |
-| Kitchen | غذا، صبحانه، کیک و دسر |
+| `admin.html` | KPI، فروش، میانگین فاکتور، ترکیب دسته‌ها، محصولات محبوب، سفارش‌های اخیر، ظرفیت میز و رزرو |
+| `cashier.html` | پرداخت‌های در انتظار، تسویه، رسید و وضعیت تراکنش |
+| `bar.html` | نوشیدنی‌های گرم/سرد، سفارشی‌سازی، تایمر و Ticket باریستا |
+| `kitchen.html` | کیک، شیرینی، دسر، صبحانه و غذای سبک |
+| `waiter.html` | سفارش آماده، میز/صندلی و ثبت تحویل |
+| `host.html` | رزروها، پذیرش مهمان، ظرفیت و مدیریت سالن |
 
-رسیدها از داخل صفحه مشتری و پنل‌های عملیاتی قابل مشاهده و چاپ هستند.
+### 🔓 حالت نمایشی بدون رمز
 
-## 📊 داشبورد مدیریت
+در نسخه دانشگاهی، `DEMO_MODE=true` است؛ پنل‌ها بدون رمز باز می‌شوند و Worker نیز مسیرهای مدیریتی را در حالت نمایشی می‌پذیرد. **این حالت عمومی و فاقد احراز هویت است؛ از اطلاعات واقعی مشتری، شماره تماس واقعی یا تراکنش واقعی استفاده نکن.** برای استفاده عملیاتی باید `DEMO_MODE=false` شود، `ADMIN_KEY` به‌صورت Cloudflare Secret تنظیم گردد و مجوز هر نقش به‌صورت جداگانه پیاده‌سازی شود.
 
-الگوی چیدمان از داشبورد مرجع ارسالی الهام گرفته و با استایل اختصاصی NOIR بازنویسی شده است:
+## 📊 داشبورد مدیریتی
 
-- فروش پرداخت‌شده، تعداد سفارش‌ها، میانگین فاکتور و رزروهای فعال
-- نمودار روند فروش هفت‌روزه و ترکیب دسته‌های منو
-- سفارش‌های اخیر، وضعیت پرداخت و ایستگاه‌ها
-- رزروهای پیش‌رو، عملیات سریع و لینک محیط‌های کاری تخصصی
-- به‌روزرسانی خودکار هر ۲۵ ثانیه در پنل‌های عملیاتی
+الگوی چیدمان از نمونه داشبورد ارسالی الهام گرفته شده است: سایدبار ثابت، هدر فیلتر/وضعیت، کارت‌های KPI، نمودار روند فروش، نمودار دونات دسته‌ها، محصولات برتر، جدول سفارش‌های اخیر، عملکرد ایستگاه‌ها و ظرفیت سالن.
+
+- فروش پرداخت‌شده و میانگین فاکتور از سفارش‌های واقعی D1 محاسبه می‌شوند.
+- سهم دسته‌ها از اقلام ثبت‌شده در سفارش‌ها استخراج می‌شود.
+- برآورد سود با فرض هزینه عملیاتی ۳۸٪ فقط برای نمایش آموزشی است و داده حسابداری واقعی نیست.
+- در صورت قطعی API، پنل به داده‌های محلی همین مرورگر برمی‌گردد و هشدار «LOCAL DEMO» نشان می‌دهد.
+
+## ✨ سیستم بصری و حرکت
+
+الگوهای React Bits ارسالی برای نسخه ایستا به پیاده‌سازی سبک Vanilla JS/CSS تبدیل شده‌اند تا GitHub Pages بدون Build و dependency اجباری اجرا شود:
+
+| الگو | کاربرد در NOIR |
+|---|---|
+| HoloMosaic-inspired Canvas | موزاییک نور، بازتاب طیفی و Ripple روی Hero |
+| GlassSurface | پنل‌های چندلایه و شیشه‌ای |
+| PixelCard / ChromaGrid | نور دنبال‌کننده نشانگر روی کارت‌ها |
+| GooeyNav | تأکید و حرکت روی ناوبری |
+| ActivityRibbon | مرور تعاملی نقاط نمودار فروش |
+| TimeWheel | انتخاب زمان رزرو با اسکرول و کلیدهای کیبورد |
+| Crosshair | خطوط ظریف واکنش‌گرا به نشانگر در Hero |
+| Dock-like shortcuts | دسترسی سریع و جمع‌وجور در صفحه‌های کوچک |
+
+در موبایل، افکت‌های پرهزینه محدود می‌شوند، Canvas با تعداد کاشی کمتر و DPR پایین‌تر اجرا می‌شود، کارت‌ها بدون Tilt رندر می‌شوند و تنظیم `prefers-reduced-motion` رعایت می‌شود.
+
+## 📲 تلگرام: اعلان‌های جزئیات‌دار
+
+با تنظیم دو Secret زیر، ثبت سفارش و رزرو به گروه/چت تلگرام ارسال می‌شود:
+
+- اطلاعات مشتری، تلفن قابل کپی و کد سفارش در `monospace`
+- روش دریافت، میز، صندلی، فضای سالن و آدرس بیرون‌بر
+- تمام اقلام، تعداد، اندازه، دما، نوع شیر، افزودنی‌ها و یادداشت هر محصول
+- جمع اقلام، هزینه سرویس، هزینه فضای VIP و مبلغ نهایی در بلوک `pre`
+- توضیحات مشتری در قالب `blockquote`
+- زمان آماده‌سازی، وضعیت پرداخت و دکمه‌های میانبر داشبورد/صندوق/بار/آشپزخانه
+
+پیام با `parse_mode=HTML` ساخته می‌شود و ورودی مشتری قبل از درج در HTML تلگرام Escape می‌شود.
 
 ## 🧰 معماری فنی
 
 ```text
-Customer Browser / Staff Workspaces
-               │
-               ▼
-       GitHub Pages (Static)
-               │ HTTPS + CORS
-               ▼
-    Cloudflare Worker (Wrangler)
-               │
-       ┌───────┴────────┐
-       ▼                ▼
-   Cloudflare D1    Telegram Bot
-   (SQLite)         (Optional)
+Customer / Staff Browser
+          │
+          ▼
+GitHub Pages (Static HTML/CSS/JS)
+          │ HTTPS + CORS
+          ▼
+Cloudflare Worker (Wrangler)
+       ┌──┴───────────┐
+       ▼              ▼
+Cloudflare D1     Telegram Bot API
+(SQLite)          (Optional)
 ```
 
 ### جداول D1
@@ -180,40 +214,65 @@ Customer Browser / Staff Workspaces
 
 ### API
 
-مستند کامل در [docs/api-reference.md](docs/api-reference.md) قرار دارد. مسیرهای مهم:
-
 | Endpoint | کاربرد |
 |---|---|
-| `GET /api/health` | سلامت Worker و D1 |
-| `GET /api/menu` | منوی فعال و زمان آماده‌سازی |
-| `GET /api/floorplan` | ظرفیت میزها برای زمان انتخابی |
-| `POST /api/reservations` | ثبت رزرو و کنترل تداخل |
-| `POST /api/orders` | محاسبه قیمت و ثبت سفارش |
-| `POST /api/payments/demo` | پرداخت آزمایشی |
+| `GET /api/health` | سلامت Worker و اتصال واقعی D1 با `SELECT 1` |
+| `GET /api/menu` | منوی فعال و قیمت‌ها |
+| `GET /api/floorplan?date=...&time=...&party=...` | وضعیت میزها، ظرفیت، رزرو و اشغال |
+| `POST /api/reservations` | ثبت رزرو و کنترل هم‌پوشانی |
+| `POST /api/orders` | قیمت‌گذاری سمت سرور و ساخت سفارش/Ticket |
+| `POST /api/payments/demo` | شبیه‌سازی موفق/ناموفق بودن پرداخت |
+| `GET /api/orders/{number}?phone=...` | پیگیری مشتری |
 | `GET /api/admin/orders` | سفارش‌ها و Ticketها |
-| `GET /api/admin/analytics` | گزارش‌های مدیریتی |
+| `GET /api/admin/reservations` | رزروها |
+| `GET /api/admin/analytics` | KPI و داده‌های نمودار |
+| `PATCH /api/admin/orders/{id}` | تغییر وضعیت سفارش/پرداخت |
+| `PATCH /api/admin/tickets/{id}` | شروع یا تکمیل Ticket |
+| `PATCH /api/admin/reservations/{id}` | تغییر وضعیت رزرو |
 
-## 🧪 GitHub Actions
+شرح درخواست/پاسخ‌ها در [docs/api-reference.md](docs/api-reference.md) آمده است.
 
-- **Quality Gate:** بررسی Syntax فایل‌های JS، کامل‌بودن عکس‌های محلی، لینک فایل‌های HTML، اعمال تمام Migrationها روی SQLite موقت و بررسی تعداد منو/میزها.
-- **API Monitor:** هر ۳۰ دقیقه Worker Health، تعداد محصولات منو و تعداد میزهای نقشه را بررسی می‌کند.
+## 🧪 تست و CI
+
+### Quality Gate
+
+Workflow در `.github/workflows/quality-checks.yml` با هر Push، Pull Request و به‌صورت روزانه موارد زیر را بررسی می‌کند:
+
+- Syntax همه فایل‌های JavaScript و Moduleهای Worker
+- وجود تمام صفحه‌ها، تصاویر منو و ارجاع‌های محلی HTML
+- یکتایی ۵۲ محصول و اتصال تصویر هر محصول
+- اجرای زنجیره کامل Migrationهای D1 در SQLite موقت
+- تعداد ۲۰ میز، ۱۶ دسته و ستون `delivery_address`
+- تنظیم URL واقعی API و حالت نمایشی
+
+### API Monitor
+
+Workflow در `.github/workflows/api-monitor.yml` هر ۳۰ دقیقه سلامت Worker/D1، تعداد محصولات API و تعداد میزهای Floorplan را بررسی می‌کند.
+
+اجرای دستی تست‌ها در محیط توسعه:
+
+```powershell
+node scripts/check-project.mjs
+python scripts/check-database.py
+cd worker
+npm run check
+```
 
 ## ⚙️ راه‌اندازی و انتشار
 
-### 1. GitHub Pages
+### 1) GitHub Pages
 
-این پروژه بدون Build و وابستگی اجباری اجرا می‌شود. فایل اصلی `index.html` در ریشه ریپو قرار دارد.
+`index.html` در ریشه پروژه قرار دارد؛ Build لازم نیست.
 
-1. محتویات ریپو را روی شاخه `main` نگه دار.
-2. از `Settings → Pages` گزینه `Deploy from a branch` را انتخاب کن.
-3. Branch را `main` و Folder را `/(root)` قرار بده.
-4. Save را بزن.
+1. تمام محتویات ZIP را در ریشه شاخه `main` قرار بده.
+2. به `Settings → Pages` برو.
+3. `Deploy from a branch` را انتخاب کن.
+4. Branch: `main` و Folder: `/(root)` را تنظیم کن.
+5. Save را بزن.
 
-### 2. Cloudflare D1 و Worker
+### 2) Cloudflare D1 و Worker
 
-ابتدا شناسه دیتابیس فعلی NOIR را در `worker/wrangler.toml` حفظ کن. مقدار `REPLACE_WITH_D1_DATABASE_ID` فقط Placeholder مخزن است؛ اگر Worker قبلاً Deploy شده، شناسه دیتابیس واقعی را جایگزین آن کن و دیتابیس تازه نساز.
-
-PowerShell:
+**مهم:** اگر Worker فعلی Deploy شده، شناسه واقعی D1 را حفظ کن. Placeholder `REPLACE_WITH_D1_DATABASE_ID` در نسخه عمومی مخزن باید با شناسه موجود حساب تو جایگزین شده باشد؛ دیتابیس جدید نساز و داده‌های قبلی را حذف نکن.
 
 ```powershell
 cd .\worker
@@ -221,23 +280,12 @@ npm install
 npx wrangler login
 npx wrangler d1 migrations list noir-cafe-db --remote
 npx wrangler d1 migrations apply noir-cafe-db --remote
-npx wrangler secret put ADMIN_KEY
 npx wrangler deploy
 ```
 
-`0001_init.sql` ساختار اولیه و `0002_experience_upgrade.sql` منوی ۵۰ محصول، ۲۰ میز، رزروها، هزینه VIP و زمان‌های آماده‌سازی را اضافه می‌کند. اگر `0001` قبلاً اعمال شده، فقط Migration جدید اعمال خواهد شد.
+Migration جدید این نسخه: `0003_delivery_contact.sql` ستون آدرس بیرون‌بر و هماهنگی کاتالوگ را اضافه می‌کند؛ `0004_order_idempotency.sql` شناسه درخواست سفارش و unique index را می‌سازد؛ `0005_reservation_idempotency.sql` همین محافظ را برای رزروها اضافه می‌کند.
 
-### 3. اتصال Frontend به API
-
-آدرس Worker در `assets/js/config.js` از قبل به این آدرس تنظیم شده است:
-
-```js
-API_BASE_URL: 'https://noir-cafe-api.game-developer-mb.workers.dev'
-```
-
-برای حالت کاملاً محلی، این مقدار را خالی کن تا داده‌های نمایشی در `localStorage` همان مرورگر ذخیره شوند.
-
-### 4. Secretهای اختیاری تلگرام
+### 3) تنظیم Secretهای تلگرام (اختیاری)
 
 ```powershell
 npx wrangler secret put TELEGRAM_BOT_TOKEN
@@ -245,49 +293,34 @@ npx wrangler secret put TELEGRAM_CHAT_ID
 npx wrangler deploy
 ```
 
-### 5. CORS
+### 4) Originهای مجاز
 
-در `worker/wrangler.toml`، مقدار `ALLOWED_ORIGIN` شامل Origin اصلی GitHub Pages و آدرس‌های رایج توسعه محلی است. اگر دامنه Pages تغییر کرد، Origin دقیق جدید را اضافه کن.
+در `worker/wrangler.toml` مقدار `ALLOWED_ORIGIN` شامل Origin اصلی GitHub Pages و آدرس‌های رایج توسعه محلی است. برای دامنه سفارشی، Origin دقیق را اضافه کن.
 
-## 🔐 امنیت و محدودیت‌های نسخه دانشگاهی
+## 🔐 مرزهای نسخه نمایشی
 
-- کلید `ADMIN_KEY` باید فقط در Cloudflare Secret ذخیره شود؛ آن را در `config.js`، GitHub Pages، README یا کد مرورگر قرار نده.
-- پنل‌های عملیاتی در این نسخه با همان مجوز مدیریتی محافظت می‌شوند؛ برای استفاده واقعی باید حساب/مجوز مستقل صندوق، بار، آشپزخانه، گارسون و پذیرش تعریف شود.
-- پرداخت کاملاً نمایشی است و کارت بانکی واقعی دریافت نمی‌کند.
-- Local Demo فقط داده‌های همان مرورگر را نگه می‌دارد.
-- قبل از عملیات واقعی، پشتیبان‌گیری D1، قوانین لغو رزرو، محدودسازی درخواست‌ها و سیاست حفظ اطلاعات مشتری نیاز است.
+- پرداخت صرفاً شبیه‌سازی است؛ هیچ PSP یا بانک واقعی متصل نیست.
+- حالت بدون رمز برای دمو عمومی است و نباید برای داده مشتری واقعی استفاده شود.
+- fallback محلی فقط در همان مرورگر/دستگاه قابل مشاهده است و با D1 همگام نیست.
+- اعلان تلگرام فقط زمانی ارسال می‌شود که Worker در دسترس باشد و دو Secret مربوطه تنظیم شده باشند.
+- برای تولید واقعی: احراز هویت چندنقشی، محدودیت نرخ، سیاست حریم خصوصی، بکاپ D1، اعتبارسنجی ضدتقلب و درگاه پرداخت رسمی لازم است.
 
-## 📚 مستندات پروژه
+## 📚 مستندات
 
-- [System Design — Context DFD, Level 1, ERD, Class, Sequence, Activity](docs/system-design.md)
-- [API Reference](docs/api-reference.md)
-- [Operations Handbook](docs/operations-handbook.md)
-- [UI Reference and React Bits inspirations](docs/ui-reference.md)
-- [Test Cases](docs/test-cases.md)
-- [Changelog](CHANGELOG.md)
+- [معماری و نمودارهای مهندسی نرم‌افزار](docs/system-design.md)
+- [مرجع API](docs/api-reference.md)
+- [راهنمای عملیات ایستگاه‌ها](docs/operations-handbook.md)
+- [سناریوهای تست](docs/test-cases.md)
+- [تاریخچه نسخه‌ها](CHANGELOG.md)
 
-## 🧑‍💻 توسعه محلی
+## 📄 مجوز
 
-از پوشه ریشه پروژه:
-
-```powershell
-python -m http.server 8000
-```
-
-سپس صفحه را باز کن: `http://localhost:8000`
-
-رمز پیش‌فرض نسخه نمایشی پنل محلی: `2468`.
-
-## 📄 License
-
-این پروژه با مجوز MIT ارائه می‌شود. استفاده از نسخه پرداخت و سفارش صرفاً برای نمایش آموزشی در نظر گرفته شده است.
-
----
+این پروژه تحت مجوز [MIT](LICENSE) منتشر شده است.
 
 <div align="center">
 
-**NOIR Café** · Crafted for a richer coffee experience ☕
+**NOIR Café — Coffee · Slow Down · Repeat** ☕
 
-[Website](https://mehrdadmb2.github.io/noir-cafe-management/) · [Repository](https://github.com/mehrdadmb2/noir-cafe-management) · [API Health](https://noir-cafe-api.game-developer-mb.workers.dev/api/health)
+ساخته‌شده برای تجربه‌ای فراتر از یک فنجان قهوه.
 
 </div>

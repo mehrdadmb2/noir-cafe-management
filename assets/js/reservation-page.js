@@ -1,19 +1,22 @@
 (() => {
   const $ = s => document.querySelector(s);
   const money = n => `${new Intl.NumberFormat('fa-IR').format(Number(n||0))} تومان`;
-  const digits = v => String(v||'').replace(/[^0-9]/g,'');
+  const digits = v => String(v||'').replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10)).replace(/[^0-9]/g,'');
   const today = new Date(); const pad = n => String(n).padStart(2,'0');
   const dateString = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const $date=$('#reservationDate'),$time=$('#reservationTime'),$party=$('#reservationParty'),$duration=$('#reservationDuration');
   let chosenTable=null,chosenSeat=1,chosenSeats=[1],available=[];
   $date.min=dateString(today);$date.value=dateString(today);
   const toast = (msg, type='') => { const node=document.createElement('div');node.className=`toast ${type}`;node.textContent=msg;$('#toastRegion').append(node);setTimeout(()=>node.remove(),3200); };
+  let mapRefreshTimer=0;
+  function scheduleMapRefresh(){clearTimeout(mapRefreshTimer);mapRefreshTimer=setTimeout(()=>loadMap(),360);}
   async function loadMap(){
     chosenTable=null;chosenSeats=[1];$('#selectedReservationTable').textContent='هنوز میزی انتخاب نشده';
     available=await window.NOIRFloorplan.refresh('#reservationFloorplan',{date:$date.value,time:$time.value,party:Number($party.value),duration:Number($duration.value),mode:'reservation',onConfirm:(table,seat,seats)=>{
-      chosenTable=table;chosenSeat=seat;chosenSeats=seats||[seat];$('#selectedReservationTable').innerHTML=`<b>میز ${table.number}</b> · صندلی ${chosenSeats.join('، ')} · ${table.zoneLabel}`;$('#selectedReservationTable').classList.add('has-selection');
+      chosenTable=table;chosenSeat=seat;chosenSeats=seats||[seat];$('#selectedReservationTable').innerHTML=`<b>میز ${table.number}</b> · صندلی ${chosenSeats.map(n=>new Intl.NumberFormat('fa-IR').format(n)).join('، ')} · ${table.zoneLabel}`;$('#selectedReservationTable').classList.add('has-selection');
       document.querySelector('.reservation-form').scrollIntoView({behavior:'smooth',block:'center'});
     }});
+    if(chosenTable){const fresh=available.find(table=>table.id===chosenTable.id);if(!fresh||fresh.status!=='available'){chosenTable=null;chosenSeats=[];$('#selectedReservationTable').textContent='وضعیت میز تغییر کرده است؛ لطفاً میز آزاد دیگری انتخاب کن.';$('#selectedReservationTable').classList.remove('has-selection');}}
   }
   [$date,$time,$party,$duration].forEach(el=>el.addEventListener('change',()=>loadMap().catch(()=>toast('به‌روزرسانی نقشه ناموفق بود.','error'))));
   $('#refreshFloorplan').addEventListener('click',()=>loadMap().then(()=>toast('ظرفیت میزها به‌روزرسانی شد.','success')));

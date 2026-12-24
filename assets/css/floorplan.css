@@ -3,3 +3,20 @@
 @media(max-width:560px){.floorplan-toolbar{display:grid}.floorplan-toolbar h3{font-size:15px}.floorplan-map{min-height:300px}.table-node{width:46px;height:46px;border-radius:13px}.table-node .table-icon{font-size:11px}.table-node b{font-size:8px}.table-node small{font-size:6px}.floorplan-mobile-list{grid-template-columns:1fr}.map-bar{width:20%;height:35px}.map-vip-label{width:18%;font-size:7px}.map-aquarium{height:26px}.zone-tab{min-width:95px;padding:8px}.floorplan-map{font-size:8px}}
 
 .assigned-seat-caption{padding:7px 9px;border-radius:8px;background:rgba(215,169,101,.08);color:#a9977e;font-size:8px;line-height:1.8}.assigned-seat-caption b{color:#e5c58f}
+
+/* v1.3 floorplan hardening */
+.floorplan-map{background-image:linear-gradient(135deg,rgba(19,20,27,.35),rgba(17,14,18,.35)),url('../images/cafe-interior.webp');background-size:cover;background-position:center 52%;}
+.floorplan-map:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,11,16,.38),rgba(9,11,16,.58));}
+.map-stage{inset:46px 0 44px;z-index:3;}
+.map-entrance,.map-bar,.map-aquarium,.map-window,.map-terrace-label,.map-vip-label,.map-walkway{z-index:2;backdrop-filter:blur(8px);}
+.table-node{z-index:4;touch-action:manipulation;}
+.table-node.status-unavailable,.table-node.status-reserved,.table-node.status-occupied,.table-node:disabled{opacity:.36;filter:grayscale(.8);cursor:not-allowed;}
+.table-node.status-occupied{border-color:#d27b83;background:linear-gradient(145deg,#572b31,#21171d);}
+.table-node.status-occupied:after{content:"●";position:absolute;top:-7px;left:-5px;font-size:10px;color:#e28b91;text-shadow:0 0 9px #e28b91;}
+.table-node.status-reserved{border-color:#c78d82;background:linear-gradient(145deg,#50302b,#21191a);}
+.seat-dot.is-assigned{background:#f5d38f;box-shadow:0 0 7px #f1c77c;opacity:1;}
+.legend-dot.occupied{background:#d27b83;box-shadow:0 0 10px #d27b8377;}
+.legend-dot.unavailable{background:#8b8991;}
+.floor-loading{min-height:220px;display:grid;place-items:center;color:#d7c4aa;}
+@media(max-width:800px){.floorplan-map{min-height:370px;background-position:center;}.map-stage{inset:42px 0 38px;}.floorplan-mobile-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:340px;overflow:auto;padding:2px;}}
+@media(max-width:560px){.floorplan-map{min-height:340px;border-radius:14px;}.map-stage{inset:38px 0 34px;}.table-node{width:44px;height:44px;border-radius:12px;}.table-node.bar{width:40px;height:40px;}.map-entrance{height:23px;font-size:7px;}.map-bar{height:31px;}.map-aquarium{height:25px;}.map-vip-label{height:36px;}.floorplan-mobile-list{grid-template-columns:1fr;max-height:280px;}}

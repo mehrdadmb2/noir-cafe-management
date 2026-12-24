@@ -1,43 +1,54 @@
-# NOIR Café — Test Cases (v1.2)
+# NOIR Café — Test Cases (v1.3.0)
 
 | ID | Area | Scenario | Expected result |
 |---|---|---|---|
-| TC-001 | Menu | Load all categories | 50 active products and 16 categories are visible |
+| TC-001 | Menu | Load the catalogue | 52 unique products and 16 categories render |
 | TC-002 | Menu | Search Persian/English name | Matching products only are shown |
-| TC-003 | Product | Customize iced latte | Size, temperature, milk and extras are reflected in cart price |
-| TC-004 | Product | Try to add milk to espresso | Milk customization is not offered |
-| TC-005 | Cart | Change item quantity | Line totals and order total update |
-| TC-006 | Checkout | Dine-in without a table | Checkout blocks submission and asks for a map selection |
-| TC-007 | Floorplan | Choose aquarium/VIP/terrace table | Selected table and chair are copied into checkout |
-| TC-008 | Floorplan | Party exceeds table capacity | Table appears unavailable or Worker rejects the request |
-| TC-009 | Floorplan | Select VIP table | Server-side table fee is included in the final total |
-| TC-010 | Reservation | Create reservation for an available time | Confirmation number and seat allocation are returned |
-| TC-011 | Reservation | Overlap same table/time | Worker responds with conflict; no duplicate reservation is saved |
-| TC-012 | Reservation | Party greater than table capacity | Reservation is rejected |
-| TC-013 | Order | Submit a mixed bar + kitchen order | Customer, cashier, bar and kitchen tickets are created as applicable |
-| TC-014 | Order | Submit unavailable product | Worker rejects the order |
-| TC-015 | Price | Manipulate browser total | Worker ignores client totals and recalculates from D1 |
-| TC-016 | Timing | Mixed menu stations | Order ETA follows the slower station plus hand-off buffer |
-| TC-017 | Bar | Move bar ticket queued -> in_progress -> done | Ticket state is persisted |
-| TC-018 | Kitchen | Complete the kitchen ticket | Ticket state is persisted |
-| TC-019 | Waiter | Mark ready order served | Order status becomes served |
-| TC-020 | Cashier | Mark counter payment paid | Payment row and order payment status are updated |
-| TC-021 | Receipt | Print customer ticket | Printable customer receipt appears |
-| TC-022 | Tracking | Correct order number and phone | Order, ETA and station states are shown |
-| TC-023 | Tracking | Wrong phone | No order details are disclosed |
-| TC-024 | Admin | Load dashboard | Revenue, orders, average ticket, order mix and reservations render |
-| TC-025 | Auth | Missing / invalid ADMIN_KEY | Operational API returns 401 |
-| TC-026 | CORS | Unapproved Origin | Worker does not expose Access-Control-Allow-Origin |
-| TC-027 | Mobile | 390px viewport | Menu, map, reservation form and role pages remain usable |
-| TC-028 | Static hosting | Open repository root | Root `index.html` loads without a build step |
+| TC-003 | Product | Customize iced latte | Size, temperature, milk and extras appear in cart and price |
+| TC-004 | Product | Add milk to a non-milk product | Unsupported customization is not offered / rejected server-side |
+| TC-005 | Cart | Change quantity or delete line | Line and grand totals update |
+| TC-006 | Checkout | Submit dine-in with no table | Submission is blocked with a clear map-selection prompt |
+| TC-007 | Checkout | Submit takeaway without table | Table validation is skipped; order can continue |
+| TC-008 | Checkout | Submit takeaway with address and notes | Address and notes are stored and included in Telegram message |
+| TC-009 | Checkout | API/Worker timeout on order create | Local demo order is created; payment does not call the API with a local ID |
+| TC-010 | Checkout | Server validation 4xx | User sees the validation message; invalid order is not silently accepted |
+| TC-010A | Checkout | Retry same `clientRequestId` after an ambiguous timeout | Worker returns the existing order; no duplicate order or Telegram notification is created |
+| TC-011 | Floorplan | Open map while API is slow/offline | Local map renders before network refresh; no infinite loading state |
+| TC-012 | Floorplan | Select aquarium/VIP/terrace table | Table, zone, fee and seats are copied into checkout |
+| TC-013 | Floorplan | Party exceeds table capacity | Table shows unavailable and cannot be selected |
+| TC-014 | Floorplan | Table already reserved/occupied | Correct status appears; table cannot be selected |
+| TC-015 | Floorplan | Choose group seating | Exactly one valid seat per guest is allocated at the chosen table |
+| TC-016 | Reservation | Open reserve page offline | Local floorplan appears immediately and time wheel is interactive |
+| TC-017 | Reservation | Same table/time overlap | Worker returns conflict; no duplicate reservation is saved |
+| TC-017A | Reservation | Retry same clientRequestId after timeout | Worker returns the existing reservation without a second insert or notification |
+| TC-018 | Reservation | Persian/Arabic phone digits | Digits are normalized before validation/storage |
+| TC-019 | Order | Mixed bar + kitchen order | Separate Bar and Kitchen Tickets are created |
+| TC-020 | Price | Manipulate browser total/table fee | Worker ignores submitted totals and recalculates from D1 |
+| TC-021 | Timing | Order contains multiple stations | ETA follows the slower station plus hand-off buffer |
+| TC-022 | Bar | queued → in_progress → done | Ticket state is persisted and visible to admin |
+| TC-023 | Kitchen | Complete food Ticket | Ticket state is persisted and visible to admin |
+| TC-024 | Waiter | Mark ready order served | Order status becomes served |
+| TC-025 | Cashier | Confirm counter payment | Payment and order payment status update |
+| TC-025A | Payment | Repeat the same successful demo payment request | Existing paid result is returned; no duplicate payment row is added |
+| TC-026 | Admin | Open dashboard without password in demo mode | Dashboard loads without PIN or admin key |
+| TC-027 | Navigation | Open any workspace from home | All 6 staff pages are reachable via visible cards/links |
+| TC-028 | Dashboard | Load analytics | KPI cards, revenue chart, donut, popular products, station queues and reservations render |
+| TC-029 | Telegram | Send order notification | HTML formatting, monospace order/phone, blockquote notes, pre totals and inline buttons appear |
+| TC-030 | Telegram | Customer text contains HTML characters | Input is escaped; message is not rejected by Telegram due to malformed markup |
+| TC-031 | CORS | Unapproved Origin | Worker does not expose Access-Control-Allow-Origin |
+| TC-032 | Mobile | 390px viewport | Menu, map, time wheel, checkout and staff pages fit without horizontal overflow |
+| TC-033 | Motion | Reduced-motion preference | Decorative motion is reduced/disabled |
+| TC-034 | Performance | Scroll long menu/workspace on mobile | No continuous global mouse animation; offscreen elements and canvas are throttled |
+| TC-035 | Static hosting | Open repository root | Root `index.html` loads without a build step |
+| TC-036 | API protection | Burst order/reservation writes from one IP | Worker returns HTTP 429 after the demo rate threshold |
 
 ## Local validation commands
 
 ```powershell
-node --check .\assets\js\app.js
-node --check .\assets\js\floorplan.js
-node --check .\assets\js\workspace.js
-node --check .\worker\src\index.js
+node scripts/check-project.mjs
+python scripts/check-database.py
+cd .\worker
+npm run check
 ```
 
-D1 migration smoke test is also run by GitHub Actions using SQLite. Real Worker/D1 tests require the remote migration to be applied and the account's database ID to remain configured.
+The database test applies every SQL migration to an isolated SQLite database. Live Worker/D1 verification requires the Cloudflare deployment and its existing database binding.

@@ -1,12 +1,15 @@
-/*
- * NOIR Café public front-end configuration.
- * The API URL is public by design; ADMIN_KEY and all other secrets stay in Cloudflare.
- * Set API_BASE_URL to an empty string only when intentionally using localStorage demo mode.
+/* NOIR Café · public demo configuration
+ * DEMO_MODE is intentionally enabled for the university showcase. Do not use
+ * public admin access or demo payment flows with real customer or payment data.
  */
 window.NOIR_CONFIG = Object.freeze({
   API_BASE_URL: 'https://noir-cafe-api.game-developer-mb.workers.dev',
-  CAFE_NAME: 'NOIR Café',
-  CURRENCY: 'تومان',
+  REPOSITORY_URL: 'https://github.com/mehrdadmb2/noir-cafe-management',
+  SITE_URL: 'https://mehrdadmb2.github.io/noir-cafe-management/',
   SERVICE_FEE_PERCENT: 5,
-  LOCAL_DEMO_ADMIN_PIN: '2468'
+  DEMO_MODE: true,
+  LOCAL_DEMO_FALLBACK: true,
+  API_TIMEOUT_MS: 5200,
+  REFRESH_INTERVAL_MS: 25000,
+  ANIMATION_PROFILE: 'auto'
 });

@@ -1,29 +1,41 @@
-# NOIR Café API Reference
+# NOIR Café API Reference — v1.3.1
 
 Base URL: `https://noir-cafe-api.game-developer-mb.workers.dev`
 
-All successful responses use `{ "success": true, "data": ... }`. Errors use `{ "success": false, "error": "..." }`. The public browser may call only customer-safe routes; management routes require `X-Admin-Key`.
+Successful responses use `{ "success": true, "data": ... }`. Errors use `{ "success": false, "error": "..." }` and an HTTP status. Requests from GitHub Pages must use the configured CORS origin. Public write routes apply best-effort per-IP rate limits (per Worker isolate).
 
-| Method | Route | Access | Purpose |
+## Access modes
+
+- `DEMO_MODE=true`: public university/demo access; admin routes do not require a password.
+- `DEMO_MODE=false`: operational routes require `X-Admin-Key` matching the Cloudflare Worker Secret `ADMIN_KEY`.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are optional Worker Secrets.
+
+**Do not use the public demo mode with real customer data or real payments.**
+
+## Endpoints
+
+| Method | Route | Access in demo mode | Purpose |
 |---|---|---|---|
-| GET | `/api/health` | Public | Worker and D1 health probe |
+| GET | `/` | Public | API overview and route list |
+| GET | `/api/health` | Public | Worker and D1 health (`SELECT 1`) |
 | GET | `/api/menu` | Public | Active products, category metadata and prep minutes |
-| GET | `/api/floorplan?date=YYYY-MM-DD&time=18:00&party=2&duration=90` | Public | Table capacity and reservation availability for a time window |
-| POST | `/api/reservations` | Public | Create a seat/table reservation; server validates capacity and conflicts |
-| POST | `/api/orders` | Public | Create an order and its customer/cashier/bar/kitchen tickets |
-| POST | `/api/payments/demo` | Public | Simulate success or failure for an online demo payment |
-| GET | `/api/orders/{number}?phone=...` | Customer verification | Retrieve a single order with tickets and ETA |
-| GET | `/api/admin/orders` | Admin key | Read operational orders and tickets |
-| PATCH | `/api/admin/orders/{id}` | Admin key | Change order status or record counter payment |
-| PATCH | `/api/admin/tickets/{id}` | Admin key | Move an individual station ticket through queued/in-progress/done |
-| GET | `/api/admin/reservations` | Admin key | Read reservations and their assigned tables |
-| PATCH | `/api/admin/reservations/{id}` | Admin key | Change reservation status |
-| GET | `/api/admin/analytics` | Admin key | Aggregated sales, daily revenue, station and category metrics |
+| GET | `/api/floorplan?date=YYYY-MM-DD&time=18:00&party=2&duration=90` | Public | Table capacity and reservation conflicts |
+| POST | `/api/reservations` | Public | Create a table/seat reservation |
+| POST | `/api/orders` | Public | Validate prices and create orders/Tickets |
+| POST | `/api/payments/demo` | Public | Simulate success/failure for demo payment |
+| GET | `/api/orders/{number}?phone=...` | Customer verification | Read a single order, ETA and Ticket states |
+| GET | `/api/admin/orders` | Public in demo; key otherwise | Read operational orders and Ticket details |
+| PATCH | `/api/admin/orders/{id}` | Public in demo; key otherwise | Update order/payment status |
+| PATCH | `/api/admin/tickets/{id}` | Public in demo; key otherwise | Queue → in progress → done |
+| GET | `/api/admin/reservations` | Public in demo; key otherwise | Read reservations and assigned tables |
+| PATCH | `/api/admin/reservations/{id}` | Public in demo; key otherwise | Update reservation status |
+| GET | `/api/admin/analytics` | Public in demo; key otherwise | Sales, daily revenue, station and category metrics |
 
 ## Reservation payload
 
 ```json
 {
+  "clientRequestId": "browser-generated-stable-reservation-id",
   "customerName": "Example Guest",
   "phone": "09120000000",
   "partySize": 2,
@@ -36,14 +48,45 @@ All successful responses use `{ "success": true, "data": ... }`. Errors use `{ "
 }
 ```
 
-## Order payload notes
+The Worker validates dates, opening hours, active table status, seat capacity and time overlap. Keep `clientRequestId` unchanged across retries for the same booking; the Worker uses a unique D1 index to return the existing reservation. The service fee for VIP/aquarium/terrace tables is calculated from `cafe_tables.reservation_fee`.
 
-Product prices, available status, station assignment, add-on pricing and VIP table fees are recalculated from D1. Browser-submitted totals are not trusted. Dine-in orders may provide `tableId`, `tableNo`, `seatNo` and `partySize`; `tableFee` sent by the browser is informational only.
+## Order payload
 
-## Status vocabulary
+```json
+{
+  "clientRequestId": "browser-generated-stable-request-id",
+  "customerName": "Example Guest",
+  "phone": "09120000000",
+  "fulfillment": "takeaway",
+  "deliveryAddress": "Optional pickup/delivery details",
+  "partySize": 2,
+  "notes": "Please call on arrival",
+  "paymentMethod": "online_demo",
+  "items": [
+    {
+      "productId": "iced-latte",
+      "quantity": 1,
+      "size": "large",
+      "milk": "oat",
+      "temperature": "iced",
+      "extras": ["extra-shot", "vanilla"],
+      "note": "No straw"
+    }
+  ]
+}
+```
+
+For `fulfillment="dinein"`, `tableId`, `tableNo` and comma-separated `seatNo` are mandatory. `clientRequestId` should remain unchanged across retries for one checkout; the Worker uses a unique D1 index to return the previously created order rather than duplicating it. For `takeaway`, table fields are ignored and `deliveryAddress` is optional. Browser-submitted totals and table fees are never trusted: the Worker reloads product prices and table fees from D1.
+
+## Telegram message format
+
+Order and reservation notifications use Telegram `parse_mode=HTML` with escaped customer input. The message includes copyable values in `<code>`, item notes and customer notes in `<blockquote>`, amount breakdown in `<pre>`, and inline links to staff workspaces. Notification errors never roll back a valid order/reservation.
+
+## Status values
 
 - Orders: `received`, `preparing`, `ready`, `served`, `cancelled`.
-- Station tickets: `queued`, `in_progress`, `done`.
+- Station Tickets: `queued`, `in_progress`, `done`.
 - Reservations: `pending`, `confirmed`, `arrived`, `seated`, `completed`, `cancelled`, `no_show`.
+- Payments: `pending`, `paid`, `failed`.
 
-The online payment endpoint is intentionally a simulation for academic demonstration only.
+The payment endpoint is a simulation only.

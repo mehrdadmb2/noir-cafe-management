@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  C[Customer] -->|Menu selection / Order / Reservation| WEB[NOIR Café Web App]
+  C[Customer] -->|Menu, customization, fulfillment, address, table/seat and reservation| WEB[NOIR Café Web App]
   WEB -->|Validated order and reservation requests| API[Cloudflare Worker API]
   API <--> D1[(Cloudflare D1)]
   API -->|Order and reservation notifications| TG[Optional Telegram Bot]
@@ -22,7 +22,7 @@ flowchart TD
   P1 --> D1[(D1: Menu Inventory)]
   C --> P2[2. Select table or reserve seats]
   P2 --> D2[(D1: Tables and Reservations)]
-  P1 --> P3[3. Price validation and order creation]
+  P1 --> P3[3. Price, fulfillment and contact validation]
   P2 --> P3
   P3 --> D3[(D1: Orders and Order Items)]
   P3 --> P4[4. Simulated payment]
@@ -86,6 +86,8 @@ erDiagram
   }
   ORDERS {
     text id PK
+    text client_request_id UK
+    text delivery_address
     text number
     text table_id FK
     integer table_fee
@@ -237,3 +239,12 @@ flowchart TD
 - Ticket ETAs are stored independently for bar and kitchen.
 - The client only displays estimates; employees explicitly finish their tickets.
 - Product prices, add-on prices, service fee and VIP table fee are recalculated by the Worker from D1.
+
+
+## 7. Demo access and resilience
+
+- `DEMO_MODE=true` intentionally bypasses staff authorization for the public academic showcase. It must not be used with real customer/payment data.
+- Browser API requests have a bounded timeout. The floorplan paints local seed tables before awaiting the network, then refreshes from D1 when available.
+- When Worker requests fail due to timeout/network/CORS/5xx, the customer and workspace UI can switch to browser-local demo storage. Validation/conflict 4xx responses remain visible.
+- `orders.delivery_address` stores optional takeaway delivery/pickup notes and is forwarded to the Telegram notification formatter.
+- Telegram message data is HTML-escaped; copyable fields use `<code>`, narrative notes use `<blockquote>` and fee totals use `<pre>`.
