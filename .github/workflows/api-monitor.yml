@@ -36,9 +36,9 @@ jobs:
             } finally { clearTimeout(timeout); }
           }
           const health = await get('/api/health');
-          const databaseReady = health.database === 'connected' || health.databaseConfigured === true;
+          const databaseReady = health.database === 'connected' && health.schema === 'ready';
           if (health.status !== 'ok' || !databaseReady) throw new Error('Health check did not confirm a ready API + D1 database.');
           const menu = await get('/api/menu');
           if (!Array.isArray(menu) || menu.length < 1) throw new Error('Menu endpoint did not return products.');
-          console.log(`✅ Worker API ready · ${menu.length} menu products · ${health.timestamp || 'health confirmed'}`);
+          console.log(`✅ Worker API + D1 schema ready · ${menu.length} menu products · ${health.timestamp || 'health confirmed'}`);
           NODE
