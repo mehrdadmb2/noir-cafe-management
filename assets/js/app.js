@@ -15,7 +15,10 @@
   const EXTRA_OPTIONS = [
     {id:'extra-shot',label:'شات اضافه',price:25000},
     {id:'vanilla',label:'سیروپ وانیل',price:18000},
-    {id:'whipped',label:'خامه',price:15000}
+    {id:'whipped',label:'خامه',price:15000},
+    {id:'caramel',label:'سیروپ کارامل',price:20000},
+    {id:'cinnamon',label:'دارچین',price:8000},
+    {id:'chocolate',label:'سس شکلات',price:18000}
   ];
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
@@ -182,8 +185,8 @@
   function showProduct(id) {
     const item=productById(id); if(!item) return;
     state.currentProduct=item;
-    const hotDefault=item.category==='cold'||item.id==='iced-matcha'?'iced':'hot';
-    const showTemperature=item.category==='coffee'&&Boolean(item.iced);
+    const hotDefault=item.coldOnly?'iced':'hot';
+    const showTemperature=Boolean(item.iced)&&!item.coldOnly;
     const showMilk=Boolean(item.milkable);
     const showExtras=item.station==='bar';
     $('#productModalContent').innerHTML=`<div class="product-detail">
@@ -205,7 +208,7 @@
     const root=$('#productModalContent');
     return {
       size:$('input[name="size"]:checked',root)?.value || 'regular',
-      temperature:$('input[name="temperature"]:checked',root)?.value || 'hot',
+      temperature:$('input[name="temperature"]:checked',root)?.value || (state.currentProduct?.coldOnly?'iced':'hot'),
       milk:$('input[name="milk"]:checked',root)?.value || 'regular',
       extras:$$('input[name="extras"]:checked',root).map(x=>x.value),
       note:$('#productNote',root)?.value.trim() || ''
@@ -248,8 +251,12 @@
       return {id:uid(),productId:line.id,productName:item.name,quantity:line.quantity,unitPrice:line.unitPrice,lineTotal:line.unitPrice*line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note,station:item.station};
     });
     const service=serviceFee(sub);
-    const order={id:uid(),number,customerName:payload.customerName,phone:digits(payload.phone),fulfillment:payload.fulfillment,tableNo:payload.tableNo,seatNo:payload.seatNo,notes:payload.notes,items:orderItems,subtotal:sub,serviceFee:service,total:sub+service,paymentMethod:payload.paymentMethod,paymentStatus:payload.paymentMethod==='counter'?'pending':'pending',paymentReference:null,status:'received',createdAt:now.toISOString(),updatedAt:now.toISOString(),tickets:[]};
-    const addTicket=(station,items)=>{if(!items.length)return;order.tickets.push({id:uid(),station,status:'queued',items:JSON.parse(JSON.stringify(items)),createdAt:now.toISOString()});};
+    const tableFee=payload.fulfillment==='dinein'?Math.max(0,Number(payload.tableFee||0)):0;
+    const barMinutes=orderItems.filter(x=>x.station==='bar').reduce((sum,x)=>sum+Math.max(2,Number(productById(x.productId||x.id)?.prepMinutes||4)),0);
+    const kitchenMinutes=orderItems.filter(x=>x.station==='kitchen').reduce((sum,x)=>sum+Math.max(2,Number(productById(x.productId||x.id)?.prepMinutes||5)),0);
+    const prepMinutes=Math.max(4,Math.min(38,Math.max(barMinutes,kitchenMinutes)+2));
+    const order={id:uid(),number,customerName:payload.customerName,phone:digits(payload.phone),fulfillment:payload.fulfillment,tableId:payload.tableId,tableNo:payload.tableNo,seatNo:payload.seatNo,partySize:payload.partySize||2,notes:payload.notes,items:orderItems,subtotal:sub,serviceFee:service,tableFee,total:sub+service+tableFee,paymentMethod:payload.paymentMethod,paymentStatus:'pending',paymentReference:null,status:'received',createdAt:now.toISOString(),updatedAt:now.toISOString(),prepMinutes,estimatedReadyAt:new Date(now.getTime()+prepMinutes*60000).toISOString(),tickets:[]};
+    const addTicket=(station,items)=>{if(!items.length)return;const stationMinutes=items.reduce((sum,x)=>sum+Math.max(2,Number(productById(x.productId||x.id)?.prepMinutes||5)),0);order.tickets.push({id:uid(),station,status:'queued',items:JSON.parse(JSON.stringify(items)),createdAt:now.toISOString(),estimatedMinutes:stationMinutes});};
     addTicket('customer',orderItems);addTicket('cashier',orderItems);addTicket('bar',orderItems.filter(x=>x.station==='bar'));addTicket('kitchen',orderItems.filter(x=>x.station==='kitchen'));
     state.orders.unshift(order);persistOrders();return order;
   }
@@ -260,12 +267,12 @@
     const form=event.currentTarget;const data=new FormData(form);
     const customerName=String(data.get('customerName')||'').trim();
     const phone=digits(data.get('phone')||'').replace(/[^0-9+]/g,'');
-    const fulfillment=data.get('fulfillment');const tableNo=String(data.get('tableNo')||'').trim();const seatNo=String(data.get('seatNo')||'').trim();
+    const fulfillment=data.get('fulfillment');const tableNo=String(data.get('tableNo')||'').trim();const seatNo=String(data.get('seatNo')||'').trim();const tableId=String(data.get('tableId')||'').trim();const tableFee=Number(data.get('tableFee')||0);const partySize=Number(data.get('partySize')||2);
     if(customerName.length<2){showToast('نام مشتری را کامل وارد کنید.','error');return;}
     if(phone.replace(/\D/g,'').length<10){showToast('شماره تماس واردشده معتبر نیست.','error');return;}
-    if(fulfillment==='dinein'&&(!tableNo||!seatNo)){showToast('برای سرو داخل کافه، شماره میز و صندلی لازم است.','error');return;}
+    if(fulfillment==='dinein'&&(!tableNo||!seatNo||!tableId)){showToast('برای سرو داخل کافه، ابتدا میز و صندلی را از روی نقشه انتخاب کن.','error');return;}
     const paymentMethod=data.get('paymentMethod');
-    const payload={customerName,phone,fulfillment,tableNo:fulfillment==='dinein'?tableNo:'',seatNo:fulfillment==='dinein'?seatNo:'',notes:String(data.get('notes')||'').trim(),paymentMethod,items:state.cart.map(line=>({productId:line.id,quantity:line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note}))};
+    const payload={customerName,phone,fulfillment,tableId:fulfillment==='dinein'?tableId:'',tableFee:fulfillment==='dinein'?tableFee:0,partySize,tableNo:fulfillment==='dinein'?tableNo:'',seatNo:fulfillment==='dinein'?seatNo:'',notes:String(data.get('notes')||'').trim(),paymentMethod,items:state.cart.map(line=>({productId:line.id,quantity:line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note}))};
     const submit=$('#submitOrder');submit.disabled=true;submit.innerHTML='در حال ثبت سفارش…';
     try {
       let order;
@@ -334,8 +341,8 @@
     }).join(''):`<div class="receipt-line"><span>آیتمی برای این ایستگاه ثبت نشده است.</span></div>`;
     const showTotals=station==='customer'||station==='cashier';
     return `<div class="receipt-brand"><div><b>NOIR CAFÉ</b><small>COFFEE · SLOW DOWN · REPEAT</small></div><strong>${escapeHTML(stationName)}</strong></div>
-      <div class="receipt-meta"><span>شماره سفارش</span><b>${escapeHTML(order.number)}</b><span>مشتری</span><b>${escapeHTML(order.customerName)}</b><span>زمان ثبت</span><b>${escapeHTML(formatDate(order.createdAt||order.created_at))}</b><span>روش دریافت</span><b>${order.fulfillment==='dinein'?'سرو داخل کافه':'بیرون‌بر'}</b>${order.fulfillment==='dinein'?`<span>میز / صندلی</span><b>${escapeHTML(order.tableNo||order.table_no||'—')} / ${escapeHTML(order.seatNo||order.seat_no||'—')}</b>`:''}${station==='customer'||station==='cashier'?`<span>پرداخت</span><b>${order.paymentStatus==='paid'||order.payment_status==='paid'?'تأیید شده':'در انتظار صندوق'}</b>`:''}</div>
-      <div class="receipt-lines">${lines}</div>${showTotals?`<div class="receipt-totals"><div class="receipt-line"><span>جمع سفارش</span><b>${money(order.subtotal)}</b></div><div class="receipt-line"><span>سرویس نمایشی</span><b>${money(order.serviceFee??order.service_fee??0)}</b></div><div class="receipt-total"><span>مبلغ نهایی</span><b>${money(order.total)}</b></div></div>`:''}
+      <div class="receipt-meta"><span>شماره سفارش</span><b>${escapeHTML(order.number)}</b><span>مشتری</span><b>${escapeHTML(order.customerName)}</b><span>زمان ثبت</span><b>${escapeHTML(formatDate(order.createdAt||order.created_at))}</b><span>روش دریافت</span><b>${order.fulfillment==='dinein'?'سرو داخل کافه':'بیرون‌بر'}</b>${order.fulfillment==='dinein'?`<span>میز / صندلی</span><b>${escapeHTML(order.tableNo||order.table_no||'—')} / ${escapeHTML(order.seatNo||order.seat_no||'—')}</b>`:''}${station==='customer'||station==='cashier'?`<span>زمان تخمینی</span><b>${new Intl.NumberFormat('fa-IR').format(order.prepMinutes||order.prep_minutes||8)} دقیقه · ${order.estimatedReadyAt||order.estimated_ready_at?escapeHTML(formatDate(order.estimatedReadyAt||order.estimated_ready_at)):'—'}</b><span>پرداخت</span><b>${order.paymentStatus==='paid'||order.payment_status==='paid'?'تأیید شده':'در انتظار صندوق'}</b>`:''}</div>
+      <div class="receipt-lines">${lines}</div>${showTotals?`<div class="receipt-totals"><div class="receipt-line"><span>جمع سفارش</span><b>${money(order.subtotal)}</b></div><div class="receipt-line"><span>سرویس نمایشی</span><b>${money(order.serviceFee??order.service_fee??0)}</b></div>${Number(order.tableFee??order.table_fee??0)>0?`<div class="receipt-line"><span>هزینه فضای ویژه</span><b>${money(order.tableFee??order.table_fee)}</b></div>`:''}<div class="receipt-total"><span>مبلغ نهایی</span><b>${money(order.total)}</b></div></div>`:''}
       <div class="receipt-foot">${station==='customer'?'از انتخاب شما سپاسگزاریم · برای پیگیری شماره سفارش را نگه دارید.':station==='cashier'?'نسخه صندوق · کنترل پرداخت و تحویل':'برای آماده‌سازی دقیق سفارش، جزئیات بالا را بررسی کنید.'}<br>DEMO RECEIPT · NOT A REAL PAYMENT</div>`;
   }
 
@@ -440,6 +447,22 @@
   }
   function logoutAdmin(){state.adminKey='';state.adminOrders=[];clearSession('noir-admin-key');$('#adminLogin').hidden=false;$('#adminDashboard').hidden=true;closeModal('adminModal');showToast('از پنل مدیریت خارج شدید.');}
 
+  async function openCheckoutFloorplan(){
+    const party=Number($('#checkoutPartySize')?.value||2);
+    const date=new Date(), dateText=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    const time=`${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+    try{
+      await window.NOIRFloorplan.refresh('#checkoutFloorplan',{date:dateText,time,party,mode:'order',onConfirm:(table,seat,seats)=>{
+        if(!table)return;
+        const seatList=seats||[seat];
+        $('#checkoutTableNo').value=table.number;$('#checkoutSeatNo').value=seatList.join(',');$('#checkoutTableId').value=table.id;$('#checkoutTableFee').value=String(table.price||0);
+        $('#checkoutTableSummary').innerHTML=`<strong>میز ${escapeHTML(table.number)}</strong> · صندلی ${seatList.map(n=>new Intl.NumberFormat('fa-IR').format(n)).join('، ')} · ${escapeHTML(table.zoneLabel)}${table.price?` · ${money(table.price)}`:''}`;
+        $('#checkoutTableSummary').classList.add('has-selection');$('#checkoutTotal').textContent=money(cartTotal()+Number(table.price||0));closeModal('floorplanModal');showToast('میز و صندلی انتخاب شد.','success');
+      }});
+    }catch(error){showToast(error.message||'نقشه سالن بارگذاری نشد.','error');}
+    openModal('floorplanModal');
+  }
+
   function setupEvents(){
     $('#categoryTabs').addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;state.category=button.dataset.category;$$('.category-tab').forEach(x=>x.classList.toggle('is-active',x===button));renderMenu();});
     $('#menuSearch').addEventListener('input',event=>{state.search=event.target.value;renderMenu();});
@@ -455,8 +478,10 @@
     $('#cartOpen').addEventListener('click',openCart);$('#dockCart').addEventListener('click',openCart);$('#cartClose').addEventListener('click',closeCart);$('#drawerBackdrop').addEventListener('click',closeCart);
     $('#emptyBrowse').addEventListener('click',()=>{closeCart();document.getElementById('menu').scrollIntoView({behavior:'smooth'});});
     $('#checkoutStart').addEventListener('click',()=>{if(!state.cart.length)return;closeCart();renderCart();openModal('checkoutModal');});
-    $$('[name="fulfillment"]').forEach(input=>input.addEventListener('change',()=>{$('#tableFields').style.display=$('[name="fulfillment"]:checked').value==='dinein'?'grid':'none';}));
+    $$('[name="fulfillment"]').forEach(input=>input.addEventListener('change',()=>{const dinein=$('[name="fulfillment"]:checked').value==='dinein';$('#tableFields').style.display=dinein?'grid':'none';if(!dinein){$('#checkoutTableNo').value='';$('#checkoutSeatNo').value='';$('#checkoutTableId').value='';$('#checkoutTableFee').value='0';$('#checkoutTableSummary').textContent='میز برای سفارش بیرون‌بر لازم نیست';$('#checkoutTotal').textContent=money(cartTotal());}}));
     $('#checkoutForm').addEventListener('submit',submitCheckout);
+    $('#openFloorplan')?.addEventListener('click',openCheckoutFloorplan);
+    $('#checkoutPartySize')?.addEventListener('change',()=>{if($('#floorplanModal').classList.contains('is-open'))openCheckoutFloorplan();});
     $('#simulatePaymentSuccess').addEventListener('click',()=>processDemoPayment(true));$('#simulatePaymentFail').addEventListener('click',()=>processDemoPayment(false));
     $('#receiptDone').addEventListener('click',()=>{const fromAdmin=$('#adminModal').classList.contains('is-open');closeModal('receiptModal');if(fromAdmin)return;document.getElementById('tracking').scrollIntoView({behavior:'smooth',block:'center'});if(state.currentOrder){$('#trackingForm [name="orderNumber"]').value=state.currentOrder.number;$('#trackingForm [name="phone"]').value=state.currentOrder.phone||'';}});
     $('#ticketTabs').addEventListener('click',event=>{const tab=event.target.closest('[data-ticket]');if(!tab)return;state.activeTicket=tab.dataset.ticket;$$('.ticket-tab').forEach(x=>x.classList.toggle('is-active',x===tab));renderReceiptTicket();});

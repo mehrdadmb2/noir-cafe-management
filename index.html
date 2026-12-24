@@ -15,6 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="assets/images/hero-cappuccino.webp">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/floorplan.css">
+  <link rel="stylesheet" href="assets/css/experience.css">
+  <link rel="stylesheet" href="assets/css/premium-overrides.css">
   <title>NOIR Café | کافه نوآر</title>
 </head>
 <body>
@@ -42,6 +45,7 @@
       <a class="nav-link" href="#menu">منو</a>
       <a class="nav-link" href="#story">داستان ما</a>
       <a class="nav-link" href="#tracking">پیگیری سفارش</a>
+      <a class="nav-link" href="reserve.html">رزرو میز</a>
     </nav>
 
     <div class="header-actions">
@@ -64,21 +68,21 @@
         <p class="hero-description">در نوآر، قهوه فقط یک نوشیدنی نیست؛ فرصتی‌ست برای آرام‌تر شدن، گفت‌وگوهای بهتر و ساختن لحظه‌هایی که ارزش ماندن دارند.</p>
         <div class="hero-actions">
           <a class="button button-primary magnetic" href="#menu"><span>منوی کافه را ببین</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-          <a class="button button-ghost" href="#story"><span class="play-icon">▶</span> قصه‌ی نوآر</a>
+          <a class="button button-ghost" href="reserve.html"><span class="play-icon">✦</span> رزرو میز دلخواه</a>
         </div>
         <div class="hero-proof">
           <div class="proof-item"><b>۴.۹</b><span>امتیاز تجربه</span><div class="stars">★★★★★</div></div>
           <span class="proof-divider"></span>
           <div class="proof-item"><b>۱۰۰٪</b><span>دانه تازه‌برشت</span></div>
           <span class="proof-divider"></span>
-          <div class="proof-item"><b>۱۵+</b><span>انتخاب خوش‌طعم</span></div>
+          <div class="proof-item"><b>۵۰+</b><span>انتخاب خوش‌طعم</span></div>
         </div>
       </div>
 
       <div class="hero-art reveal" data-delay="120">
         <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
         <div class="hero-photo-frame">
-          <img src="assets/images/hero-cappuccino.webp" alt="کاپوچینوی تازه با لاته آرت روی میز کافه" fetchpriority="high">
+          <img src="assets/images/cafe-interior.webp" alt="فضای لوکس نوآر با آکواریوم، پنجره و بار قهوه" fetchpriority="high">
           <div class="photo-shade"></div>
           <div class="hero-photo-caption"><span class="caption-kicker">SIGNATURE BLEND</span><strong>یک مکثِ خوش‌عطر</strong><small>آرام، متعادل و ماندگار</small></div>
         </div>
@@ -100,17 +104,28 @@
     <section class="menu-section section-wrap" id="menu">
       <div class="section-heading reveal">
         <div><div class="eyebrow"><span class="eyebrow-line"></span> THE NOIR MENU</div><h2>انتخاب کن، <span>لذت ببر.</span></h2><p>از یک اسپرسوی جدی تا دسری که دلت نمی‌آید با کسی تقسیمش کنی.</p></div>
-        <div class="menu-heading-side"><span class="menu-count" id="menuCount">۱۵ انتخاب خوش‌طعم</span><span class="open-state"><i></i> پذیرش سفارش آنلاین</span></div>
+        <div class="menu-heading-side"><span class="menu-count" id="menuCount">۵۰ انتخاب خوش‌طعم</span><span class="open-state"><i></i> پذیرش سفارش آنلاین</span></div>
       </div>
 
       <div class="menu-toolbar reveal">
         <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="دسته‌بندی منو">
-          <button class="category-tab is-active" data-category="all" type="button">همه <span>۱۵</span></button>
-          <button class="category-tab" data-category="coffee" type="button">قهوه <span>۶</span></button>
-          <button class="category-tab" data-category="cold" type="button">نوشیدنی سرد <span>۳</span></button>
-          <button class="category-tab" data-category="tea" type="button">چای و ماچا <span>۱</span></button>
-          <button class="category-tab" data-category="dessert" type="button">دسر <span>۴</span></button>
-          <button class="category-tab" data-category="food" type="button">خوراکی <span>۱</span></button>
+          <button class="category-tab is-active" data-category="all" type="button">همه <span>۵۰</span></button>
+          <button class="category-tab" data-category="coffee" type="button">قهوه و اسپرسو <span>۱۱</span></button>
+          <button class="category-tab" data-category="brew" type="button">قهوه دمی <span>۲</span></button>
+          <button class="category-tab" data-category="coldcoffee" type="button">قهوه سرد <span>۴</span></button>
+          <button class="category-tab" data-category="hot" type="button">نوشیدنی گرم <span>۲</span></button>
+          <button class="category-tab" data-category="tea" type="button">چای و دمنوش <span>۳</span></button>
+          <button class="category-tab" data-category="matcha" type="button">ماچا <span>۲</span></button>
+          <button class="category-tab" data-category="frappe" type="button">فراپه <span>۲</span></button>
+          <button class="category-tab" data-category="smoothie" type="button">اسموتی و شیک <span>۳</span></button>
+          <button class="category-tab" data-category="mocktail" type="button">ماکتیل <span>۲</span></button>
+          <button class="category-tab" data-category="cake" type="button">کیک و شیرینی <span>۳</span></button>
+          <button class="category-tab" data-category="cheesecake" type="button">چیزکیک <span>۳</span></button>
+          <button class="category-tab" data-category="dessert" type="button">دسر ویژه <span>۲</span></button>
+          <button class="category-tab" data-category="pastry" type="button">شیرینی و نانوایی <span>۳</span></button>
+          <button class="category-tab" data-category="breakfast" type="button">صبحانه <span>۲</span></button>
+          <button class="category-tab" data-category="sandwich" type="button">غذای سبک <span>۴</span></button>
+          <button class="category-tab" data-category="special" type="button">ویژه و فصلی <span>۱</span></button>
         </div>
         <label class="menu-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="menuSearch" type="search" placeholder="چی میل دارید؟" autocomplete="off"><kbd>⌕</kbd></label>
       </div>
@@ -169,8 +184,8 @@
 
   <footer class="site-footer section-wrap">
     <div class="footer-brand"><a class="brand" href="#top"><span class="brand-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 25h34v13c0 10-7 17-17 17S15 48 15 38V25Z"/><path d="M49 29h5a8 8 0 0 1 0 16h-7"/><path d="M12 57h42"/><path d="M25 15c-4-5 4-7 1-12M36 15c-4-5 4-7 1-12"/></svg></span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><p>جایی برای جرعه‌ای آرامش، میان شلوغی روز.</p></div>
-    <div class="footer-links"><b>دسترسی سریع</b><a href="#menu">منوی کافه</a><a href="#story">داستان ما</a><a href="#tracking">پیگیری سفارش</a></div>
-    <div class="footer-contact"><b>ساعت کاری نمایشی</b><span>هر روز · ۰۸:۰۰ تا ۲۳:۰۰</span><span>تهران، خیابان تجربه، پلاک ۲۴</span><button type="button" class="footer-admin admin-open">ورود به پنل مدیریت ←</button></div>
+    <div class="footer-links"><b>دسترسی سریع</b><a href="#menu">منوی کافه</a><a href="#story">داستان ما</a><a href="#tracking">پیگیری سفارش</a><a href="reserve.html">رزرو میز</a><a href="admin.html">داشبورد مدیریت</a></div>
+    <div class="footer-contact"><b>ساعت کاری نمایشی</b><span>هر روز · ۰۸:۰۰ تا ۲۳:۰۰</span><span>تهران، خیابان تجربه، پلاک ۲۴</span><button type="button" class="footer-admin admin-open">مدیریت سریع ←</button><a href="cashier.html">صندوق</a><a href="bar.html">بار قهوه</a><a href="kitchen.html">آشپزخانه</a><a href="waiter.html">گارسون‌ها</a><a href="host.html">پذیرش و میزبان</a></div>
     <div class="footer-bottom"><span>© 2026 NOIR Café · پروژه آموزشی مهندسی نرم‌افزار ۲</span><span class="footer-tech">GitHub Pages <i>+</i> Cloudflare Workers <i>+</i> D1</span></div>
   </footer>
 
@@ -189,11 +204,13 @@
   <div class="modal-layer" id="checkoutModal" aria-hidden="true"><div class="modal-card checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="close-button modal-close" type="button" aria-label="بستن">×</button><div class="modal-heading"><span class="eyebrow">ALMOST THERE</span><h3 id="checkoutTitle">ثبت سفارش و پرداخت</h3><p>اطلاعات تحویل را وارد کن تا سفارش برای کافه ارسال شود.</p></div><form id="checkoutForm" class="checkout-form">
     <div class="form-grid"><label>نام و نام خانوادگی<input name="customerName" required maxlength="80" placeholder="مثلاً مریم رضایی"></label><label>شماره تماس<input name="phone" required inputmode="tel" maxlength="16" placeholder="09xxxxxxxxx"></label></div>
     <fieldset class="form-fieldset"><legend>روش دریافت سفارش</legend><div class="choice-row"><label class="choice-card"><input type="radio" name="fulfillment" value="dinein" checked><span class="choice-icon">⌂</span><b>سرو در کافه</b><small>میز و صندلی مشخص</small></label><label class="choice-card"><input type="radio" name="fulfillment" value="takeaway"><span class="choice-icon">♧</span><b>بیرون‌بر</b><small>تحویل از پیشخوان</small></label></div></fieldset>
-    <div class="form-grid table-fields" id="tableFields"><label>شماره میز<input name="tableNo" inputmode="numeric" placeholder="مثلاً ۰۷"></label><label>شماره صندلی<input name="seatNo" placeholder="مثلاً B۲"></label></div>
+    <div class="table-fields" id="tableFields"><input type="hidden" name="tableNo" id="checkoutTableNo"><input type="hidden" name="seatNo" id="checkoutSeatNo"><input type="hidden" name="tableId" id="checkoutTableId"><input type="hidden" name="tableFee" id="checkoutTableFee" value="0"><div class="checkout-table-choice"><div><b id="checkoutTableSummary">هنوز میز و صندلی انتخاب نشده</b><small>از نقشه گرافیکی کافه میز، فضای VIP یا کنار آکواریوم را انتخاب کن.</small></div><label class="party-size-label">مهمان‌ها <select name="partySize" id="checkoutPartySize"><option value="1">۱</option><option value="2" selected>۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option></select></label><button class="button button-outline" type="button" id="openFloorplan">انتخاب روی نقشه ↗</button></div></div>
     <label>توضیحات سفارش <span class="optional">اختیاری</span><textarea name="notes" rows="2" maxlength="300" placeholder="مثلاً لطفاً شکر اضافه نشود…"></textarea></label>
     <fieldset class="form-fieldset"><legend>روش پرداخت</legend><label class="payment-choice"><input type="radio" name="paymentMethod" value="online_demo" checked><span class="payment-icon">▣</span><span><b>پرداخت آنلاین نمایشی</b><small>تأیید تراکنش کاملاً آزمایشی</small></span><i class="recommended-tag">پیشنهادی</i></label><label class="payment-choice"><input type="radio" name="paymentMethod" value="counter"><span class="payment-icon">♧</span><span><b>پرداخت در صندوق</b><small>تسویه هنگام دریافت سفارش</small></span></label></fieldset>
     <div class="checkout-total"><span>مبلغ نهایی</span><b id="checkoutTotal">۰ تومان</b></div><button class="button button-primary submit-order" type="submit" id="submitOrder">ثبت سفارش و ادامه <span>←</span></button><p class="form-disclaimer">این یک درگاه پرداخت شبیه‌سازی‌شده برای پروژه دانشگاهی است و تراکنش مالی واقعی انجام نمی‌دهد.</p>
   </form></div></div>
+
+  <div class="modal-layer" id="floorplanModal" aria-hidden="true"><div class="modal-card floorplan-modal-card" role="dialog" aria-modal="true" aria-labelledby="floorplanModalTitle"><button class="close-button modal-close" type="button" aria-label="بستن">×</button><div class="modal-heading"><span class="eyebrow">NOIR FLOOR PLAN</span><h3 id="floorplanModalTitle">میز و صندلی دلخواهت را انتخاب کن</h3><p>میزهای آزاد روشن هستند؛ وضعیت و ظرفیت هر میز روی نقشه مشخص است.</p></div><div id="checkoutFloorplan" class="floorplan-mount"></div></div></div>
 
   <div class="modal-layer" id="paymentModal" aria-hidden="true"><div class="modal-card payment-modal" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><button class="close-button modal-close" type="button" aria-label="بستن">×</button><div class="payment-gateway-head"><span class="payment-gateway-mark">▣</span><div><span class="eyebrow">NOIR DEMO GATEWAY</span><h3 id="paymentTitle">درگاه پرداخت نمایشی</h3></div><span class="gateway-lock">⌑ امن</span></div><div class="gateway-card"><div class="gateway-card-top"><span>NOIR BANK · DEMO</span><span>◉</span></div><div class="gateway-card-number">۶۰۳۷　••••　••••　۱۲۳۴</div><div class="gateway-card-bottom"><span>TEST TRANSACTION</span><b id="gatewayAmount">۰ تومان</b></div></div><div class="gateway-summary"><span>شماره سفارش</span><b id="gatewayOrderNumber">—</b></div><div class="gateway-summary"><span>مبلغ قابل پرداخت</span><b id="gatewayTotal">۰ تومان</b></div><p class="gateway-disclaimer">این صفحه فقط وضعیت یک تراکنش فرضی را شبیه‌سازی می‌کند؛ هیچ اطلاعات کارت واقعی وارد یا پردازش نمی‌شود.</p><div class="gateway-actions"><button class="button button-outline" id="simulatePaymentFail" type="button">شبیه‌سازی تراکنش ناموفق</button><button class="button button-primary" id="simulatePaymentSuccess" type="button">تأیید پرداخت آزمایشی ✓</button></div><div class="gateway-result" id="gatewayResult" aria-live="polite"></div></div></div>
 
@@ -212,6 +229,8 @@
   <div id="printArea" class="print-area" aria-hidden="true"></div>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/menu.js"></script>
+  <script src="assets/js/floorplan-data.js"></script>
+  <script src="assets/js/floorplan.js"></script>
   <script src="assets/js/app.js" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 # Comma-separated exact origins. GitHub Pages origin + common local Live Server origins.
-ALLOWED_ORIGIN = "https://mehrdadmb2.github.io,http://localhost:5500,http://127.0.0.1:5500"
+ALLOWED_ORIGIN = "https://mehrdadmb2.github.io,http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,http://127.0.0.1:8000"
 
 [[d1_databases]]
 binding = "DB"

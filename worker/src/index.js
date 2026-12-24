@@ -3,7 +3,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
-const API_VERSION = '1.1.0';
+const API_VERSION = '1.2.0';
 const API_PUBLIC_URL = 'https://noir-cafe-api.game-developer-mb.workers.dev';
 const REPOSITORY_URL = 'https://github.com/mehrdadmb2/noir-cafe-management';
 const now = () => new Date().toISOString();
@@ -12,10 +12,11 @@ const datePart = () => new Date().toISOString().slice(2, 10).replaceAll('-', '')
 const digitsOnly = value => String(value ?? '').replace(/[^0-9]/g, '');
 const asText = (value, max = 300) => String(value ?? '').trim().slice(0, max);
 const asInt = value => Number.parseInt(value, 10);
-const extraPrices = { 'extra-shot': 25000, vanilla: 18000, whipped: 15000 };
-const ICED_IDS = new Set(['americano', 'latte', 'mocha', 'iced-latte', 'cold-brew', 'iced-matcha', 'hibiscus']);
-const MILK_IDS = new Set(['cappuccino', 'latte', 'mocha', 'iced-latte', 'iced-matcha']);
-const COLD_ONLY_IDS = new Set(['iced-latte', 'cold-brew', 'iced-matcha', 'hibiscus']);
+const extraPrices = { 'extra-shot': 25000, vanilla: 18000, whipped: 15000, caramel: 20000, cinnamon: 8000, chocolate: 18000 };
+const ICED_IDS = new Set(['americano','latte','mocha','caramel-macchiato','spanish-latte','vanilla-latte','cold-brew','iced-latte','iced-americano','espresso-tonic','hibiscus','iced-matcha','caramel-frappe','mocha-frappe','berry-smoothie','mango-smoothie','vanilla-milkshake','virgin-mojito','berry-mocktail']);
+const MILK_IDS = new Set(['cappuccino','latte','flat-white','cortado','mocha','caramel-macchiato','spanish-latte','vanilla-latte','iced-latte','iced-matcha','hot-chocolate','chai-latte','masala-tea','matcha-latte','caramel-frappe','mocha-frappe','mango-smoothie','vanilla-milkshake']);
+const COLD_ONLY_IDS = new Set(['cold-brew','iced-latte','iced-americano','espresso-tonic','iced-matcha','caramel-frappe','mocha-frappe','berry-smoothie','mango-smoothie','vanilla-milkshake','virgin-mojito','berry-mocktail']);
+const reservationStatuses = new Set(['pending','confirmed','arrived','seated','completed','cancelled','no_show']);
 const statusValues = new Set(['received', 'preparing', 'ready', 'served', 'cancelled']);
 const ticketStatusValues = new Set(['queued', 'in_progress', 'done']);
 
@@ -80,7 +81,8 @@ function mapMenuRow(row) {
     category: row.category, category_label: row.category_label, categoryLabel: row.category_label,
     description: row.description, price: row.price, image: String(row.image || '').replace(/^menu\//, ''),
     badge: row.badge || '', station: row.station, sizes: row.station === 'bar',
-    iced: ICED_IDS.has(row.id), milkable: MILK_IDS.has(row.id)
+    iced: ICED_IDS.has(row.id), coldOnly: COLD_ONLY_IDS.has(row.id), milkable: MILK_IDS.has(row.id),
+    prepMinutes: Number(row.prep_minutes || 5), available: Boolean(row.available)
   };
 }
 
@@ -88,48 +90,29 @@ function mapItem(row) {
   let extras = [];
   try { extras = JSON.parse(row.extras_json || '[]'); } catch { /* ignore malformed legacy row */ }
   return {
-    id: row.id,
-    productId: row.product_id,
-    productName: row.product_name,
-    quantity: row.quantity,
-    size: row.size,
-    milk: row.milk,
-    temperature: row.temperature,
-    extras,
-    note: row.item_note || '',
-    unitPrice: row.unit_price,
-    lineTotal: row.line_total,
-    station: row.station
+    id: row.id, productId: row.product_id, productName: row.product_name,
+    quantity: row.quantity, size: row.size, milk: row.milk, temperature: row.temperature,
+    extras, note: row.item_note || '', unitPrice: row.unit_price, lineTotal: row.line_total,
+    station: row.station, prepMinutes: Number(row.prep_minutes || 0)
   };
 }
 
 function mapTicket(row) {
   let payload = [];
   try { payload = JSON.parse(row.payload_json || '[]'); } catch { /* ignore malformed legacy row */ }
-  return { id: row.id, station: row.station, status: row.status, items: payload, createdAt: row.created_at, updatedAt: row.updated_at };
+  return { id: row.id, station: row.station, status: row.status, items: payload, createdAt: row.created_at, updatedAt: row.updated_at, estimatedMinutes: Number(row.estimated_minutes || 5) };
 }
 
 function mapOrder(row, items = [], tickets = []) {
   return {
-    id: row.id,
-    number: row.number,
-    customerName: row.customer_name,
-    phone: row.phone,
-    fulfillment: row.fulfillment,
-    tableNo: row.table_no || '',
-    seatNo: row.seat_no || '',
-    notes: row.notes || '',
-    subtotal: row.subtotal,
-    serviceFee: row.service_fee,
-    total: row.total,
-    paymentMethod: row.payment_method,
-    paymentStatus: row.payment_status,
-    paymentReference: row.payment_reference || null,
-    status: row.status,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    items,
-    tickets
+    id: row.id, number: row.number, customerName: row.customer_name, phone: row.phone,
+    fulfillment: row.fulfillment, tableId: row.table_id || '', tableNo: row.table_no || '', seatNo: row.seat_no || '',
+    partySize: Number(row.party_size || 2), notes: row.notes || '', tableFee: Number(row.table_fee || 0), subtotal: row.subtotal,
+    serviceFee: row.service_fee, total: row.total, paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status, paymentReference: row.payment_reference || null,
+    status: row.status, createdAt: row.created_at, updatedAt: row.updated_at,
+    prepMinutes: Number(row.prep_minutes || 8), estimatedReadyAt: row.estimated_ready_at || null,
+    items, tickets
   };
 }
 
@@ -147,8 +130,11 @@ async function createOrder(request, env) {
   const customerName = asText(body.customerName, 80);
   const phone = digitsOnly(body.phone);
   const fulfillment = body.fulfillment === 'takeaway' ? 'takeaway' : 'dinein';
+  const tableId = fulfillment === 'dinein' ? asText(body.tableId, 40) : '';
   const tableNo = fulfillment === 'dinein' ? asText(body.tableNo, 12) : '';
   const seatNo = fulfillment === 'dinein' ? asText(body.seatNo, 12) : '';
+  const partySize = Math.max(1, Math.min(10, asInt(body.partySize) || 2));
+  let tableFee = 0;
   const notes = asText(body.notes, 300);
   const paymentMethod = body.paymentMethod === 'counter' ? 'counter' : 'online_demo';
   const requestedItems = Array.isArray(body.items) ? body.items : [];
@@ -158,15 +144,26 @@ async function createOrder(request, env) {
   if (fulfillment === 'dinein' && (!tableNo || !seatNo)) throw new Error('برای سرو داخل کافه، میز و صندلی الزامی است.');
   if (!requestedItems.length || requestedItems.length > 30) throw new Error('سبد سفارش خالی یا بیش از حد بزرگ است.');
 
+  if (fulfillment === 'dinein' && tableId) {
+    const table = await env.DB.prepare('SELECT id,number,seats,active FROM cafe_tables WHERE id = ?').bind(tableId).first();
+    if (!table || !table.active) throw new Error('میز انتخاب‌شده دیگر فعال نیست.');
+    if (Number(table.seats) < partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
+    if (String(table.number) !== tableNo) throw new Error('شماره میز با نقشه سالن هماهنگ نیست. صفحه را تازه‌سازی کنید.');
+    const seatNumbers=[...new Set(seatNo.split(',').map(asInt).filter(n=>Number.isInteger(n)&&n>=1&&n<=Number(table.seats)))]; if(seatNumbers.length<partySize) throw new Error('برای تمام مهمان‌ها باید صندلی معتبر در همان میز انتخاب شود.');
+    tableFee = Number(table.reservation_fee || 0);
+  }
+
   const productIds = [...new Set(requestedItems.map(item => asText(item.productId, 80)).filter(Boolean))];
   const placeholders = productIds.map(() => '?').join(',');
   if (!productIds.length) throw new Error('محصول معتبری در سفارش وجود ندارد.');
-  const productsResult = await env.DB.prepare(`SELECT id, name, price, station, available FROM menu_items WHERE id IN (${placeholders})`).bind(...productIds).all();
+  const productsResult = await env.DB.prepare(`SELECT id,name,price,station,available,prep_minutes FROM menu_items WHERE id IN (${placeholders})`).bind(...productIds).all();
   const products = new Map((productsResult.results || []).map(row => [row.id, row]));
   if (products.size !== productIds.length) throw new Error('یک یا چند محصول در منو موجود نیست. صفحه را تازه‌سازی کنید.');
 
   const normalizedItems = [];
   let subtotal = 0;
+  let barMinutes = 0;
+  let kitchenMinutes = 0;
   for (const requested of requestedItems) {
     const productId = asText(requested.productId, 80);
     const product = products.get(productId);
@@ -174,45 +171,51 @@ async function createOrder(request, env) {
     if (!product || !product.available) throw new Error('یکی از محصولات در حال حاضر موجود نیست.');
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) throw new Error('تعداد هر محصول باید بین ۱ تا ۲۰ باشد.');
     const size = requested.size === 'large' ? 'large' : 'regular';
-    const milk = ['regular', 'oat', 'almond'].includes(requested.milk) ? requested.milk : 'regular';
-    const temperature = requested.temperature === 'iced' ? 'iced' : 'hot';
+    const milk = ['regular','oat','almond'].includes(requested.milk) ? requested.milk : 'regular';
+    const temperature = requested.temperature === 'iced' ? 'iced' : (COLD_ONLY_IDS.has(productId) ? 'iced' : 'hot');
     const rawExtras = Array.isArray(requested.extras) ? [...new Set(requested.extras.map(x => asText(x, 30)))] : [];
     if (size === 'large' && product.station !== 'bar') throw new Error('سایز بزرگ فقط برای نوشیدنی‌ها فعال است.');
     if (milk !== 'regular' && !MILK_IDS.has(productId)) throw new Error('نوع شیر انتخاب‌شده برای این محصول قابل استفاده نیست.');
     if (temperature === 'iced' && !ICED_IDS.has(productId)) throw new Error('دمای سرد برای این محصول فعال نیست.');
     if (COLD_ONLY_IDS.has(productId) && temperature !== 'iced') throw new Error('این محصول فقط به‌صورت سرد سرو می‌شود.');
     if (rawExtras.some(extra => !Object.hasOwn(extraPrices, extra)) || (rawExtras.length && product.station !== 'bar')) throw new Error('افزودنی انتخاب‌شده معتبر نیست.');
-    const extras = rawExtras;
     let unitPrice = product.price;
     if (size === 'large') unitPrice += 25000;
     if (milk === 'oat') unitPrice += 15000;
     if (milk === 'almond') unitPrice += 18000;
-    for (const extra of extras) unitPrice += extraPrices[extra];
+    for (const extra of rawExtras) unitPrice += extraPrices[extra];
     const lineTotal = unitPrice * quantity;
     subtotal += lineTotal;
+    const prepMinutes = Number(product.prep_minutes || (product.station === 'bar' ? 4 : 5));
+    const workMinutes = prepMinutes + Math.max(0, quantity - 1) * Math.ceil(prepMinutes * .25);
+    if (product.station === 'bar') barMinutes += workMinutes;
+    else kitchenMinutes += workMinutes;
     normalizedItems.push({
       id: id(), productId, productName: product.name, quantity, size, milk, temperature,
-      extras, note: asText(requested.note, 160), unitPrice, lineTotal, station: product.station
+      extras: rawExtras, note: asText(requested.note, 160), unitPrice, lineTotal,
+      station: product.station, prepMinutes
     });
   }
 
   const serviceFee = Math.round(subtotal * 0.05);
-  const total = subtotal + serviceFee;
+  const total = subtotal + serviceFee + tableFee;
   const orderId = id();
   const number = `NC-${datePart()}-${Math.floor(1000 + Math.random() * 9000)}`;
   const timestamp = now();
+  const prepMinutes = Math.max(4, Math.min(40, Math.max(barMinutes, kitchenMinutes) + (barMinutes && kitchenMinutes ? 2 : 1)));
+  const estimatedReadyAt = new Date(Date.now() + prepMinutes * 60000).toISOString();
   const ticketDefinitions = [
-    { station: 'customer', items: normalizedItems },
-    { station: 'cashier', items: normalizedItems },
-    { station: 'bar', items: normalizedItems.filter(item => item.station === 'bar') },
-    { station: 'kitchen', items: normalizedItems.filter(item => item.station === 'kitchen') }
+    { station: 'customer', items: normalizedItems, minutes: prepMinutes },
+    { station: 'cashier', items: normalizedItems, minutes: 1 },
+    { station: 'bar', items: normalizedItems.filter(item => item.station === 'bar'), minutes: Math.max(2, barMinutes) },
+    { station: 'kitchen', items: normalizedItems.filter(item => item.station === 'kitchen'), minutes: Math.max(2, kitchenMinutes) }
   ].filter(ticket => ticket.items.length);
 
   const statements = [env.DB.prepare(`INSERT INTO orders
-    (id,number,customer_name,phone,fulfillment,table_no,seat_no,notes,subtotal,service_fee,total,payment_method,payment_status,status,created_at,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
-      orderId, number, customerName, phone, fulfillment, tableNo, seatNo, notes,
-      subtotal, serviceFee, total, paymentMethod, 'pending', 'received', timestamp, timestamp
+    (id,number,customer_name,phone,fulfillment,table_id,table_no,seat_no,party_size,table_fee,notes,subtotal,service_fee,total,payment_method,payment_status,status,prep_minutes,estimated_ready_at,created_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
+      orderId, number, customerName, phone, fulfillment, tableId || null, tableNo, seatNo, partySize, tableFee, notes,
+      subtotal, serviceFee, total, paymentMethod, 'pending', 'received', prepMinutes, estimatedReadyAt, timestamp, timestamp
     )];
 
   for (const item of normalizedItems) {
@@ -224,21 +227,21 @@ async function createOrder(request, env) {
       ));
   }
 
-  const tickets = ticketDefinitions.map(ticket => ({ id: id(), station: ticket.station, status: 'queued', items: ticket.items, createdAt: timestamp, updatedAt: timestamp }));
+  const tickets = ticketDefinitions.map(ticket => ({ id:id(), station:ticket.station, status:'queued', items:ticket.items, createdAt:timestamp, updatedAt:timestamp, estimatedMinutes:ticket.minutes }));
   for (const ticket of tickets) {
-    statements.push(env.DB.prepare(`INSERT INTO tickets (id,order_id,station,status,payload_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?)`)
-      .bind(ticket.id, orderId, ticket.station, ticket.status, JSON.stringify(ticket.items), timestamp, timestamp));
+    statements.push(env.DB.prepare(`INSERT INTO tickets (id,order_id,station,status,payload_json,estimated_minutes,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)`)
+      .bind(ticket.id, orderId, ticket.station, ticket.status, JSON.stringify(ticket.items), ticket.estimatedMinutes, timestamp, timestamp));
   }
   statements.push(env.DB.prepare(`INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)`)
-    .bind(id(), orderId, 'system', 'order_created', 'سفارش ثبت شد و رسیدهای بخش‌های مربوط تولید شدند.', timestamp));
+    .bind(id(), orderId, 'system', 'order_created', `سفارش ثبت شد؛ زمان آماده‌سازی حدود ${prepMinutes} دقیقه برآورد شده است.`, timestamp));
   await env.DB.batch(statements);
 
   const order = {
-    id: orderId, number, customerName, phone, fulfillment, tableNo, seatNo, notes,
-    subtotal, serviceFee, total, paymentMethod, paymentStatus: 'pending', paymentReference: null,
-    status: 'received', createdAt: timestamp, updatedAt: timestamp, items: normalizedItems, tickets
+    id:orderId,number,customerName,phone,fulfillment,tableId,tableNo,seatNo,partySize,tableFee,notes,
+    subtotal,serviceFee,total,paymentMethod,paymentStatus:'pending',paymentReference:null,
+    status:'received',createdAt:timestamp,updatedAt:timestamp,prepMinutes,estimatedReadyAt,items:normalizedItems,tickets
   };
-  await notifyTelegram(env, `☕ سفارش جدید NOIR Café\n${number}\nمشتری: ${customerName}\nآیتم: ${normalizedItems.reduce((sum,item)=>sum+item.quantity,0)}\nمبلغ: ${total.toLocaleString('en-US')} تومان\n${fulfillment === 'dinein' ? `میز ${tableNo} / صندلی ${seatNo}` : 'بیرون‌بر'}`);
+  await notifyTelegram(env, `☕ سفارش جدید NOIR Café\n${number}\nمشتری: ${customerName}\nآیتم: ${normalizedItems.reduce((sum,item)=>sum+item.quantity,0)}\nزمان هدف: ${prepMinutes} دقیقه\nمبلغ: ${total.toLocaleString('en-US')} تومان\n${fulfillment === 'dinein' ? `میز ${tableNo} / صندلی ${seatNo}` : 'بیرون‌بر'}`);
   return order;
 }
 
@@ -265,6 +268,87 @@ async function demoPayment(request, env) {
   ]);
   if (outcome === 'success') await notifyTelegram(env, `✅ پرداخت آزمایشی تأیید شد\n${order.number}\nمبلغ: ${Number(order.total).toLocaleString('en-US')} تومان`);
   return { paymentStatus: outcome === 'success' ? 'paid' : 'failed', reference };
+}
+
+function timeMinutes(value) {
+  const [h,m] = String(value || '00:00').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+function overlaps(aStart,aDuration,bStart,bDuration) {
+  return aStart < bStart + bDuration && aStart + aDuration > bStart;
+}
+async function getFloorplan(env, params) {
+  requireDatabase(env);
+  const date = asText(params.get('date'),10) || now().slice(0,10);
+  const time = asText(params.get('time'),5) || '18:00';
+  const party = Math.max(1,Math.min(10,asInt(params.get('party')) || 2));
+  const duration = Math.max(30,Math.min(240,asInt(params.get('duration')) || 90));
+  const [tablesResult,resResult,ordersResult] = await Promise.all([
+    env.DB.prepare('SELECT * FROM cafe_tables WHERE active = 1 ORDER BY sort_order').all(),
+    env.DB.prepare("SELECT table_id,start_time,duration_minutes,status FROM reservations WHERE reservation_date = ? AND status NOT IN ('cancelled','completed','no_show')").bind(date).all(),
+    env.DB.prepare("SELECT table_id,created_at,status FROM orders WHERE fulfillment = 'dinein' AND table_id IS NOT NULL AND date(created_at) = date(?) AND status NOT IN ('served','cancelled')").bind(date).all()
+  ]);
+  const wantedStart = timeMinutes(time);
+  return (tablesResult.results || []).map(row => {
+    const reservations = (resResult.results || []).filter(r => r.table_id === row.id);
+    const conflict = reservations.some(r => overlaps(wantedStart,duration,timeMinutes(r.start_time),Number(r.duration_minutes||90)));
+    const activeOrder = date === now().slice(0,10) && (ordersResult.results || []).some(o => o.table_id === row.id && (Date.now() - new Date(o.created_at).getTime()) < 120*60000);
+    let status = Number(row.seats) < party ? 'unavailable' : conflict ? 'reserved' : activeOrder ? 'occupied' : 'available';
+    let features=[]; try{features=JSON.parse(row.features_json||'[]')}catch{}
+    return {id:row.id,number:row.number,zone:row.zone,zoneLabel:row.zone_label,seats:row.seats,kind:row.kind,x:row.x,y:row.y,features,price:Number(row.reservation_fee||0),status};
+  });
+}
+async function createReservation(request, env) {
+  requireDatabase(env);
+  const body=await readBody(request);
+  const customerName=asText(body.customerName,80), phone=digitsOnly(body.phone);
+  const partySize=Math.max(1,Math.min(10,asInt(body.partySize)||2));
+  const date=asText(body.date,10), time=asText(body.time,5), duration=Math.max(30,Math.min(240,asInt(body.duration)||90));
+  const tableId=asText(body.tableId,40), notes=asText(body.notes,300);
+  if(customerName.length<2) throw new Error('نام رزروکننده معتبر نیست.');
+  if(phone.length<10||phone.length>15) throw new Error('شماره تماس معتبر نیست.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)) throw new Error('تاریخ یا ساعت رزرو معتبر نیست.');
+  if(date < now().slice(0,10)) throw new Error('تاریخ رزرو نمی‌تواند در گذشته باشد.');
+  if(timeMinutes(time)<9*60||timeMinutes(time)>22*60) throw new Error('ساعت رزرو باید بین ۰۹:۰۰ تا ۲۲:۰۰ باشد.');
+  const table=await env.DB.prepare('SELECT * FROM cafe_tables WHERE id = ? AND active = 1').bind(tableId).first();
+  if(!table) throw new Error('میز انتخاب‌شده معتبر یا فعال نیست.');
+  if(Number(table.seats)<partySize) throw new Error('ظرفیت میز برای تعداد مهمان کافی نیست.');
+  const existing=await env.DB.prepare("SELECT start_time,duration_minutes FROM reservations WHERE table_id = ? AND reservation_date = ? AND status NOT IN ('cancelled','completed','no_show')").bind(tableId,date).all();
+  if((existing.results||[]).some(r=>overlaps(timeMinutes(time),duration,timeMinutes(r.start_time),Number(r.duration_minutes||90)))) {
+    const error=new Error('این میز در بازه زمانی انتخاب‌شده رزرو است. یک ساعت یا میز دیگر انتخاب کنید.'); error.status=409; throw error;
+  }
+  const number=`NR-${date.replaceAll('-','').slice(2)}-${Math.floor(1000+Math.random()*9000)}`;
+  const reservationId=id(), timestamp=now(), seats=Array.isArray(body.seats)?[...new Set(body.seats.map(x=>asInt(x)).filter(x=>x>0&&x<=Number(table.seats)))].slice(0,partySize):[1];
+  if(seats.length < partySize) throw new Error('برای تمام مهمان‌ها باید صندلی معتبر انتخاب شود.');
+  await env.DB.prepare(`INSERT INTO reservations (id,number,customer_name,phone,party_size,reservation_date,start_time,duration_minutes,table_id,seat_numbers,reservation_fee,notes,status,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .bind(reservationId,number,customerName,phone,partySize,date,time,duration,tableId,seats.join(','),Number(table.reservation_fee||0),notes,'confirmed','web',timestamp,timestamp).run();
+  const result={id:reservationId,number,customerName,phone,partySize,date,time,duration,tableId,tableNo:table.number,seatNo:seats.join(','),reservationFee:Number(table.reservation_fee||0),notes,status:'confirmed',createdAt:timestamp};
+  await notifyTelegram(env,`🪑 رزرو جدید NOIR Café\n${number}\n${customerName}\n${date} · ${time}\n${table.number} · ${partySize} نفر`);
+  return result;
+}
+async function getAdminReservations(env) {
+  requireDatabase(env);
+  const rows=await env.DB.prepare(`SELECT r.*,t.number AS table_no,t.zone_label FROM reservations r LEFT JOIN cafe_tables t ON t.id=r.table_id ORDER BY r.reservation_date DESC,r.start_time DESC LIMIT 150`).all();
+  return (rows.results||[]).map(r=>({id:r.id,number:r.number,customerName:r.customer_name,phone:r.phone,partySize:r.party_size,date:r.reservation_date,time:r.start_time,duration:r.duration_minutes,tableId:r.table_id,tableNo:r.table_no,zoneLabel:r.zone_label,seatNo:r.seat_numbers,reservationFee:Number(r.reservation_fee||0),notes:r.notes||'',status:r.status,createdAt:r.created_at,updatedAt:r.updated_at}));
+}
+async function updateReservation(env,reservationId,request) {
+  requireDatabase(env);
+  const body=await readBody(request), status=asText(body.status,24);
+  if(!reservationStatuses.has(status)) throw new Error('وضعیت رزرو معتبر نیست.');
+  const found=await env.DB.prepare('SELECT number FROM reservations WHERE id = ?').bind(reservationId).first();
+  if(!found) throw new Error('رزرو موردنظر پیدا نشد.');
+  await env.DB.prepare('UPDATE reservations SET status = ?,updated_at = ? WHERE id = ?').bind(status,now(),reservationId).run();
+  return {success:true,status};
+}
+async function getAdminAnalytics(env) {
+  requireDatabase(env);
+  const [summary,daily,stations,categories] = await Promise.all([
+    env.DB.prepare(`SELECT COUNT(*) AS orders,COALESCE(SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END),0) AS revenue,COALESCE(AVG(CASE WHEN payment_status='paid' THEN total END),0) AS average_ticket,COALESCE(SUM(CASE WHEN status NOT IN ('served','cancelled') THEN 1 ELSE 0 END),0) AS active_orders FROM orders`).first(),
+    env.DB.prepare(`SELECT date(created_at) AS day,COUNT(*) AS orders,COALESCE(SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END),0) AS revenue FROM orders WHERE created_at >= datetime('now','-7 days') GROUP BY date(created_at) ORDER BY day`).all(),
+    env.DB.prepare(`SELECT station,COUNT(*) AS tickets,COALESCE(AVG(estimated_minutes),0) AS avg_minutes,COALESCE(SUM(CASE WHEN status='done' THEN 1 ELSE 0 END),0) AS completed FROM tickets WHERE station IN ('bar','kitchen') GROUP BY station`).all(),
+    env.DB.prepare(`SELECT mi.category,mi.category_label,COALESCE(SUM(oi.quantity),0) AS quantity,COALESCE(SUM(oi.line_total),0) AS sales FROM order_items oi JOIN menu_items mi ON mi.id=oi.product_id GROUP BY mi.category,mi.category_label ORDER BY sales DESC LIMIT 8`).all()
+  ]);
+  return {summary:summary||{},daily:daily.results||[],stations:stations.results||[],categories:categories.results||[]};
 }
 
 async function getCustomerOrder(env, number, phone) {
@@ -304,18 +388,26 @@ async function getAdminOrders(env) {
 async function updateOrder(env, orderId, request) {
   requireDatabase(env);
   const body = await readBody(request);
-  const status = asText(body.status, 24);
-  if (!statusValues.has(status)) throw new Error('وضعیت سفارش معتبر نیست.');
+  const status = body.status == null ? null : asText(body.status, 24);
+  const paymentStatus = body.paymentStatus == null ? null : asText(body.paymentStatus, 24);
+  if (status && !statusValues.has(status)) throw new Error('وضعیت سفارش معتبر نیست.');
+  if (paymentStatus && !['paid','pending','failed'].includes(paymentStatus)) throw new Error('وضعیت پرداخت معتبر نیست.');
+  if (!status && !paymentStatus) throw new Error('هیچ تغییری برای ثبت ارسال نشده است.');
   const row = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
   if (!row) throw new Error('سفارش پیدا نشد.');
   const timestamp = now();
-  await env.DB.batch([
-    env.DB.prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?').bind(status, timestamp, orderId),
-    env.DB.prepare('INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)')
-      .bind(id(), orderId, 'admin', 'status_changed', `وضعیت سفارش به ${status} تغییر کرد.`, timestamp)
-  ]);
-  await notifyTelegram(env, `📌 به‌روزرسانی سفارش ${row.number}\nوضعیت جدید: ${status}`);
-  return { success: true, status };
+  const statements = [];
+  if (status) statements.push(env.DB.prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?').bind(status,timestamp,orderId));
+  if (paymentStatus) {
+    const reference = paymentStatus === 'paid' ? `NOIR-COUNTER-${Date.now().toString().slice(-8)}` : null;
+    statements.push(env.DB.prepare('UPDATE orders SET payment_status = ?, payment_reference = COALESCE(?, payment_reference), updated_at = ? WHERE id = ?').bind(paymentStatus,reference,timestamp,orderId));
+    if (paymentStatus === 'paid' && row.payment_status !== 'paid') statements.push(env.DB.prepare('INSERT INTO payments (id,order_id,provider,reference,amount,status,created_at) VALUES (?,?,?,?,?,?,?)').bind(id(),orderId,'NOIR_COUNTER',reference,row.total,'paid',timestamp));
+  }
+  statements.push(env.DB.prepare('INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)')
+    .bind(id(),orderId,'staff','order_updated',[status?`وضعیت سفارش: ${status}`:'',paymentStatus?`پرداخت: ${paymentStatus}`:''].filter(Boolean).join(' · '),timestamp));
+  await env.DB.batch(statements);
+  await notifyTelegram(env, `📌 به‌روزرسانی سفارش ${row.number}\n${status?`وضعیت: ${status}`:''} ${paymentStatus?`پرداخت: ${paymentStatus}`:''}`);
+  return { success:true, status:status || row.status, paymentStatus:paymentStatus || row.payment_status };
 }
 
 async function updateTicket(env, ticketId, request) {
@@ -333,6 +425,7 @@ async function updateTicket(env, ticketId, request) {
     let orderStatus = null;
     if (statuses.length && statuses.every(value => value === 'done')) orderStatus = 'ready';
     else if (statuses.some(value => value === 'in_progress' || value === 'done')) orderStatus = 'preparing';
+    else if (statuses.length) orderStatus = 'received';
     if (orderStatus) await env.DB.prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?').bind(orderStatus, timestamp, ticket.order_id).run();
   }
   await env.DB.prepare('INSERT INTO order_events (id,order_id,actor,event_type,message,created_at) VALUES (?,?,?,?,?,?)')
@@ -359,7 +452,7 @@ export default {
             health: `${API_PUBLIC_URL}/api/health`,
             repository: REPOSITORY_URL,
             documentation: `${REPOSITORY_URL}#api-reference`,
-            endpoints: ['/api/health', '/api/menu', '/api/orders', '/api/payments/demo', '/api/admin/orders']
+            endpoints: ['/api/health','/api/menu','/api/floorplan','/api/reservations','/api/orders','/api/payments/demo','/api/admin/orders','/api/admin/reservations','/api/admin/analytics']
           }
         });
       }
@@ -385,8 +478,18 @@ export default {
 
       if (request.method === 'GET' && path === '/api/menu') {
         requireDatabase(env);
-        const rows = await env.DB.prepare('SELECT id,name,name_en,category,category_label,description,price,image,badge,station FROM menu_items WHERE available = 1 ORDER BY sort_order').all();
+        const rows = await env.DB.prepare('SELECT id,name,name_en,category,category_label,description,price,image,badge,station,prep_minutes,available FROM menu_items WHERE available = 1 ORDER BY sort_order').all();
         return reply(request, env, { success: true, data: (rows.results || []).map(mapMenuRow) });
+      }
+
+      if (request.method === 'GET' && path === '/api/floorplan') {
+        const tables = await getFloorplan(env,url.searchParams);
+        return reply(request,env,{success:true,data:tables});
+      }
+
+      if (request.method === 'POST' && path === '/api/reservations') {
+        const reservation = await createReservation(request,env);
+        return reply(request,env,{success:true,data:reservation},201);
       }
 
       if (request.method === 'POST' && path === '/api/orders') {
@@ -412,6 +515,22 @@ export default {
         return reply(request, env, { success: true, data: orders });
       }
 
+      if (path === '/api/admin/reservations' && request.method === 'GET') {
+        if (!requireAdmin(request,env)) return fail(request,env,'کلید مدیریت صحیح نیست یا تعریف نشده است.',401);
+        return reply(request,env,{success:true,data:await getAdminReservations(env)});
+      }
+
+      if (path === '/api/admin/analytics' && request.method === 'GET') {
+        if (!requireAdmin(request,env)) return fail(request,env,'کلید مدیریت صحیح نیست یا تعریف نشده است.',401);
+        return reply(request,env,{success:true,data:await getAdminAnalytics(env)});
+      }
+
+      const reservationMatch=path.match(/^\/api\/admin\/reservations\/([^/]+)$/);
+      if (reservationMatch && request.method === 'PATCH') {
+        if (!requireAdmin(request,env)) return fail(request,env,'دسترسی مدیریت مجاز نیست.',401);
+        return reply(request,env,{success:true,data:await updateReservation(env,decodeURIComponent(reservationMatch[1]),request)});
+      }
+
       const orderMatch = path.match(/^\/api\/admin\/orders\/([^/]+)$/);
       if (orderMatch && request.method === 'PATCH') {
         if (!requireAdmin(request, env)) return fail(request, env, 'دسترسی مدیریت مجاز نیست.', 401);
@@ -430,7 +549,7 @@ export default {
     } catch (error) {
       console.error('NOIR API error:', error?.stack || error);
       const message = error?.message || 'خطای داخلی سرور رخ داد.';
-      const status = /missing|Configure/.test(message) ? 503 : 400;
+      const status = error?.status || (/missing|Configure/.test(message) ? 503 : 400);
       return fail(request, env, message, status);
     }
   }

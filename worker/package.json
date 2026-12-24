@@ -1,8 +1,8 @@
 {
   "name": "noir-cafe-worker",
   "private": true,
-  "version": "1.1.0",
-  "description": "Cloudflare Worker API and D1 order system for NOIR Cafe",
+  "version": "1.2.0",
+  "description": "Cloudflare Worker API, D1 reservations, pricing and multi-station ticket system for NOIR Café.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

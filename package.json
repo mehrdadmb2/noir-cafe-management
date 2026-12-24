@@ -1,0 +1,13 @@
+{
+  "name": "noir-cafe-management",
+  "version": "1.2.0",
+  "private": true,
+  "description": "A premium multi-workspace café ordering, reservation and operations management demo.",
+  "scripts": {
+    "check": "node --check assets/js/config.js && node --check assets/js/menu.js && node --check assets/js/floorplan-data.js && node --check assets/js/floorplan.js && node --check assets/js/app.js && node --check assets/js/reservation-page.js && node --check assets/js/track-page.js && node --check assets/js/workspace.js && node --check worker/src/index.js",
+    "serve": "python -m http.server 8000",
+    "worker:dev": "npm --prefix worker run dev",
+    "worker:deploy": "npm --prefix worker run deploy",
+    "db:migrate:remote": "npm --prefix worker run db:migrate:remote"
+  }
+}
