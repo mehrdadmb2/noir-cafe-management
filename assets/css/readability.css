@@ -1,4 +1,4 @@
-/* NOIR Café v1.6.1 — readability layers for the holographic ceramic background.
+/* NOIR Café v1.7.0 — readability layers for the holographic ceramic background.
    These are static translucent surfaces; no additional background animation is introduced. */
 :root { --noir-glass-strong: rgba(8, 8, 13, .88); --noir-glass-soft: rgba(12, 11, 18, .78); --noir-glass-line: rgba(226, 190, 140, .25); --noir-text-main: #fff8ef; --noir-text-muted: #d3c7b9; }
 body.public-page, body.experience-page, body.workspace-page { color: var(--noir-text-main); }
@@ -178,7 +178,7 @@ body.workspace-page .workspace-main label { color: #e0d4c7; }
 }
 
 
-/* v1.6.1 — high-contrast glass surfaces for every text-heavy customer section. */
+/* v1.7.0 — high-contrast glass surfaces for every text-heavy customer section. */
 body.public-page :is(.hero-copy,.hero-proof,.service-strip,.section-heading,.quick-pages-section .section-heading,.quick-page-card,.menu-toolbar,.menu-footnote,.story-copy,.stats-panel,.workflow-heading,.workflow-step,.tracking-copy,.tracking-card,.closing-content,.site-footer,.footer-contact,.footer-links,.staff-access,.cart-drawer,.modal-card,.checkout-form,.gateway-summary,.receipt-paper),
 body.experience-page :is(.experience-hero > div:first-child,.reservation-workspace,.reservation-form,.reservation-form-heading,.tracking-card,.tracking-copy,.experience-footer),
 body.workspace-page :is(.workspace-main,.workspace-card,.workspace-panel,.workspace-toolbar,.workspace-stat,.station-column,.workspace-modal) {

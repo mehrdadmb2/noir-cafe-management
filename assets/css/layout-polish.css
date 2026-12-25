@@ -1,0 +1,799 @@
+/* NOIR Café v1.7.2 — unified spacing, responsive layout and scroll-safe product customizer.
+   This is a layout-only layer: it adds no background, canvas, blur or animation loop. */
+:root {
+  --noir-radius-xs: 10px;
+  --noir-radius-sm: 14px;
+  --noir-radius-md: 20px;
+  --noir-radius-lg: 26px;
+  --noir-radius-xl: 32px;
+  --noir-space-1: 8px;
+  --noir-space-2: 12px;
+  --noir-space-3: 16px;
+  --noir-space-4: 22px;
+  --noir-space-5: 28px;
+  --noir-space-6: 36px;
+  --noir-card-edge: rgba(226, 190, 140, .25);
+  --noir-card-fill: linear-gradient(145deg, rgba(8, 8, 14, .96), rgba(19, 15, 25, .94));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { max-width: 100%; overflow-x: clip; }
+body { max-width: 100%; overflow-x: clip; }
+img, svg, video, canvas { max-width: 100%; }
+main, section, article, form, fieldset, nav, header, footer, aside { min-width: 0; }
+
+/* Do not split Persian words just to satisfy a narrow flex item. */
+body.public-page :is(h1,h2,h3,h4,p,small,strong,b,label,button,a,span),
+body.experience-page :is(h1,h2,h3,h4,p,small,strong,b,label,button,a,span),
+body.workspace-page :is(h1,h2,h3,h4,p,small,strong,b,label,button,a,span) {
+  word-break: normal;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+body.public-page :is(.footer-tech,.menu-price,.order-number,.order-code,[data-order-number],[data-reservation-code]),
+body.experience-page :is(.order-number,.order-code,[data-order-number],[data-reservation-code]),
+body.workspace-page :is(.order-number,.order-code,[data-order-number],[data-reservation-code]) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* One coherent geometry for all customer-facing surfaces. */
+body.public-page :is(.site-header,.hero-copy,.hero-proof,.service-strip,.quick-page-card,.menu-toolbar,.menu-card,.menu-footnote,.story-copy,.workflow-section,.workflow-step,.tracking-copy,.tracking-card,.closing-banner,.site-footer,.cart-drawer,.modal-card,.floorplan-modal-card,.floating-note,.noir-clock,.staff-access-top .staff-access-links),
+body.experience-page :is(.experience-header,.experience-hero > div:first-child,.reservation-workspace,.reservation-form,.tracking-card,.experience-footer,.floorplan-modal-card,.table-details,.floorplan-map),
+body.workspace-page :is(.workspace-sidebar,.workspace-main,.workspace-card,.workspace-panel,.workspace-toolbar,.workspace-stat,.station-column,.workspace-modal,.workspace-login-card) {
+  border-radius: var(--noir-radius-md) !important;
+}
+body.public-page :is(.hero-copy,.hero-proof,.service-strip,.quick-page-card,.menu-toolbar,.menu-card,.menu-footnote,.story-copy,.workflow-section,.workflow-step,.tracking-copy,.tracking-card,.site-footer,.cart-drawer,.modal-card,.floorplan-modal-card),
+body.experience-page :is(.experience-hero > div:first-child,.reservation-workspace,.reservation-form,.tracking-card,.experience-footer,.floorplan-modal-card),
+body.workspace-page :is(.workspace-card,.workspace-panel,.workspace-toolbar,.workspace-stat,.station-column,.workspace-modal,.workspace-login-card) {
+  border: 1px solid var(--noir-card-edge) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.30), inset 0 1px rgba(255,255,255,.065) !important;
+  min-width: 0;
+}
+
+/* Section headings are intentionally open typography, not accidental square cards. */
+body.public-page .section-heading,
+body.public-page .workflow-heading,
+body.public-page .tracking-copy,
+body.public-page .quick-pages-section > .section-heading {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.public-page .section-heading,
+body.public-page .workflow-heading { padding: 0 !important; }
+body.public-page .section-heading { margin: 0 0 clamp(18px, 2.4vw, 28px); }
+body.public-page .section-heading > div,
+body.public-page .workflow-heading > div { min-width: 0; }
+body.public-page .section-heading h2,
+body.public-page .workflow-heading h2,
+body.public-page .tracking-copy h2,
+body.public-page .story-copy h2 {
+  line-height: 1.55;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: pretty;
+}
+body.public-page .section-heading p,
+body.public-page .workflow-heading p,
+body.public-page .tracking-copy p,
+body.public-page .story-copy p {
+  max-width: 66ch;
+  line-height: 2;
+  margin-block: 8px 0;
+}
+
+/* Header: balanced columns, consistent internal breathing room. */
+body.public-page .site-header {
+  width: min(1280px, calc(100% - 48px));
+  min-height: 78px;
+  height: auto;
+  padding: 10px clamp(12px, 1.8vw, 22px) !important;
+  gap: clamp(8px, 1.3vw, 18px);
+}
+body.public-page .site-header > *,
+body.public-page .header-actions > * { min-width: 0; }
+body.public-page .brand-copy { min-width: 0; }
+body.public-page .header-actions { gap: clamp(5px, .7vw, 10px); }
+
+/* Hero: avoid tight text boxes and uneven floating elements. */
+body.public-page .hero {
+  width: min(1180px, calc(100% - 64px));
+  gap: clamp(28px, 4vw, 58px);
+  padding-block: clamp(46px, 6vw, 78px) clamp(38px, 4vw, 58px);
+}
+body.public-page .hero-copy {
+  padding: clamp(22px, 2.6vw, 34px) !important;
+  border-radius: var(--noir-radius-xl) !important;
+  min-width: 0;
+}
+body.public-page .hero-copy h1 { margin-block: 18px 14px; line-height: 1.58; }
+body.public-page .hero-description { max-width: 52ch; line-height: 2.15; margin-bottom: 24px; }
+body.public-page .hero-actions { gap: 12px; row-gap: 10px; }
+body.public-page .hero-proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: clamp(24px, 3vw, 36px);
+  padding: 15px 17px !important;
+  border-radius: var(--noir-radius-md) !important;
+}
+body.public-page .proof-item { min-width: 68px; flex: 1 1 72px; gap: 2px; }
+body.public-page .proof-divider { align-self: center; flex: 0 0 1px; }
+body.public-page .hero-art { min-width: 0; }
+body.public-page .hero-photo-frame { max-width: min(100%, 480px); }
+body.public-page .floating-note { max-width: min(230px, 48%); padding: 11px 14px; border-radius: 16px !important; }
+body.public-page .floating-note b,
+body.public-page .floating-note small { line-height: 1.55; }
+
+/* Service features: equal cells and deliberate separators. */
+body.public-page .service-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 14px !important;
+  border-radius: var(--noir-radius-lg) !important;
+}
+body.public-page .service-cell {
+  min-width: 0;
+  min-height: 66px;
+  padding: 10px clamp(10px, 1.5vw, 19px);
+  gap: 12px;
+  border-left: 1px solid rgba(205,163,107,.13);
+}
+body.public-page .service-cell > div { min-width: 0; }
+body.public-page .service-cell b { line-height: 1.65; }
+body.public-page .service-cell small { line-height: 1.75; }
+body.public-page .service-icon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 13px; }
+
+/* Quick navigation: equal cards, stable footer alignment and larger touch areas. */
+body.public-page .quick-pages-section { padding-top: clamp(66px, 8vw, 100px); }
+body.public-page .quick-pages-section > .section-heading { margin-bottom: 18px; }
+body.public-page .quick-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(12px, 1.5vw, 18px);
+}
+body.public-page .quick-page-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 182px;
+  height: 100%;
+  padding: clamp(18px, 2vw, 24px) !important;
+  border-radius: 23px !important;
+  border: 1px solid var(--noir-card-edge) !important;
+  overflow: hidden;
+}
+body.public-page .quick-page-card > span { flex: 0 0 44px; margin: 0 0 4px; }
+body.public-page .quick-page-card b { display: block; font-size: clamp(12px, 1.1vw, 14px); line-height: 1.7; }
+body.public-page .quick-page-card small { display: block; line-height: 1.8; max-width: 100%; }
+body.public-page .quick-page-card i { margin-top: auto; padding-top: 6px; line-height: 1.6; }
+
+/* Menu heading, toolbar, tabs and product cards. */
+body.public-page .menu-section { padding-top: clamp(78px, 9vw, 118px); }
+body.public-page .menu-section > .section-heading { align-items: center; }
+body.public-page .menu-heading-side { min-width: max-content; gap: 8px; }
+body.public-page .menu-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px !important;
+  margin-bottom: 22px;
+  border-radius: 21px !important;
+}
+body.public-page .category-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; padding: 2px; }
+body.public-page .category-tab {
+  min-height: 37px;
+  padding: 8px 14px;
+  border-radius: 999px !important;
+  line-height: 1.5;
+  font-size: 10px;
+}
+body.public-page .menu-search { width: 100%; min-width: 0; height: 44px; padding-inline: 13px; border-radius: 13px !important; }
+body.public-page .menu-search input { font-size: 11px; }
+body.public-page .menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 19px);
+}
+body.public-page .menu-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  border-radius: 22px !important;
+  overflow: hidden;
+  border: 1px solid rgba(226,190,140,.27) !important;
+}
+body.public-page .menu-card-media {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto !important;
+  aspect-ratio: 1.48 / 1;
+  overflow: hidden;
+  border-radius: 21px 21px 0 0;
+}
+body.public-page .menu-card-media img { width: 100%; height: 100%; object-fit: cover; }
+body.public-page .menu-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0;
+  padding: clamp(14px, 1.5vw, 18px) !important;
+}
+body.public-page .menu-card-meta { display: flex; min-width: 0; align-items: center; gap: 8px; line-height: 1.5; }
+body.public-page .menu-card h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 3.1em;
+  margin: 8px 0 5px;
+  overflow: hidden;
+  font-size: clamp(12px, 1.05vw, 14px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+body.public-page .menu-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  min-height: 4.9em;
+  margin: 0 0 13px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.8;
+}
+body.public-page .menu-card-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 5px;
+}
+body.public-page .menu-card-meta > * { min-width: 0; }
+body.public-page .menu-price { min-width: 0; font-size: 13px; line-height: 1.5; white-space: normal; }
+body.public-page .menu-price small { display: inline-block; font-size: 9px; }
+body.public-page .add-button {
+  min-width: 84px;
+  min-height: 37px;
+  height: auto;
+  padding: 7px 12px;
+  justify-content: center;
+  border-radius: 12px !important;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+body.public-page .menu-badge { border-radius: 999px !important; padding: 5px 10px; }
+body.public-page .menu-fav { border-radius: 50% !important; }
+body.public-page .menu-footnote { margin-top: 18px; padding: 13px 17px; border-radius: 15px !important; line-height: 1.9; }
+
+/* Story: text card gets breathing room; the image composition remains separate. */
+body.public-page .story-section {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(34px, 6vw, 84px);
+  padding-top: clamp(84px, 9vw, 120px);
+}
+body.public-page .story-visual { min-width: 0; }
+body.public-page .story-copy {
+  min-width: 0;
+  padding: clamp(22px, 3vw, 36px) !important;
+  border-radius: 27px !important;
+}
+body.public-page .story-copy p { margin-block: 12px 0; }
+body.public-page .story-values { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 23px 0; }
+body.public-page .story-values > div { min-width: 0; padding: 11px 9px; border: 1px solid rgba(226,190,140,.15); border-radius: 13px; background: rgba(255,255,255,.025); }
+body.public-page .story-values span { line-height: 1.65; }
+
+/* Workflow: one outer panel, individual step tiles; no nested square edge. */
+body.public-page .workflow-section {
+  margin-top: clamp(78px, 9vw, 118px);
+  padding: clamp(22px, 3.4vw, 42px) !important;
+  border-radius: 29px !important;
+}
+body.public-page .workflow-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 0; }
+body.public-page .workflow-heading p { max-width: 48ch; }
+body.public-page .workflow-track { display: flex; align-items: stretch; gap: 10px; margin-top: 30px; }
+body.public-page .workflow-step {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 172px;
+  padding: 17px 12px 15px;
+  border: 1px solid rgba(226,190,140,.18);
+  border-radius: 18px !important;
+  background: linear-gradient(150deg, rgba(8,8,14,.62), rgba(21,17,26,.76));
+  justify-content: flex-start;
+}
+body.public-page .workflow-step b { margin-top: 3px; line-height: 1.7; }
+body.public-page .workflow-step small { max-width: 19ch; line-height: 1.75; }
+body.public-page .workflow-connector { flex: 0 0 18px; align-self: center; margin: 0; }
+
+/* Tracking and closing: matching rounded panel geometry. */
+body.public-page .tracking-section {
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  align-items: stretch;
+  gap: clamp(18px, 3vw, 40px);
+  padding-top: clamp(78px, 9vw, 118px);
+}
+body.public-page .tracking-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(22px, 2.8vw, 34px) !important;
+  border: 1px solid var(--noir-card-edge) !important;
+  border-radius: 26px !important;
+  background: var(--noir-card-fill) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.06) !important;
+}
+body.public-page .tracking-card { min-width: 0; padding: clamp(18px, 2.3vw, 28px) !important; border-radius: 26px !important; }
+body.public-page .tracking-form { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 12px; }
+body.public-page .tracking-form label { min-width: 0; line-height: 1.7; }
+body.public-page .tracking-form input { min-width: 0; border-radius: 12px !important; }
+body.public-page .closing-banner { border-radius: 30px !important; overflow: hidden; }
+body.public-page .closing-content { max-width: 540px; padding: clamp(28px, 4vw, 48px) !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+/* Footer: the footer is one card; its columns are not separate nested cards. */
+body.public-page .site-footer {
+  grid-template-columns: minmax(0,1.35fr) minmax(130px,.8fr) minmax(180px,1fr);
+  gap: clamp(22px, 3vw, 42px);
+  margin-top: clamp(62px, 7vw, 88px);
+  padding: clamp(28px, 3.6vw, 44px) !important;
+  border-radius: 26px 26px 0 0 !important;
+}
+body.public-page .footer-links,
+body.public-page .footer-contact {
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.public-page .footer-bottom { min-width: 0; flex-wrap: wrap; line-height: 1.8; }
+
+/* Modals and cart: consistent spacing and touch-friendly controls. */
+body.public-page .cart-drawer { padding: 24px !important; border-radius: 24px 0 0 24px !important; }
+body.public-page .modal-layer { padding: clamp(10px, 2vw, 22px); }
+body.public-page .modal-card { width: min(760px, 100%); max-width: 100%; padding: clamp(20px, 2.8vw, 30px) !important; border-radius: 25px !important; }
+body.public-page .product-modal { padding: 0 !important; overflow: hidden; }
+body.public-page .checkout-form { gap: 16px; }
+body.public-page .form-grid { gap: 13px; }
+body.public-page .checkout-form label { min-width: 0; line-height: 1.7; }
+body.public-page .checkout-form :is(input,select,textarea) { min-width: 0; border-radius: 12px !important; }
+body.public-page .choice-row { gap: 12px; }
+body.public-page .choice-card,
+body.public-page .payment-choice { min-width: 0; border-radius: 15px !important; padding: 13px; }
+body.public-page .checkout-table-choice { min-width: 0; flex-wrap: wrap; padding: 15px; border-radius: 16px !important; }
+body.public-page .checkout-table-choice > div { flex: 1 1 190px; min-width: 0; }
+body.public-page .checkout-table-choice .button { min-height: 40px; border-radius: 12px !important; }
+
+/* Experience pages and staff workspaces share the same spacing rhythm. */
+body.experience-page .reservation-workspace { padding: clamp(18px, 2.8vw, 34px) !important; }
+body.experience-page .reservation-form,
+body.experience-page .floorplan-toolbar,
+body.experience-page .table-details,
+body.experience-page .tracking-card { border-radius: 20px !important; }
+body.experience-page .reservation-fields { gap: 14px; }
+body.experience-page .reservation-fields > label { min-width: 0; line-height: 1.7; }
+body.experience-page .reservation-fields :is(input,select,textarea) { min-width: 0; border-radius: 12px !important; }
+body.workspace-page .workspace-main { padding: clamp(16px, 2vw, 26px) !important; }
+body.workspace-page .workspace-grid { gap: 16px; }
+body.workspace-page .workspace-card,
+body.workspace-page .workspace-panel,
+body.workspace-page .workspace-stat,
+body.workspace-page .station-column { padding: clamp(14px, 1.7vw, 20px); border-radius: 20px !important; }
+body.workspace-page .workspace-card-head { gap: 12px; margin-bottom: 14px; }
+body.workspace-page .workspace-card-head h2 { line-height: 1.65; }
+body.workspace-page .workspace-stat :is(b,strong,small) { overflow-wrap: normal; }
+
+/* Tablet: preserve readable columns instead of squeezing cards. */
+@media (max-width: 1080px) {
+  body.public-page .menu-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  body.public-page .hero { gap: 26px; }
+  body.public-page .service-strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  body.public-page .service-cell:nth-child(2) { border-left: 0; }
+  body.public-page .service-cell:nth-child(-n+2) { border-bottom: 1px solid rgba(205,163,107,.13); }
+  body.public-page .tracking-section { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); }
+  body.public-page .workflow-step { min-height: 164px; }
+}
+
+/* Mobile: larger touch targets, no squeezed labels, no cards touching the viewport edge. */
+@media (max-width: 760px) {
+  body.public-page .section-wrap { width: calc(100% - 30px) !important; }
+  body.public-page .site-header { width: calc(100% - 18px) !important; min-height: 64px; padding: 8px 10px !important; gap: 7px; border-radius: 18px !important; }
+  body.public-page .hero { width: calc(100% - 30px) !important; gap: 14px; padding-block: 28px 36px; }
+  body.public-page .hero-copy { padding: 19px !important; border-radius: 23px !important; }
+  body.public-page .hero-copy h1 { font-size: clamp(27px, 7.3vw, 36px); line-height: 1.65; letter-spacing: -.5px; }
+  body.public-page .hero-description { font-size: 11px; line-height: 2.05; }
+  body.public-page .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  body.public-page .hero-actions .button { width: 100%; min-width: 0; padding-inline: 10px; white-space: normal; }
+  body.public-page .hero-proof { gap: 10px; padding: 12px !important; border-radius: 17px !important; }
+  body.public-page .proof-item { min-width: 58px; }
+  body.public-page .proof-item b { font-size: 16px; }
+  body.public-page .proof-item span { font-size: 8px; }
+  body.public-page .service-strip { gap: 0; padding: 9px !important; border-radius: 21px !important; }
+  body.public-page .service-cell { min-height: 70px; padding: 10px 8px; gap: 8px; }
+  body.public-page .service-icon { flex-basis: 34px; width: 34px; height: 34px; border-radius: 11px; font-size: 18px; }
+  body.public-page .service-cell b { font-size: 10px; }
+  body.public-page .service-cell small { font-size: 8px; line-height: 1.65; }
+  body.public-page .quick-pages-section,
+  body.public-page .menu-section,
+  body.public-page .story-section,
+  body.public-page .tracking-section { padding-top: 68px; }
+  body.public-page .quick-pages-section > .section-heading { margin-bottom: 14px; }
+  body.public-page .section-heading h2,
+  body.public-page .workflow-heading h2 { font-size: clamp(23px, 6vw, 31px); line-height: 1.55; }
+  body.public-page .section-heading p,
+  body.public-page .workflow-heading p { font-size: 10px; line-height: 1.9; }
+  body.public-page .quick-pages-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 10px; }
+  body.public-page .quick-page-card { min-height: 148px; padding: 14px !important; gap: 7px; border-radius: 19px !important; }
+  body.public-page .quick-page-card > span { flex-basis: 36px; width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
+  body.public-page .quick-page-card b { font-size: 10px; line-height: 1.65; }
+  body.public-page .quick-page-card small,
+  body.public-page .quick-page-card i { font-size: 8px; line-height: 1.65; }
+  body.public-page .menu-section > .section-heading { align-items: flex-start; gap: 9px; flex-direction: column; }
+  body.public-page .menu-heading-side { width: 100%; align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  body.public-page .menu-toolbar { grid-template-columns: minmax(0,1fr); gap: 11px; padding: 12px !important; border-radius: 18px !important; }
+  body.public-page .category-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: thin; overscroll-behavior-inline: contain; }
+  body.public-page .category-tab { flex: 0 0 auto; min-height: 36px; padding: 8px 13px; font-size: 9px; }
+  body.public-page .menu-search { height: 43px; }
+  body.public-page .menu-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+  body.public-page .menu-card { border-radius: 18px !important; }
+  body.public-page .menu-card-media { aspect-ratio: 1.28 / 1; border-radius: 17px 17px 0 0; }
+  body.public-page .menu-card-body { padding: 12px !important; }
+  body.public-page .menu-card h3 { min-height: 3.1em; margin: 7px 0 4px; font-size: 11px; line-height: 1.6; }
+  body.public-page .menu-card p { min-height: 4.7em; margin-bottom: 10px; font-size: 8.5px; line-height: 1.75; }
+  body.public-page .menu-card-bottom { grid-template-columns: minmax(0,1fr); gap: 8px; align-items: stretch; }
+  body.public-page .menu-price { font-size: 11px; text-align: right; }
+  body.public-page .add-button { width: 100%; min-height: 35px; padding: 7px 9px; font-size: 9px; }
+  body.public-page .story-section { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  body.public-page .story-visual { height: 310px; max-width: 460px; width: 100%; margin-inline: auto; }
+  body.public-page .story-copy { padding: 20px !important; border-radius: 22px !important; }
+  body.public-page .story-copy h2 { font-size: 29px; }
+  body.public-page .story-values { gap: 8px; }
+  body.public-page .story-values > div { padding: 10px 7px; border-radius: 11px; }
+  body.public-page .story-values span { font-size: 8px; }
+  body.public-page .workflow-section { margin-top: 68px; padding: 20px !important; border-radius: 23px !important; }
+  body.public-page .workflow-heading { display: block; }
+  body.public-page .workflow-heading p { margin-top: 8px; }
+  body.public-page .workflow-track { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 20px; }
+  body.public-page .workflow-step { min-height: 145px; padding: 13px 9px; border-radius: 16px !important; }
+  body.public-page .workflow-symbol { width: 40px; height: 40px; border-radius: 12px; }
+  body.public-page .workflow-step b { font-size: 10px; }
+  body.public-page .workflow-step small { font-size: 8px; }
+  body.public-page .tracking-section { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  body.public-page .tracking-copy,
+  body.public-page .tracking-card { padding: 19px !important; border-radius: 22px !important; }
+  body.public-page .tracking-copy h2 { font-size: 30px; }
+  body.public-page .tracking-form { grid-template-columns: minmax(0,1fr); gap: 11px; }
+  body.public-page .tracking-form .button { width: 100%; }
+  body.public-page .closing-banner { margin-top: 68px; min-height: 230px; border-radius: 23px !important; }
+  body.public-page .closing-content { padding: 25px 20px !important; }
+  body.public-page .closing-content h2 { font-size: 28px; }
+  body.public-page .site-footer { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 14px; padding: 23px !important; border-radius: 22px 22px 0 0 !important; }
+  body.public-page .footer-brand { grid-column: 1/-1; }
+  body.public-page .footer-bottom { grid-column: 1/-1; flex-direction: column; gap: 7px; }
+  body.public-page .footer-tech { font-size: 8px; }
+  body.public-page .modal-card { border-radius: 21px !important; }
+  body.public-page .choice-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media (max-width: 420px) {
+  body.public-page .section-wrap,
+  body.public-page .hero { width: calc(100% - 24px) !important; }
+  body.public-page .site-header { width: calc(100% - 12px) !important; padding-inline: 8px !important; }
+  body.public-page .brand { gap: 6px; }
+  body.public-page .brand-symbol { width: 31px; height: 31px; flex: 0 0 31px; }
+  body.public-page .brand-copy strong { font-size: 12px; }
+  body.public-page .header-actions { gap: 4px; }
+  body.public-page .header-actions .noir-clock { min-width: 0; padding: 4px 5px; }
+  body.public-page .header-actions .noir-clock-mark { display: none; }
+  body.public-page .header-actions .noir-clock small { display: none !important; }
+  body.public-page .staff-access-top > summary { width: 34px; min-height: 34px; padding: 0; }
+  body.public-page .staff-access-top > summary > span:not(.staff-access-mark),
+  body.public-page .staff-access-top > summary > b { display: none; }
+  body.public-page .cart-trigger { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  body.public-page .hero-copy { padding: 16px !important; border-radius: 20px !important; }
+  body.public-page .hero-proof { gap: 7px; }
+  body.public-page .proof-divider { display: none; }
+  body.public-page .service-cell { align-items: flex-start; flex-direction: column; min-height: 88px; padding: 10px; }
+  body.public-page .service-cell b { font-size: 9px; }
+  body.public-page .service-cell small { font-size: 7.5px; }
+  body.public-page .quick-pages-grid { grid-template-columns: minmax(0,1fr) !important; }
+  body.public-page .quick-page-card { min-height: 128px; padding: 15px !important; }
+  body.public-page .menu-card-body { padding: 10px !important; }
+  body.public-page .menu-card h3 { font-size: 10px; }
+  body.public-page .menu-card p { font-size: 8px; }
+  body.public-page .menu-card-media { aspect-ratio: 1.12 / 1; }
+  body.public-page .menu-price { font-size: 10px; }
+  body.public-page .story-values { grid-template-columns: 1fr; }
+  body.public-page .workflow-track { grid-template-columns: minmax(0,1fr); }
+  body.public-page .workflow-step { min-height: 0; display: grid; grid-template-columns: 35px 42px minmax(0,1fr); grid-template-rows: auto auto; justify-items: start; align-items: center; gap: 3px 9px; text-align: right; }
+  body.public-page .workflow-number { grid-column: 1; grid-row: 1/3; }
+  body.public-page .workflow-symbol { grid-column: 2; grid-row: 1/3; margin: 0; }
+  body.public-page .workflow-step b { grid-column: 3; grid-row: 1; }
+  body.public-page .workflow-step small { grid-column: 3; grid-row: 2; max-width: none; }
+  body.public-page .site-footer { grid-template-columns: minmax(0,1fr); }
+  body.public-page .footer-brand { grid-column: auto; }
+  body.public-page .footer-bottom { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.public-page .quick-page-card,
+  body.public-page .menu-card,
+  body.public-page .workflow-step,
+  body.public-page .button { transition-duration: .01ms !important; }
+}
+
+
+/* NOIR Café v1.7.2 — product customizer modal.
+   The option list scrolls independently; price and add-to-cart stay pinned and tappable. */
+body.public-page .product-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  height: min(740px, calc(100vh - 40px));
+  max-height: calc(100vh - 40px);
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+body.public-page #productModalContent {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+}
+body.public-page .product-detail {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+body.public-page .product-detail-image {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+}
+body.public-page .product-detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+body.public-page .product-detail-panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(33, 25, 19, .98), rgba(18, 14, 10, .99));
+}
+body.public-page .product-detail-content {
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: 45px clamp(17px, 2.3vw, 29px) 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(205, 163, 107, .5) rgba(255, 255, 255, .045);
+  scrollbar-gutter: stable;
+}
+body.public-page .product-detail-content::-webkit-scrollbar { width: 7px; }
+body.public-page .product-detail-content::-webkit-scrollbar-track {
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .035);
+}
+body.public-page .product-detail-content::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: rgba(205, 163, 107, .48);
+  background-clip: padding-box;
+}
+body.public-page .product-detail-content:focus-visible {
+  outline: 2px solid rgba(205, 163, 107, .55);
+  outline-offset: -3px;
+}
+body.public-page .product-detail-content h3 {
+  margin: 7px 0 6px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+body.public-page .product-detail-content > p {
+  margin: 0 0 15px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+body.public-page .product-detail-content .option-group {
+  min-width: 0;
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid rgba(205, 163, 107, .12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .025);
+}
+body.public-page .product-detail-content .option-title {
+  gap: 10px;
+  flex-wrap: wrap;
+  line-height: 1.7;
+}
+body.public-page .product-detail-content .option-chips {
+  gap: 8px;
+  row-gap: 8px;
+}
+body.public-page .product-detail-content .option-chip span {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 8px 11px;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.public-page .product-detail-content .option-note {
+  display: block;
+  min-height: 58px;
+  max-width: 100%;
+}
+body.public-page .product-modal .detail-bottom {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px clamp(16px, 2.3vw, 27px) max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(205, 163, 107, .24);
+  background: linear-gradient(180deg, rgba(35, 26, 19, .98), rgba(20, 15, 11, 1));
+  box-shadow: 0 -12px 28px rgba(0, 0, 0, .24);
+}
+body.public-page .product-modal .detail-price {
+  min-width: 0;
+  white-space: nowrap;
+  line-height: 1.7;
+  font-size: clamp(14px, 1.5vw, 18px);
+}
+body.public-page .product-modal .detail-price small {
+  display: inline-block;
+  margin-inline-start: 4px;
+}
+body.public-page .product-modal .detail-bottom .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px !important;
+  white-space: normal;
+  line-height: 1.55;
+  touch-action: manipulation;
+}
+body.public-page .product-modal .detail-bottom .button:focus-visible {
+  outline: 3px solid rgba(238, 193, 128, .75);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  body.public-page .modal-layer:has(.product-modal) {
+    align-items: center;
+    padding: 8px !important;
+  }
+  body.public-page .product-modal {
+    width: min(560px, 100%);
+    height: calc(100vh - 16px);
+    max-height: calc(100vh - 16px);
+    border-radius: 21px !important;
+  }
+  body.public-page .product-detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(126px, 19dvh, 174px) minmax(0, 1fr);
+  }
+  body.public-page .product-detail-image {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body.public-page .product-detail-image .detail-image-caption {
+    right: 16px;
+    bottom: 12px;
+  }
+  body.public-page .product-detail-image .detail-image-caption b { font-size: 17px; }
+  body.public-page .product-detail-panel {
+    min-height: 0;
+    height: 100%;
+  }
+  body.public-page .product-detail-content {
+    padding: 22px 16px 14px;
+    scrollbar-width: thin;
+  }
+  body.public-page .product-detail-content h3 { font-size: 18px; }
+  body.public-page .product-detail-content > p { font-size: 10px; }
+  body.public-page .product-detail-content .option-group {
+    margin-top: 11px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  body.public-page .product-modal .detail-bottom {
+    gap: 9px;
+    padding: 11px 13px max(11px, env(safe-area-inset-bottom));
+  }
+  body.public-page .product-modal .detail-price { font-size: 14px; }
+  body.public-page .product-modal .detail-bottom .button {
+    min-height: 46px;
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  body.public-page .product-modal { border-radius: 17px !important; }
+  body.public-page .product-detail {
+    grid-template-rows: clamp(108px, 16dvh, 138px) minmax(0, 1fr);
+  }
+  body.public-page .product-detail-content { padding: 18px 12px 12px; }
+  body.public-page .product-detail-content .option-group { padding: 9px; }
+  body.public-page .product-modal .detail-bottom {
+    gap: 7px;
+    padding-inline: 10px;
+  }
+  body.public-page .product-modal .detail-price { font-size: 12px; }
+  body.public-page .product-modal .detail-bottom .button { font-size: 9px; }
+}
+
+@media (max-height: 560px) and (max-width: 760px) {
+  body.public-page .product-detail {
+    grid-template-rows: 92px minmax(0, 1fr);
+  }
+  body.public-page .product-detail-content { padding-top: 14px; }
+  body.public-page .product-modal .detail-bottom { padding-block: 8px; }
+  body.public-page .product-modal .detail-bottom .button { min-height: 40px; }
+}
+
+@supports (height: 100dvh) {
+  body.public-page .product-modal {
+    height: min(740px, calc(100dvh - 40px));
+    max-height: calc(100dvh - 40px);
+  }
+  @media (max-width: 760px) {
+    body.public-page .product-modal {
+      height: calc(100dvh - 16px);
+      max-height: calc(100dvh - 16px);
+    }
+  }
+}

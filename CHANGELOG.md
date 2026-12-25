@@ -1,3 +1,50 @@
+## [1.7.3] — 2026-12-25
+
+### Fixed
+- Fixed `Cannot read properties of null (reading 'appendChild')` during checkout: the homepage was missing the `#toastRegion` DOM mount used by checkout notifications.
+- Added a defensive lazy-created toast region in the customer app and reservation page so notification UI issues cannot abort order or payment flows.
+- Updated the checkout script cache key and aligned package versions.
+
+### Deployment
+- Replace the repository files and publish GitHub Pages from `main / root`.
+- The checkout/payment fix is frontend-only, so a Worker redeploy is not required for functionality. The Worker API version string was aligned to v1.7.3; redeploy only if you also want `/api/health` to report the new version. No D1 migration or Secret change is required.
+
+## [1.7.2] — 2026-12-25
+
+### Fixed — product customization modal clipping
+- Split the product customizer into a scrollable options region and a separate action footer. The price and “افزودن به سبد” button remain visible and tappable while size, temperature, milk, extras and notes scroll independently.
+- Constrained the modal to the available dynamic viewport height on desktop and mobile, including short landscape screens and safe-area insets.
+- Added touch-friendly scrolling, visible scrollbar affordance, keyboard focus support and responsive image/content proportions.
+- Kept the cart action outside the scrolling options container so long option lists cannot push it below the modal or clip it behind `overflow: hidden`.
+- No D1 migration is required.
+
+### Deployment
+- Replace the repository files and publish GitHub Pages from `main / root`. The Worker API version is bumped for release alignment; deploy the Worker only if you want its health endpoint to report v1.7.2. No database migration or Secret change is required.
+
+## [1.7.1] — 2026-12-25
+
+### Fixed — card geometry and responsive layout
+- Added a final layout stylesheet loaded after the existing visual layers to normalize radii, borders, internal padding, gaps and text alignment.
+- Removed accidental square glass surfaces from plain section headings and nested footer columns.
+- Refined home-page service tiles, quick navigation cards, menu toolbar, product cards, story panel, workflow steps, tracking panels and footer.
+- Reworked product cards to use stable image ratios, aligned title/description heights, consistent price/actions and larger mobile touch targets.
+- Reflowed the homepage on tablet and phone widths, including single-column layouts on very narrow screens.
+- Prevented Persian words from breaking mid-word while keeping long identifiers safely wrappable.
+- No D1 schema migration is required.
+
+## [1.7.0] — 2026-12-25
+
+### Final presentation and interaction polish
+- Added a Persian Jalali calendar and Asia/Tehran live clock to customer, reservation, tracking and staff headers.
+- Moved the discreet employee launcher into the top navigation on all public-facing pages and retained role switching in staff workspaces.
+- Added lightweight scroll-triggered reveals, pointer-follow glow on desktop cards, accessible JellyRadio/RubberSegment-style selection states, FoldSend-style checkout/reservation feedback, ThoughtLine status hints and numeric KPI counters.
+- Repaired the TimeWheel integration: scrollable hour/minute columns now write to the hidden form field and dispatch the change event used by the reservation availability map.
+- Tightened responsive rules for small screens, menu cards, dashboards, workspaces, reservation forms and map surfaces; reduced text wrapping/clipping and card overflow.
+- Kept the HoloMosaic as the only animated background layer; new interactions use opacity/transform only, no second canvas or additional animation loop.
+- Added a versioned social preview image and refreshed Open Graph/Twitter metadata for share-card cache busting.
+- Added `.nojekyll` and extended project checks for the new interaction files and metadata.
+- No new D1 migration is required for v1.7.0; preserve the existing D1 database ID and deploy the Worker code only if desired.
+
 ## [1.6.1] — 2026-12-24
 
 ### Fixed

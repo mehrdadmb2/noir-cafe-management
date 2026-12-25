@@ -1,7 +1,7 @@
 <div align="center">
 
 # ☕ NOIR Café
-### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.6.1
+### Premium Café Experience · Ordering · Reservations · Operations Suite · v1.7.3
 
 **منوی کامل و تصویری · سفارش و پرداخت نمایشی · نقشه میزها · رزرو VIP · پنل‌های کارکنان · داشبورد تحلیلی · اجرای سبک و موبایل‌محور**
 
@@ -16,10 +16,10 @@
 [![Last Commit](https://img.shields.io/github/last-commit/mehrdadmb2/noir-cafe-management?color=8b6bb3)](https://github.com/mehrdadmb2/noir-cafe-management/commits/main)
 [![Languages](https://img.shields.io/github/languages/count/mehrdadmb2/noir-cafe-management?color=4aa69e)](https://github.com/mehrdadmb2/noir-cafe-management)
 [![Repo Size](https://img.shields.io/github/repo-size/mehrdadmb2/noir-cafe-management?color=cb9d69)](https://github.com/mehrdadmb2/noir-cafe-management)
-[![Version](https://img.shields.io/badge/version-v1.6.1-c99be8?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.7.3-c99be8?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-77bd98?style=flat-square)](LICENSE)
 
-<div align="center"><img src="assets/images/social-preview-v1.6.1.jpg" alt="NOIR Café social preview" width="100%" /></div>
+<div align="center"><img src="assets/images/social-preview-v1.7.0.jpg" alt="NOIR Café social preview" width="100%" /></div>
 
 **🌐 Live Website:** [mehrdadmb2.github.io/noir-cafe-management](https://mehrdadmb2.github.io/noir-cafe-management/)  ·  **⚡ API:** [noir-cafe-api.game-developer-mb.workers.dev](https://noir-cafe-api.game-developer-mb.workers.dev)
 
@@ -27,15 +27,50 @@
 
 ---
 
-## 🛠️ به‌روزرسانی پایداری v1.6.1
+
+## 🛒 اصلاح پنجره شخصی‌سازی محصول — v1.7.2
+
+- گزینه‌های شخصی‌سازی محصول (اندازه، دما، شیر، افزودنی‌ها و یادداشت باریستا) اکنون در یک ناحیه اسکرولی مستقل قرار دارند.
+- قیمت و دکمه «افزودن به سبد» در Footer ثابت پنجره باقی می‌مانند و با طولانی‌شدن گزینه‌ها از قاب خارج نمی‌شوند.
+- ارتفاع پنجره بر اساس `dvh` و Safe Area دستگاه تنظیم شده؛ در موبایل، عرض کم و حالت افقی کوتاه نیز چیدمان جداگانه دارد.
+- اسکرول لمسی، اسکرول‌بار ظریف، تمرکز صفحه‌کلید و ناحیه قابل کلیک دکمه بهبود یافته است.
+- برای این اصلاح هیچ Migration دیتابیس لازم نیست.
+
+## ✨ یکدست‌سازی نهایی کارت‌ها و چیدمان — v1.7.1
+
+- اضافه‌شدن `assets/css/layout-polish.css` پس از تمام لایه‌های قبلی تا شعاع گوشه‌ها، حاشیه داخلی، فاصله متن‌ها و اندازه کارت‌ها در تمام صفحات یکپارچه شود.
+- حذف ظاهر کارت ناخواسته از تیترهای سکشن؛ تیترها دیگر مثل یک کادر مستطیلی بدون Padding رندر نمی‌شوند.
+- اصلاح کارت‌های دسترسی سریع، ویژگی‌های خدمات، محصولات منو، داستان کافه، گردش سفارش، پیگیری و Footer با شعاع‌ها و فاصله‌های هماهنگ.
+- بازچینی منو برای دسکتاپ، تبلت و موبایل؛ تصاویر با نسبت ثابت، متن محصول با تعداد خط کنترل‌شده و دکمه افزودن با عرض قابل لمس.
+- در موبایل، کارت‌های فشرده به یک ستون در عرض‌های بسیار کم تبدیل می‌شوند؛ متن فارسی در وسط کلمه شکسته نمی‌شود و عناصر از قاب صفحه بیرون نمی‌زنند.
+- فاصله و Padding فرم‌ها، انتخاب میز، سبد خرید و Modalها افزایش یافته تا نوشته‌ها به لبه‌ها نچسبند.
+- نسخه پروژه و Worker به `1.7.1` ارتقا یافت؛ هیچ تغییری در Schema یا Migration دیتابیس وجود ندارد.
+
+**انتشار:** تمام فایل‌های ZIP را در ریشه ریپو جایگزین کن و GitHub Pages را روی `main / root` نگه دار؛ برای این به‌روزرسانی، Migration تازه لازم نیست.
+
+## ✨ به‌روزرسانی نهایی طراحی و تجربه کاربری v1.7.0
 
 - Checkout در حالت Demo اگر Worker یا ساختار D1 به‌روز نباشد، پس از خطای قابل‌بازیابی در همان مرورگر ادامه می‌دهد؛ خطاهای واقعی تعارض میز (409) همچنان به مشتری نمایش داده می‌شوند.
 - Health Check اکنون علاوه بر `SELECT 1`، ستون‌های ضروری سفارش، رزرو، میز و Ticket را هم بررسی می‌کند و در صورت ناقص بودن ساختار، وضعیت `schema: not_ready` و راهنمای اجرای Migrationها را برمی‌گرداند.
 - لایه‌های گلس‌مورفی متن‌ها و فرم‌ها تقویت شده‌اند؛ Blur تکراری کارت‌ها حذف شده تا هزینه ترکیبی HoloMosaic و backdrop-filter کمتر شود.
 - وضعیت رزرو/سفارش محلی همین مرورگر در برابر پاسخ قدیمی «میز آزاد» از API حفظ می‌شود.
 - Timeout درخواست‌های API به ۴٫۸ ثانیه کاهش یافته تا در قطعی شبکه، نسخه نمایشی محلی سریع‌تر فعال شود؛ پایش دوره‌ای نیز سلامت Schema دیتابیس را الزام می‌کند.
-- متادیتای Open Graph/Twitter کامل‌تر شده و تصویر نسخه‌دار `social-preview-v1.6.1.jpg` برای عبور از Cache پیش‌نمایش لینک استفاده می‌شود.
+- متادیتای Open Graph/Twitter کامل‌تر شده و تصویر نسخه‌دار `social-preview-v1.7.0.jpg` برای عبور از Cache پیش‌نمایش لینک استفاده می‌شود.
 - فایل `.nojekyll` در ریشه باقی مانده تا Quality Check و GitHub Pages هر دو بدون خطای قبلی اجرا شوند.
+
+
+## ✨ تغییرات نهایی رابط و تعاملات v1.7.0
+
+- ساعت زنده با تاریخ شمسی در منطقه زمانی `Asia/Tehran` در هدر صفحه مشتری، رزرو، پیگیری و تمام محیط‌های کاری نمایش داده می‌شود.
+- میانبر کارکنان در هدر و در یک منوی کم‌حجم قرار گرفته است؛ لینک‌های کارکنان وارد ناوبری اصلی مشتری نشده‌اند.
+- کارت‌ها و بخش‌ها هنگام ورود به محدوده دید با حرکت کوتاه و بدون Blur ظاهر می‌شوند؛ در دسکتاپ نور نشانگر فقط روی کارت زیر موس حرکت می‌کند.
+- کنترل دسته‌بندی‌ها و انتخاب‌ها از الگوی JellyRadio و RubberSegment، دکمه‌های ثبت از FoldSend، پیام وضعیت عملیات از ThoughtLine، کارت‌ها از MagicBento/GlassSurface و KPIهای عددی از Counter الهام گرفته‌اند؛ همه با Vanilla JS/CSS پیاده‌سازی شده‌اند و نصب React یا Build لازم نیست.
+- TimeWheel رزرو با اسکرول/لمس و صفحه‌کلید کار می‌کند و مقدار انتخابی را به فرم و تازه‌سازی نقشه متصل می‌کند.
+- چیدمان‌های منو، رزرو، نقشه و پنل‌ها در عرض‌های کوچک اصلاح شده‌اند؛ متن‌ها اجازه شکستن کنترل‌شده دارند و کارت‌ها از محدوده صفحه بیرون نمی‌زنند.
+- HoloMosaic تنها پس‌زمینه‌ی متحرک باقی مانده است؛ برای جلوگیری از افت فریم، افکت‌های جدید فقط از تغییر opacity/transform استفاده می‌کنند و حلقه‌ی Canvas/WebGL دیگری اضافه نشده است.
+- فایل `.nojekyll` در ریشه قرار دارد و تصویر/متادیتای اشتراک‌گذاری به `social-preview-v1.7.0.jpg` تغییر کرده است.
+
+**بدون Migration جدید:** برای v1.7.0 تغییر ساختار D1 لازم نیست؛ `database_id` واقعی موجود در `worker/wrangler.toml` را حفظ کن.
 
 ## ✨ درباره NOIR Café
 
@@ -81,7 +116,7 @@ npx wrangler deploy
 
 **۳) نقشه سالن** — نقشه ابتدا از ۲۰ میز محلی ساخته می‌شود و سپس وضعیت سرور را دریافت می‌کند. در صورت قطع API، انتخاب/رزرو محلی در همان مرورگر کار می‌کند؛ برای هماهنگی واقعی رزرو بین چند دستگاه، Worker و D1 باید آماده باشند.
 
-**۴) پیش‌نمایش لینک** — تصویر اشتراک‌گذاری با URL نسخه‌دار منتشر می‌شود. برای درخواست کارت تازه از سرویس‌هایی که پیش‌نمایش URL را Cache می‌کنند، این لینک را هم می‌توانی آزمایش کنی: `https://mehrdadmb2.github.io/noir-cafe-management/?preview=1.6.1`؛ بعضی پیام‌رسان‌ها ممکن است کارت قبلی را تا زمان به‌روزرسانی Cache نگه دارند.
+**۴) پیش‌نمایش لینک** — تصویر اشتراک‌گذاری با URL نسخه‌دار منتشر می‌شود. برای درخواست کارت تازه از سرویس‌هایی که پیش‌نمایش URL را Cache می‌کنند، این لینک را هم می‌توانی آزمایش کنی: `https://mehrdadmb2.github.io/noir-cafe-management/?preview=1.7.0`؛ بعضی پیام‌رسان‌ها ممکن است کارت قبلی را تا زمان به‌روزرسانی Cache نگه دارند.
 
 ## 🚀 لینک‌های مستقیم
 
@@ -364,3 +399,11 @@ npx wrangler deploy
 ساخته‌شده برای تجربه‌ای فراتر از یک فنجان قهوه.
 
 </div>
+
+
+## 💳 Checkout / Payment Fix — v1.7.3
+
+- Add the missing `#toastRegion` mount to the customer homepage.
+- Lazily create a toast mount if a page template does not include one. A notification rendering failure can no longer interrupt checkout, local-demo fallback, payment confirmation, or receipt display.
+- Guard the reservation page toast helper against a missing mount as well.
+- Cache-bust the updated checkout script.

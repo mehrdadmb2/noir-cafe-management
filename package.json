@@ -1,10 +1,10 @@
 {
   "name": "noir-cafe-management",
-  "version": "1.6.1",
+  "version": "1.7.3",
   "private": true,
-  "description": "A premium multi-workspace café ordering, reservation and operations management demo.",
+  "description": "NOIR Café refined card geometry, responsive layout, Jalali clock, scroll reveal and café operations suite.",
   "scripts": {
-    "check": "node --check assets/js/config.js && node --check assets/js/menu.js && node --check assets/js/floorplan-data.js && node --check assets/js/floorplan.js && node --check assets/js/visual-effects.js && node --check assets/js/holo-mosaic.js && node --check assets/js/app.js && node --check assets/js/reservation-page.js && node --check assets/js/track-page.js && node --check assets/js/workspace.js && node --check worker/src/index.js && node --check scripts/check-project.mjs && node --check scripts/behavior-tests.mjs",
+    "check": "node --check assets/js/final-interactions.js && node --check assets/js/config.js && node --check assets/js/menu.js && node --check assets/js/floorplan-data.js && node --check assets/js/floorplan.js && node --check assets/js/visual-effects.js && node --check assets/js/holo-mosaic.js && node --check assets/js/app.js && node --check assets/js/reservation-page.js && node --check assets/js/track-page.js && node --check assets/js/workspace.js && node --check worker/src/index.js && node --check scripts/check-project.mjs && node --check scripts/behavior-tests.mjs",
     "serve": "python -m http.server 8000",
     "worker:dev": "npm --prefix worker run dev",
     "worker:deploy": "npm --prefix worker run deploy",

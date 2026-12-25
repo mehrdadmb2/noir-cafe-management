@@ -7,18 +7,33 @@
   <link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/floorplan.css"><link rel="stylesheet" href="assets/css/experience.css"><link rel="stylesheet" href="assets/css/visual-effects.css">
   <title>رزرو میز | NOIR Café</title>
   <link rel="stylesheet" href="assets/css/holo-mosaic.css">
-  <link rel="stylesheet" href="assets/css/readability.css?v=1.6.1">
+  <link rel="stylesheet" href="assets/css/readability.css?v=1.7.0">
+  <link rel="stylesheet" href="assets/css/final-interactions.css?v=1.7.0">
+<link rel="stylesheet" href="assets/css/layout-polish.css?v=1.7.2">
 </head>
 <body class="experience-page public-page">
   <div class="page-noise" aria-hidden="true"></div><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="site-header experience-header"><a class="brand" href="index.html"><span class="brand-symbol">☕</span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><nav class="main-nav"><a href="index.html">خانه</a><a href="menu.html">منو</a><a class="is-active" href="reserve.html">رزرو میز</a><a href="track.html">پیگیری</a></nav><a class="button button-primary button-small" href="index.html#menu">سفارش آنلاین</a></header>
+  <header class="site-header experience-header"><a class="brand" href="index.html"><span class="brand-symbol">☕</span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><nav class="main-nav"><a href="index.html">خانه</a><a href="menu.html">منو</a><a class="is-active" href="reserve.html">رزرو میز</a><a href="track.html">پیگیری</a></nav><div class="experience-header-actions"><div class="noir-clock" data-noir-clock aria-label="تاریخ و ساعت شیراز">
+  <span class="noir-clock-mark" aria-hidden="true">◷</span>
+  <span class="noir-clock-copy"><time data-clock-time>--:--:--</time><small data-clock-date>در حال دریافت تاریخ…</small></span>
+</div> <details class="staff-access staff-access-top" data-staff-access>
+  <summary><span class="staff-access-mark" aria-hidden="true">♙</span><span>کارکنان</span><b aria-hidden="true">⌄</b></summary>
+  <div class="staff-access-links" aria-label="صفحات کارکنان">
+    <a href="admin.html"><i>⌘</i><span>مدیریت</span></a>
+    <a href="cashier.html"><i>▣</i><span>صندوق</span></a>
+    <a href="bar.html"><i>☕</i><span>باریستا</span></a>
+    <a href="kitchen.html"><i>♨</i><span>آشپزخانه</span></a>
+    <a href="waiter.html"><i>♧</i><span>گارسون</span></a>
+    <a href="host.html"><i>◉</i><span>پذیرش</span></a>
+  </div>
+</details> <a class="button button-primary button-small" href="index.html#menu">سفارش آنلاین</a></div></header>
   <main class="experience-main">
     <section class="experience-hero reserve-hero"><div><span class="eyebrow"><span class="eyebrow-line"></span> RESERVE YOUR MOMENT</span><h1>میزت را انتخاب کن،<br><em>لحظه‌ات را بساز.</em></h1><p>از میزهای کنار آکواریوم تا پنجره‌ی رو به شهر و لانژ خصوصی VIP؛ فضای مورد علاقه‌ات را روی نقشه انتخاب کن.</p><div class="hero-feature-pills"><span>◉ کنار آکواریوم</span><span>▱ پنجره و منظره</span><span>✦ لانژ VIP</span><span>☼ تراس روباز</span></div></div><div class="reserve-hero-photo"><img src="assets/images/cafe-interior.webp" alt="فضای داخلی NOIR Café با آکواریوم و پنجره‌های بزرگ"><span>THE NOIR EXPERIENCE</span></div></section>
     <section class="reservation-workspace glass-panel">
       <div class="reservation-heading"><div><span class="eyebrow">01 / YOUR VISIT</span><h2>جزئیات حضورت</h2><p>تاریخ، ساعت و تعداد مهمان‌ها را مشخص کن تا ظرفیت میزها به‌روزرسانی شود.</p></div><div class="reservation-open"><i></i> پذیرش رزرو آنلاین</div></div>
       <div class="reservation-fields">
-        <label>تاریخ رزرو<input id="reservationDate" type="date" required></label>
-        <label class="time-wheel-field">ساعت ورود<input id="reservationTime" type="hidden" value="17:30"><div class="time-wheel" data-time-wheel data-target="reservationTime" aria-label="انتخاب زمان ورود"></div></label>
+        <label class="jalali-date-field">تاریخ رزرو<input id="reservationDate" type="date" required><small id="reservationJalaliDate" class="jalali-date-hint">تاریخ شمسی</small></label>
+        <label class="time-wheel-field">ساعت ورود<input id="reservationTime" type="hidden" value="17:30"><div class="time-wheel" data-time-wheel data-target="reservationTime" data-minute-step="15" aria-label="انتخاب زمان ورود"><span class="time-wheel-column-label">ساعت</span><div class="time-wheel-column" data-time-hours role="listbox" aria-label="ساعت ورود"></div><span class="time-wheel-colon" aria-hidden="true">:</span><span class="time-wheel-column-label">دقیقه</span><div class="time-wheel-column" data-time-minutes role="listbox" aria-label="دقیقه ورود"></div><span class="time-wheel-hint">برای انتخاب، یکی از اعداد را لمس کن</span></div></label>
         <label>تعداد مهمان<select id="reservationParty"><option>۱</option><option selected>۲</option><option>۳</option><option>۴</option><option>۵</option><option>۶</option></select></label>
         <label>مدت حضور<select id="reservationDuration"><option value="60">۶۰ دقیقه</option><option value="90" selected>۹۰ دقیقه</option><option value="120">۱۲۰ دقیقه</option></select></label>
       </div>
@@ -28,15 +43,15 @@
         <div class="reservation-form-heading"><div><span class="eyebrow">03 / CONFIRMATION</span><h2>ثبت اطلاعات رزرو</h2></div><div id="selectedReservationTable" class="selected-reservation-table">هنوز میزی انتخاب نشده</div></div>
         <div class="reservation-fields reservation-customer-fields"><label>نام و نام خانوادگی<input name="customerName" required minlength="2" maxlength="80" placeholder="مثلاً مریم رضایی"></label><label>شماره تماس<input name="phone" type="tel" inputmode="tel" required minlength="10" maxlength="16" placeholder="09xxxxxxxxx"></label><label class="wide-field">درخواست یا توضیحات ویژه<textarea name="notes" rows="2" maxlength="300" placeholder="مثلاً میز آرام برای جلسه، صندلی کودک یا مناسبت خاص…"></textarea></label></div>
         <label class="reservation-terms"><input type="checkbox" required> قوانین رزرو و زمان حضور را می‌پذیرم.</label>
-        <button class="button button-primary reservation-submit" type="submit" id="submitReservation">تأیید و ثبت رزرو <span>←</span></button>
+        <button class="button button-primary reservation-submit fold-send-button" type="submit" id="submitReservation" data-fold-send><span data-send-label>تأیید و ثبت رزرو</span><span class="fold-send-glyph" data-send-glyph aria-hidden="true">➤</span></button><div class="thought-line" data-submit-thought hidden aria-live="polite"><i></i><span>در حال بررسی ظرفیت و ثبت رزرو…</span></div>
         <p class="reservation-disclaimer">رزرو در این نسخه آموزشی رایگان و نمایشی است؛ برای VIP فقط هزینه‌ی خدمات نمایشی میز نمایش داده می‌شود و هیچ پرداخت واقعی دریافت نمی‌شود.</p>
       </form>
       <div id="reservationConfirmation" class="reservation-confirmation" hidden aria-live="polite"></div>
     </section>
   </main>
-  <footer class="experience-footer"><a href="index.html" class="brand"><span class="brand-symbol">☕</span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><span>© 2026 NOIR Café · تجربه رزرو آنلاین</span><a href="admin.html">NOIR Control Room ↗</a></footer>
+  <footer class="experience-footer"><a href="index.html" class="brand"><span class="brand-symbol">☕</span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><span>© 2026 NOIR Café · تجربه رزرو آنلاین</span><span class="staff-footer-note">دسترسی کارکنان در نوار بالای سایت</span></footer>
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
-  <script src="assets/js/config.js"></script><script src="assets/js/floorplan-data.js"></script><script src="assets/js/floorplan.js"></script><script src="assets/js/visual-effects.js" defer></script><script src="assets/js/reservation-page.js"></script>
+  <script src="assets/js/config.js"></script><script src="assets/js/floorplan-data.js"></script><script src="assets/js/floorplan.js"></script><script src="assets/js/visual-effects.js" defer></script><script src="assets/js/final-interactions.js" defer></script><script src="assets/js/reservation-page.js"></script>
   <script src="assets/js/holo-mosaic.js" defer></script>
 </body>
 </html>

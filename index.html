@@ -12,20 +12,20 @@
   <meta property="og:locale" content="fa_IR">
   <meta property="og:site_name" content="NOIR Café">
   <meta property="og:url" content="https://mehrdadmb2.github.io/noir-cafe-management/">
-  <meta property="og:title" content="NOIR Café | کافه نوآر — قهوه، آرامش، تجربه‌ای متفاوت">
-  <meta property="og:description" content="منوی تخصصی قهوه و دسر، رزرو میز کنار آکواریوم و پنجره، سفارش آنلاین و پیگیری لحظه‌ای؛ تجربه‌ی کافه نوآر در شیراز.">
-  <meta property="og:image" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.6.1.jpg">
-  <meta property="og:image:url" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.6.1.jpg">
-  <meta property="og:image:secure_url" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.6.1.jpg">
+  <meta property="og:title" content="NOIR Café | کافه نوآر؛ تجربه‌ای لوکس از قهوه و آرامش">
+  <meta property="og:description" content="تجربه‌ای لوکس از قهوه تخصصی، کیک و دسر تازه، رزرو میز VIP کنار آکواریوم و پنجره، سفارش آنلاین و پیگیری لحظه‌ای در NOIR Café شیراز.">
+  <meta property="og:image" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.7.0.jpg">
+  <meta property="og:image:url" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.7.0.jpg">
+  <meta property="og:image:secure_url" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.7.0.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="NOIR Café؛ کافه‌ای لوکس با فضای گرم، قهوه تخصصی و تجربه رزرو و سفارش آنلاین">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@NOIRCafeDemo">
-  <meta name="twitter:title" content="NOIR Café | کافه نوآر">
+  <meta name="twitter:title" content="NOIR Café | کافه نوآر؛ قهوه، دسر و لحظه‌های ماندگار">
   <meta name="twitter:description" content="قهوه تخصصی، دسرهای تازه، رزرو میز و سفارش آنلاین در تجربه‌ی کافه نوآر.">
-  <meta name="twitter:image" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.6.1.jpg">
+  <meta name="twitter:image" content="https://mehrdadmb2.github.io/noir-cafe-management/assets/images/social-preview-v1.7.0.jpg">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
   <link rel="preconnect" href="https://noir-cafe-api.game-developer-mb.workers.dev">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,9 @@
   <link rel="stylesheet" href="assets/css/visual-effects.css">
   <title>NOIR Café | کافه نوآر</title>
   <link rel="stylesheet" href="assets/css/holo-mosaic.css">
-  <link rel="stylesheet" href="assets/css/readability.css?v=1.6.1">
+  <link rel="stylesheet" href="assets/css/readability.css?v=1.7.0">
+  <link rel="stylesheet" href="assets/css/final-interactions.css?v=1.7.0">
+<link rel="stylesheet" href="assets/css/layout-polish.css?v=1.7.2">
 </head>
 <body class="public-page">
 
@@ -66,6 +68,21 @@
     </nav>
 
     <div class="header-actions">
+      <div class="noir-clock" data-noir-clock aria-label="تاریخ و ساعت شیراز">
+  <span class="noir-clock-mark" aria-hidden="true">◷</span>
+  <span class="noir-clock-copy"><time data-clock-time>--:--:--</time><small data-clock-date>در حال دریافت تاریخ…</small></span>
+</div>
+      <details class="staff-access staff-access-top" data-staff-access>
+  <summary><span class="staff-access-mark" aria-hidden="true">♙</span><span>کارکنان</span><b aria-hidden="true">⌄</b></summary>
+  <div class="staff-access-links" aria-label="صفحات کارکنان">
+    <a href="admin.html"><i>⌘</i><span>مدیریت</span></a>
+    <a href="cashier.html"><i>▣</i><span>صندوق</span></a>
+    <a href="bar.html"><i>☕</i><span>باریستا</span></a>
+    <a href="kitchen.html"><i>♨</i><span>آشپزخانه</span></a>
+    <a href="waiter.html"><i>♧</i><span>گارسون</span></a>
+    <a href="host.html"><i>◉</i><span>پذیرش</span></a>
+  </div>
+</details>
       <span class="demo-indicator"><i></i> نسخه نمایشی</span>
       <button class="cart-trigger" id="cartOpen" type="button" aria-label="باز کردن سبد خرید">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
@@ -119,7 +136,7 @@
     <section class="quick-pages-section section-wrap" id="quick-pages">
       <div class="section-heading"><div><span class="eyebrow">EXPLORE NOIR</span><h2>مسیرهای سریع تجربه نوآر</h2><p>منو، رزرو و پیگیری سفارش را مستقیم از صفحه اصلی باز کن.</p></div></div>
       <div class="quick-pages-grid">
-        <a class="quick-page-card" href="menu.html"><span>☕</span><b>منوی کامل کافه</b><small>۵۰ محصول · ۱۶ دسته‌بندی</small><i>مشاهده منو ↗</i></a>
+        <a class="quick-page-card" href="menu.html"><span>☕</span><b>منوی کامل کافه</b><small>۵۲ محصول · ۱۶ دسته‌بندی</small><i>مشاهده منو ↗</i></a>
         <a class="quick-page-card" href="reserve.html"><span>🪑</span><b>رزرو و انتخاب میز</b><small>سالن، پنجره، آکواریوم و VIP</small><i>انتخاب میز ↗</i></a>
         <a class="quick-page-card" href="track.html"><span>⌁</span><b>پیگیری سفارش</b><small>وضعیت آماده‌سازی و تحویل</small><i>پیگیری سفارش ↗</i></a>
       </div>
@@ -133,7 +150,7 @@
       </div>
 
       <div class="menu-toolbar reveal">
-        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="دسته‌بندی منو">
+        <div class="category-tabs" id="categoryTabs" data-rubber-segment role="tablist" aria-label="دسته‌بندی منو">
           <button class="category-tab is-active" data-category="all" type="button">همه <span>۵۰</span></button>
           <button class="category-tab" data-category="coffee" type="button">قهوه و اسپرسو <span>۱۱</span></button>
           <button class="category-tab" data-category="brew" type="button">قهوه دمی <span>۲</span></button>
@@ -210,11 +227,13 @@
   <footer class="site-footer section-wrap">
     <div class="footer-brand"><a class="brand" href="#top"><span class="brand-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 25h34v13c0 10-7 17-17 17S15 48 15 38V25Z"/><path d="M49 29h5a8 8 0 0 1 0 16h-7"/><path d="M12 57h42"/><path d="M25 15c-4-5 4-7 1-12M36 15c-4-5 4-7 1-12"/></svg></span><span class="brand-copy"><strong>NOIR <em>CAFÉ</em></strong><small>COFFEE · SLOW DOWN · REPEAT</small></span></a><p>جایی برای جرعه‌ای آرامش، میان شلوغی روز.</p></div>
     <div class="footer-links"><b>دسترسی سریع</b><a href="#menu">منوی کافه</a><a href="#story">داستان ما</a><a href="#tracking">پیگیری سفارش</a><a href="reserve.html">رزرو میز</a></div>
-    <div class="footer-contact"><b>ساعت کاری نمایشی</b><span>هر روز · ۰۸:۰۰ تا ۲۳:۰۰</span><span>تهران، خیابان تجربه، پلاک ۲۴</span><details class="staff-access"><summary>دسترسی کارکنان</summary><div class="staff-access-links"><a href="admin.html">مدیریت مرکزی</a><a href="cashier.html">صندوق</a><a href="bar.html">بار و باریستا</a><a href="kitchen.html">آشپزخانه</a><a href="waiter.html">گارسون</a><a href="host.html">پذیرش</a></div><small>این مسیرها برای ارائه و تست کارکنان هستند.</small></details></div>
+    <div class="footer-contact"><b>ساعت کاری نمایشی</b><span>هر روز · ۰۸:۰۰ تا ۲۳:۰۰</span><span>تهران، خیابان تجربه، پلاک ۲۴</span><small class="staff-footer-note">دسترسی محیط‌های کاری از گزینه «کارکنان» در نوار بالای سایت.</small></div>
     <div class="footer-bottom"><span>© 2026 NOIR Café · پروژه آموزشی مهندسی نرم‌افزار ۲</span><span class="footer-tech">GitHub Pages <i>+</i> Cloudflare Workers <i>+</i> D1</span></div>
   </footer>
 
   <nav class="mobile-dock" aria-label="میانبرهای صفحه"><a href="#home" class="dock-link is-active"><span>⌂</span><small>خانه</small></a><a href="#menu" class="dock-link"><span>☕</span><small>منو</small></a><button id="dockCart" class="dock-link dock-cart" type="button"><span>▣<i id="dockCartCount">۰</i></span><small>سبد</small></button><a href="#tracking" class="dock-link"><span>⌁</span><small>پیگیری</small></a></nav>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
 
   <div class="backdrop" id="drawerBackdrop"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="سبد سفارش" aria-hidden="true">
@@ -233,7 +252,7 @@
     <div class="delivery-fields" id="deliveryFields" hidden><label>آدرس یا محل تحویل <span class="optional">اختیاری</span><textarea id="deliveryAddress" name="deliveryAddress" rows="2" maxlength="300" placeholder="نام خیابان، پلاک، واحد یا نشانی قابل تشخیص برای تحویل…"></textarea></label></div>
     <label>توضیحات سفارش <span class="optional">اختیاری</span><textarea name="notes" rows="2" maxlength="300" placeholder="مثلاً لطفاً شکر اضافه نشود…"></textarea></label>
     <fieldset class="form-fieldset"><legend>روش پرداخت</legend><label class="payment-choice"><input type="radio" name="paymentMethod" value="online_demo" checked><span class="payment-icon">▣</span><span><b>پرداخت آنلاین نمایشی</b><small>تأیید تراکنش کاملاً آزمایشی</small></span><i class="recommended-tag">پیشنهادی</i></label><label class="payment-choice"><input type="radio" name="paymentMethod" value="counter"><span class="payment-icon">♧</span><span><b>پرداخت در صندوق</b><small>تسویه هنگام دریافت سفارش</small></span></label></fieldset>
-    <div class="checkout-total"><span>مبلغ نهایی</span><b id="checkoutTotal">۰ تومان</b></div><button class="button button-primary submit-order" type="submit" id="submitOrder">ثبت سفارش و ادامه <span>←</span></button><p class="form-disclaimer">این یک درگاه پرداخت شبیه‌سازی‌شده برای پروژه دانشگاهی است و تراکنش مالی واقعی انجام نمی‌دهد.</p>
+    <div class="checkout-total"><span>مبلغ نهایی</span><b id="checkoutTotal">۰ تومان</b></div><button class="button button-primary submit-order fold-send-button" type="submit" id="submitOrder" data-fold-send><span data-send-label>ثبت سفارش و ادامه</span><span class="fold-send-glyph" data-send-glyph aria-hidden="true">➤</span></button><div class="thought-line" data-submit-thought hidden aria-live="polite"><i></i><span>در حال آماده‌سازی درخواست…</span></div><p class="form-disclaimer">این یک درگاه پرداخت شبیه‌سازی‌شده برای پروژه دانشگاهی است و تراکنش مالی واقعی انجام نمی‌دهد.</p>
   </form></div></div>
 
   <div class="modal-layer" id="floorplanModal" aria-hidden="true"><div class="modal-card floorplan-modal-card" role="dialog" aria-modal="true" aria-labelledby="floorplanModalTitle"><button class="close-button modal-close" type="button" aria-label="بستن">×</button><div class="modal-heading"><span class="eyebrow">NOIR FLOOR PLAN</span><h3 id="floorplanModalTitle">میز و صندلی دلخواهت را انتخاب کن</h3><p>میزهای آزاد روشن هستند؛ وضعیت و ظرفیت هر میز روی نقشه مشخص است.</p></div><div id="checkoutFloorplan" class="floorplan-mount"></div></div></div>
@@ -246,8 +265,9 @@
   <script src="assets/js/menu.js"></script>
   <script src="assets/js/floorplan-data.js"></script>
   <script src="assets/js/floorplan.js"></script>
-  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/app.js?v=1.7.3" defer></script>
 <script src="assets/js/visual-effects.js" defer></script>
+  <script src="assets/js/final-interactions.js" defer></script>
   <script src="assets/js/holo-mosaic.js" defer></script>
 </body>
 </html>

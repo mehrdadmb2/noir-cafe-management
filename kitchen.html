@@ -6,7 +6,9 @@
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/css/workspace.css"><link rel="stylesheet" href="assets/css/visual-effects.css"><title>آشپزخانه | NOIR Café</title>
   <link rel="stylesheet" href="assets/css/holo-mosaic.css">
-  <link rel="stylesheet" href="assets/css/readability.css?v=1.6.1">
+  <link rel="stylesheet" href="assets/css/readability.css?v=1.7.0">
+  <link rel="stylesheet" href="assets/css/final-interactions.css?v=1.7.0">
+<link rel="stylesheet" href="assets/css/layout-polish.css?v=1.7.2">
 </head>
 <body class="workspace-page" data-workspace="kitchen">
   <div class="workspace-shell">
@@ -16,12 +18,20 @@
       <div class="workspace-sidebar-bottom"><div class="workspace-user"><span class="workspace-avatar">♨</span><span><b>NOIR Team</b><small>Staff Workspace · Demo</small></span></div><button class="workspace-exit" data-action="logout">بازگشت به سایت مشتری</button></div>
     </aside>
     <main class="workspace-main">
-      <header class="workspace-topbar"><div><div class="workspace-breadcrumb">NOIR Café / <b>آشپزخانه</b></div><h1 class="workspace-page-title" id="workspaceTitle">آشپزخانه</h1><p class="workspace-page-sub" id="workspaceSubtitle">در حال بارگذاری اطلاعات عملیات…</p></div><div class="workspace-top-actions"><span class="workspace-live"><i></i> SYNC ACTIVE</span><a class="workspace-button" href="index.html">صفحه مشتری ↗</a><a class="workspace-button" href="reserve.html">نقشه میزها ↗</a><button class="workspace-button" data-action="refresh">به‌روزرسانی ↻</button></div></header>
+      <header class="workspace-topbar"><div><div class="workspace-breadcrumb">NOIR Café / <b>آشپزخانه</b></div><h1 class="workspace-page-title" id="workspaceTitle">آشپزخانه</h1><p class="workspace-page-sub" id="workspaceSubtitle">در حال بارگذاری اطلاعات عملیات…</p></div><div class="workspace-top-actions"><span class="workspace-live"><i></i> SYNC ACTIVE</span><div class="noir-clock" data-noir-clock aria-label="تاریخ و ساعت شیراز">
+  <span class="noir-clock-mark" aria-hidden="true">◷</span>
+  <span class="noir-clock-copy"><time data-clock-time>--:--:--</time><small data-clock-date>در حال دریافت تاریخ…</small></span>
+</div> <details class="staff-access staff-access-top workspace-station-switch" data-staff-access>
+  <summary><span class="staff-access-mark" aria-hidden="true">⌘</span><span>تغییر ایستگاه</span><b aria-hidden="true">⌄</b></summary>
+  <div class="staff-access-links">
+    <a href="admin.html"><i>⌘</i><span>مدیریت</span></a><a href="cashier.html"><i>▣</i><span>صندوق</span></a><a href="bar.html"><i>☕</i><span>باریستا</span></a><a href="kitchen.html"><i>♨</i><span>آشپزخانه</span></a><a href="waiter.html"><i>♧</i><span>گارسون</span></a><a href="host.html"><i>◉</i><span>پذیرش</span></a>
+  </div>
+</details><a class="workspace-button" href="index.html">صفحه مشتری ↗</a><a class="workspace-button" href="reserve.html">نقشه میزها ↗</a><button class="workspace-button" data-action="refresh">به‌روزرسانی ↻</button></div></header>
       <div id="workspaceLastRefresh" hidden></div><section id="workspaceContent" class="workspace-grid"><div class="empty-workspace">در حال دریافت داده‌ها…</div></section>
     </main>
   </div>
   <div class="workspace-login" id="workspaceLogin" hidden><div class="workspace-login-card"><span class="workspace-logo">☕</span><h2>ورود به فضای کاری NOIR</h2><p id="loginMessage">برای ورود، کلید دسترسی مدیریت را وارد کن.</p><form id="workspaceLoginForm"><label>کلید دسترسی / رمز نمایشی<input type="password" name="key" required autocomplete="current-password" placeholder="ADMIN_KEY یا رمز دمو"></label><button class="workspace-button primary" type="submit">ورود به محیط کاری ←</button></form><div class="login-hint">در حالت محلی: 2468 · در حالت Worker: Secret مدیریتی Cloudflare</div></div></div>
-  <script src="assets/js/config.js"></script><script src="assets/js/floorplan-data.js"></script><script src="assets/js/visual-effects.js" defer></script><script src="assets/js/workspace.js"></script>
+  <script src="assets/js/config.js"></script><script src="assets/js/floorplan-data.js"></script><script src="assets/js/visual-effects.js" defer></script><script src="assets/js/workspace.js"></script><script src="assets/js/final-interactions.js" defer></script>
   <script src="assets/js/holo-mosaic.js" defer></script>
 </body>
 </html>

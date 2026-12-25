@@ -3,7 +3,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
 });
 
-const API_VERSION = '1.6.1';
+const API_VERSION = '1.7.3';
 const rateBuckets = new Map();
 function consumeRateLimit(request, scope, limit, windowMs = 60_000) {
   const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';

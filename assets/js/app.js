@@ -40,13 +40,37 @@
     activeAdminFilter:'all', adminOrders:[], adminKey:readSession('noir-admin-key'), pendingOrder:null, checkoutBusy:false
   };
 
+  function ensureToastRegion() {
+    let region = $('#toastRegion');
+    if (region) return region;
+    if (!document.body) return null;
+    region = document.createElement('div');
+    region.id = 'toastRegion';
+    region.className = 'toast-region';
+    region.setAttribute('aria-live', 'polite');
+    region.setAttribute('aria-atomic', 'false');
+    document.body.appendChild(region);
+    return region;
+  }
+
   function showToast(message, type='') {
-    const region = $('#toastRegion');
+    // Keep checkout/payment flows resilient even if a page template omits the
+    // toast mount point. Never let a notification UI failure abort an order.
+    const region = ensureToastRegion();
+    if (!region) {
+      console.warn('[NOIR] Toast region is unavailable:', message);
+      return;
+    }
     const node = document.createElement('div');
     node.className = `toast ${type}`;
-    node.textContent = message;
+    node.textContent = String(message ?? '');
     region.appendChild(node);
-    window.setTimeout(() => { node.style.opacity='0'; node.style.transform='translateY(8px)'; window.setTimeout(() => node.remove(), 250); }, 3300);
+    window.setTimeout(() => {
+      if (!node.isConnected) return;
+      node.style.opacity='0';
+      node.style.transform='translateY(8px)';
+      window.setTimeout(() => node.remove(), 250);
+    }, 3300);
   }
 
   async function apiRequest(path, options={}) {
@@ -135,7 +159,7 @@
     $('#menuCount').textContent = `${new Intl.NumberFormat('fa-IR').format(filtered.length)} انتخاب خوش‌طعم`;
     updateCategoryCounts();
     target.innerHTML = filtered.length ? filtered.map((item,index) => `
-      <article class="menu-card reveal is-visible" data-product="${escapeHTML(item.id)}" style="transition-delay:${Math.min(index%4,3)*45}ms">
+      <article class="menu-card reveal" data-noir-reveal data-reveal-delay="${index%4}" data-product="${escapeHTML(item.id)}">
         <div class="menu-card-media">
           <img src="assets/images/menu/${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" loading="lazy">
           <span class="menu-badge">${escapeHTML(item.badge)}</span>
@@ -148,6 +172,7 @@
         </div>
       </article>`).join('') : `<div class="menu-no-results"><b>چیزی با این مشخصات پیدا نشد.</b><small>نام دیگری جست‌وجو کنید یا دسته‌بندی را تغییر دهید.</small></div>`;
     attachCardMotion();
+    window.NOIRPolish?.scanReveal(target);
   }
 
   function updateCategoryCounts() {
@@ -189,7 +214,7 @@
         requestAnimationFrame(()=>{
           card.style.setProperty('--mx',`${px}px`);card.style.setProperty('--my',`${py}px`);
           const x=px/Math.max(1,r.width)-.5,y=py/Math.max(1,r.height)-.5;
-          card.style.transform=`translateY(-5px) perspective(900px) rotateX(${(-y*1.8).toFixed(2)}deg) rotateY(${(x*1.8).toFixed(2)}deg)`;
+          card.style.transform=`translate3d(0,-3px,0) perspective(1000px) rotateX(${(-y*.55).toFixed(2)}deg) rotateY(${(x*.55).toFixed(2)}deg)`;
           pending=false;
         });
       },{passive:true});
@@ -223,17 +248,19 @@
     const showExtras=item.station==='bar';
     $('#productModalContent').innerHTML=`<div class="product-detail">
       <div class="product-detail-image"><img src="assets/images/menu/${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}"><div class="detail-image-caption"><span>${escapeHTML(item.nameEn)}</span><b>${escapeHTML(item.name)}</b></div></div>
-      <div class="product-detail-content"><span class="detail-category">${escapeHTML(item.categoryLabel)} · NOIR SELECTION</span><h3 id="productModalTitle">${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description)}</p>
+      <div class="product-detail-panel"><div class="product-detail-content" role="region" aria-label="گزینه‌های شخصی‌سازی محصول" tabindex="0"><span class="detail-category">${escapeHTML(item.categoryLabel)} · NOIR SELECTION</span><h3 id="productModalTitle">${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description)}</p>
         ${item.sizes?`<div class="option-group"><div class="option-title"><b>اندازه نوشیدنی</b><small>اندازه بزرگ با هزینه اضافه</small></div><div class="option-chips"><label class="option-chip"><input type="radio" name="size" value="regular" checked><span>معمولی</span></label><label class="option-chip"><input type="radio" name="size" value="large"><span>بزرگ <small>+۲۵٬۰۰۰</small></span></label></div></div>`:''}
         ${showTemperature?`<div class="option-group"><div class="option-title"><b>دمای سرو</b></div><div class="option-chips"><label class="option-chip"><input type="radio" name="temperature" value="hot" ${hotDefault==='hot'?'checked':''}><span>گرم</span></label><label class="option-chip"><input type="radio" name="temperature" value="iced" ${hotDefault==='iced'?'checked':''}><span>با یخ</span></label></div></div>`:''}
         ${showMilk?`<div class="option-group"><div class="option-title"><b>انتخاب شیر</b><small>برای نوشیدنی‌های شیری</small></div><div class="option-chips"><label class="option-chip"><input type="radio" name="milk" value="regular" checked><span>معمولی</span></label><label class="option-chip"><input type="radio" name="milk" value="oat"><span>جو دوسر <small>+۱۵٬۰۰۰</small></span></label><label class="option-chip"><input type="radio" name="milk" value="almond"><span>بادام <small>+۱۸٬۰۰۰</small></span></label></div></div>`:''}
         ${showExtras?`<div class="option-group"><div class="option-title"><b>افزودنی‌ها</b><small>انتخاب دلخواه</small></div><div class="option-chips">${EXTRA_OPTIONS.map(extra=>`<label class="option-chip"><input type="checkbox" name="extras" value="${extra.id}"><span>${extra.label} <small>+${new Intl.NumberFormat('fa-IR').format(extra.price)}</small></span></label>`).join('')}</div></div>`:''}
         <div class="option-group"><div class="option-title"><b>یادداشت باریستا</b><small>اختیاری</small></div><textarea class="option-note" id="productNote" maxlength="160" placeholder="شیر کم‌فوم، شکر جداگانه و…"></textarea></div>
-        <div class="detail-bottom"><div class="detail-price" id="detailPrice">${money(item.price)}</div><button class="button button-primary" id="addCustomized" type="button">افزودن به سبد <span>+</span></button></div>
-      </div></div>`;
+      </div><div class="detail-bottom"><div class="detail-price" id="detailPrice">${money(item.price)}</div><button class="button button-primary" id="addCustomized" type="button">افزودن به سبد <span aria-hidden="true">+</span></button></div></div></div>`;
     $$('input[name="size"],input[name="temperature"],input[name="milk"],input[name="extras"]',$('#productModalContent')).forEach(input=>input.addEventListener('change',updateProductModalPrice));
     $('#addCustomized').addEventListener('click',addCustomizedToCart);
-    updateProductModalPrice(); openModal('productModal');
+    updateProductModalPrice();
+    const detailScroller=$('.product-detail-content',$('#productModalContent'));
+    if(detailScroller) detailScroller.scrollTop=0;
+    openModal('productModal');
   }
 
   function getProductOptions() {
@@ -346,7 +373,8 @@
     const payload={clientRequestId:uid(),customerName,phone,fulfillment,deliveryAddress,tableId:fulfillment==='dinein'?tableId:'',tableFee:fulfillment==='dinein'?tableFee:0,partySize,tableNo:fulfillment==='dinein'?tableNo:'',seatNo:fulfillment==='dinein'?seatNo:'',serviceDate,serviceTime,occupancyMinutes:90,notes:String(data.get('notes')||'').trim(),paymentMethod,items:state.cart.map(line=>({productId:line.id,quantity:line.quantity,size:line.size,milk:line.milk,temperature:line.temperature,extras:line.extras,note:line.note}))};
     const submit=$('#submitOrder');
     state.checkoutBusy=true;
-    if(submit){submit.disabled=true;submit.setAttribute('aria-busy','true');submit.innerHTML='در حال ثبت سفارش… <span class="submit-spinner" aria-hidden="true"></span>'; }
+    if(submit){submit.disabled=true;window.NOIRPolish?.setSendState(submit,'pending','در حال ثبت سفارش…');window.NOIRPolish?.showThought(submit.parentElement,'در حال اعتبارسنجی سفارش و ارسال به سیستم…','working');}
+    let checkoutOutcome='error';
     try {
       let order, usedLocal=false;
       if(API_BASE){
@@ -360,6 +388,7 @@
       } else { order=createLocalOrder(payload); usedLocal=true; }
       if(usedLocal) order.demoLocal=true;
       state.pendingOrder=order;
+      checkoutOutcome='success';
       state.cart=[];persistCart();renderCart();closeModal('checkoutModal');closeCart();
       if(paymentMethod==='online_demo'){
         $('#gatewayOrderNumber').textContent=order.number;$('#gatewayTotal').textContent=money(order.total);$('#gatewayAmount').textContent=money(order.total);$('#gatewayResult').textContent='';
@@ -367,8 +396,8 @@
       } else {
         showToast('سفارش برای صندوق ثبت شد.','success');await showReceipt(order);
       }
-    } catch(error){showToast(error.message||'ثبت سفارش انجام نشد.','error');}
-    finally{state.checkoutBusy=false;if(submit){submit.disabled=false;submit.removeAttribute('aria-busy');submit.innerHTML='ثبت سفارش و ادامه <span>←</span>';}}
+    } catch(error){checkoutOutcome='error';window.NOIRPolish?.showThought(submit?.parentElement,error.message||'ثبت سفارش ناموفق بود؛ اطلاعات را بررسی و دوباره تلاش کن.','error');showToast(error.message||'ثبت سفارش انجام نشد.','error');}
+    finally{state.checkoutBusy=false;if(submit){submit.disabled=false;window.NOIRPolish?.setSendState(submit,checkoutOutcome,checkoutOutcome==='success'?'سفارش ثبت شد':checkoutOutcome==='error'?'تلاش دوباره':'ثبت سفارش و ادامه');setTimeout(()=>{if(!submit.isConnected)return;window.NOIRPolish?.setSendState(submit,'ready','ثبت سفارش و ادامه');window.NOIRPolish?.showThought(submit.parentElement,'','hide');},checkoutOutcome==='success'?1500:2100);}}
   }
 
   async function processDemoPayment(success) {
@@ -538,6 +567,11 @@
     const date=new Date(), dateText=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     const time=`${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
     const target=$('#checkoutFloorplan');
+    window.NOIRFloorplan?.clear?.();
+    ['checkoutTableNo','checkoutSeatNo','checkoutTableId'].forEach(id=>{const node=$(`#${id}`);if(node)node.value='';});
+    if($('#checkoutTableFee'))$('#checkoutTableFee').value='0';
+    if($('#checkoutTableSummary')){ $('#checkoutTableSummary').textContent='میز و صندلی خود را روی نقشه انتخاب کنید.'; $('#checkoutTableSummary').classList.remove('has-selection'); }
+    if($('#checkoutTotal'))$('#checkoutTotal').textContent=money(cartTotal());
     openModal('floorplanModal');
     if(!window.NOIRFloorplan){target.innerHTML='<div class="floor-loading">نقشه در دسترس نیست؛ صفحه را تازه‌سازی کنید.</div>';return;}
     const applySelection=(table,seat,seats)=>{
